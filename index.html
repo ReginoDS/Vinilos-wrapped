@@ -1398,6 +1398,19 @@ const DB = {
       this.deletedPlayIds=del;
     }
   },
+  // editar = borrar + recrear: mergePlays dedupea por id sin resolver
+  // conflictos de contenido, así que una edición in place sería revertida
+  // por el otro dispositivo en el siguiente sync
+  editPlay(playId,{vinylId,ts}){
+    const old=this.plays.find(p=>p.id===playId);
+    if(!old) return false;
+    this.deletePlay(playId);
+    const p=this.plays;
+    p.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),vinylId,ts,userId:old.userId});
+    p.sort((x,y)=>x.ts.localeCompare(y.ts));
+    this.plays=p;
+    return true;
+  },
 
   // ── vinyls: flat list (authoritative state) ─────────────────
   get vinyls(){ return JSON.parse(localStorage.getItem('vinyls')||'null')||[]; },
@@ -3635,6 +3648,37 @@ function confirmDeletePlay(playId, albumName){
   if(GH.ok) syncNow();
 }
 
+let _editPlayId=null;
+function openEditPlay(playId){
+  const p=DB.plays.find(x=>x.id===playId);
+  if(!p) return;
+  _editPlayId=playId;
+  const vs=[...DB.vinyls].sort((a,b)=>(a.artist+' '+a.album).localeCompare(b.artist+' '+b.album,'es'));
+  document.getElementById('lepVinyl').innerHTML=vs.map(v=>
+    `<option value="${v.id}"${v.id===p.vinylId?' selected':''}>${h(v.artist)} — ${h(v.album)}</option>`
+  ).join('');
+  const dt=new Date(p.ts),pad=n=>String(n).padStart(2,'0');
+  document.getElementById('lepDate').value=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+  document.getElementById('lepTime').value=`${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  document.getElementById('lepDate').dataset.secs=pad(dt.getSeconds());
+  openModal('logEditModal');
+}
+function saveEditPlay(){
+  const d=document.getElementById('lepDate').value;
+  const t=document.getElementById('lepTime').value;
+  const vinylId=parseInt(document.getElementById('lepVinyl').value);
+  if(!d||!t||isNaN(vinylId)) return;
+  const dt=new Date(`${d}T${t}:${document.getElementById('lepDate').dataset.secs||'00'}`);
+  if(isNaN(dt.getTime())) return;
+  if(!DB.editPlay(_editPlayId,{vinylId,ts:dt.toISOString()})) return;
+  closeModal('logEditModal');
+  renderLog();
+  updateCounters();
+  updateBadges();
+  showToast('Escucha actualizada');
+  if(GH.ok) syncNow();
+}
+
 function initLogSwipe(){
   const items=document.querySelectorAll('.log-wrap');
   items.forEach(wrap=>{
@@ -3647,6 +3691,14 @@ function initLogSwipe(){
       delBtn.addEventListener('click',e=>{
         e.stopPropagation();
         confirmDeletePlay(playId, albumName);
+      });
+    }
+    const editBtn=wrap.querySelector('.log-edit');
+    if(editBtn){
+      editBtn.addEventListener('click',e=>{
+        e.stopPropagation();
+        item.classList.remove('swiped');
+        openEditPlay(playId);
       });
     }
     let startX=0,startY=0,dx=0,dragging=false,locked=false;
@@ -3672,14 +3724,14 @@ function initLogSwipe(){
         locked=true;
       }
       e.preventDefault();
-      dx=Math.min(0,Math.max(-80,cx-startX));
+      dx=Math.min(0,Math.max(-144,cx-startX));
       item.style.marginRight=(-dx)+'px';
     }
     function onEnd(){
       if(!dragging){return;}
       dragging=false;
       item.style.transition='';
-      if(dx<-32){
+      if(dx<-64){
         item.classList.add('swiped');
         item.style.marginRight='';
       } else {
