@@ -984,6 +984,24 @@ select.finput option{background:var(--s2);}
 </div>
 
 <!-- ══════════════════════════════════════════
+     EDIT PLAY MODAL
+══════════════════════════════════════════ -->
+<div class="moverlay" id="logEditModal">
+<div class="modal">
+  <div class="mhandle"></div>
+  <div class="mtitle">Editar escucha</div>
+  <div class="msub">Cambia el álbum, la fecha o la hora</div>
+  <div class="field"><label>Álbum</label><select id="lepVinyl" class="finput"></select></div>
+  <div class="field"><label>Fecha</label><input type="date" id="lepDate" class="finput"></div>
+  <div class="field"><label>Hora</label><input type="time" id="lepTime" class="finput"></div>
+  <div class="macts">
+    <button class="btn btn-s" onclick="closeModal('logEditModal')" style="flex:.5">Cancelar</button>
+    <button class="btn btn-p" onclick="saveEditPlay()">Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
      CONFIRM PLAY MODAL
 ══════════════════════════════════════════ -->
 <div class="moverlay" id="playModal">
@@ -3584,6 +3602,7 @@ function renderLog(){
   if(!enriched.length){c.innerHTML='<div class="nodata">Sin reproducciones aún.</div>';return;}
   const vinyls=DB.vinyls;
   const trash=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V3h4v1M3 4l1 8h6l1-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const pencil=`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M10.5 1.5l2 2L5 11l-2.7.7L3 9l7.5-7.5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   c.innerHTML='<div style="padding:0 18px 38px">'+enriched.map(p=>{
     const v=vinyls.find(x=>x.id===p.vinylId);
     const dt=new Date(p.ts);
@@ -3591,6 +3610,7 @@ function renderLog(){
     const timeStr=dt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     const img=v?.cover?`<img src="${h(v.cover)}" alt="" onerror="this.style.display='none'">`:'';
     return `<div class="log-wrap" data-playid="${h(p.id||p.ts)}">
+      <div class="log-edit" data-playid="${h(p.id||p.ts)}">${pencil}</div>
       <div class="log-del" data-playid="${h(p.id||p.ts)}">${trash}</div>
       <div class="log-item">
         <div class="log-disc">${img}</div>
