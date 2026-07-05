@@ -459,7 +459,12 @@ select.finput option{background:var(--s2);}
   cursor:pointer;transition:background .15s;}
 .log-del:hover{background:#5a1010;}
 .log-del svg{width:20px;height:20px;fill:none;stroke:#e05252;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.log-item.swiped{margin-right:64px;}
+.log-edit{position:absolute;right:64px;top:0;bottom:0;width:64px;
+  background:#0a1f3a;color:#5292e0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s;}
+.log-edit:hover{background:#10305a;}
+.log-edit svg{width:20px;height:20px;fill:none;stroke:#5292e0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.log-item.swiped{margin-right:128px;}
 
 /* ── HIMNO CARD ── */
 .himno-circle-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-top:10px;margin-bottom:10px;}
