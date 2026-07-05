@@ -1994,6 +1994,9 @@ function showMainTab(tab) {
   document.querySelector(`.tabs-main [data-tab="${tab}"]`).classList.add('active');
   if (tab === 'wrapped') showSubTab(currentSubTab, false);
   if (tab === 'log') renderLog();
+  // los renders lanzados con la colección oculta (sync en otra pestaña) no pueden medir
+  // el grid: al volver se refita y se recoge cualquier cambio de datos aplazado
+  if (tab === 'col' && colView() === 'shelf') renderShelf(true);
 }
 
 function showSubTab(stab, rerender=true) {
@@ -2176,6 +2179,9 @@ function fitShelfGrid(){
   if(!n){grid.style.gridTemplateColumns='';return;}
   const SHELF=12,GAPX=8,GAPY=26,PAD=12;
   const gw=grid.clientWidth,gh=grid.clientHeight;
+  // vista oculta (otra pestaña): medir daría 0 y dejaría --cell/--tt-scale a 0 hasta
+  // el siguiente render; conservar los valores del último layout visible
+  if(!gw||!gh) return;
   let bestCols=1,bestCell=0;
   for(let c=1;c<=n;c++){
     const rows=Math.ceil(n/c);
