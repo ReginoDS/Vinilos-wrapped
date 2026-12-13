@@ -24,6 +24,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
   const isHTML = e.request.mode === 'navigate' ||
                  url.pathname.endsWith('.html') ||
                  url.pathname === '/' ||

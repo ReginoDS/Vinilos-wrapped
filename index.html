@@ -836,6 +836,19 @@ select.finput option{background:var(--s2);}
 .wstory-stage::-webkit-scrollbar{display:none;}
 .wstory-foot{position:relative;z-index:5;padding:8px 18px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;font-size:9px;color:rgba(240,235,227,.5);letter-spacing:.7px;background:linear-gradient(0deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
 .wstory-counter{font-variant-numeric:tabular-nums;color:var(--accent2);}
+.wstory-nowplaying{position:relative;z-index:5;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 36px);align-self:center;margin:2px 18px 0;padding:5px 12px;border-radius:100px;background:rgba(17,17,17,.8);border:1px solid rgba(232,213,176,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:9px;color:var(--accent);letter-spacing:.3px;}
+.wstory-nowplaying[hidden]{display:none;}
+.wstory-np-bars{display:inline-flex;align-items:flex-end;gap:2px;height:10px;flex-shrink:0;}
+.wstory-np-bars i{display:block;width:2px;height:100%;background:var(--accent2);border-radius:1px;transform-origin:bottom;transform:scaleY(.35);}
+@media (prefers-reduced-motion:no-preference){
+  .wstory-nowplaying.playing .wstory-np-bars i:nth-child(1){animation:wsEq .72s ease-in-out infinite alternate;}
+  .wstory-nowplaying.playing .wstory-np-bars i:nth-child(2){animation:wsEq .54s ease-in-out .16s infinite alternate;}
+  .wstory-nowplaying.playing .wstory-np-bars i:nth-child(3){animation:wsEq .66s ease-in-out .32s infinite alternate;}
+}
+@keyframes wsEq{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+.wstory-np-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-top5-row.playable{cursor:pointer;transition:border-color .16s ease,background .16s ease;}
+.ws-top5-row.playable:hover{border-color:rgba(201,169,110,.5);}
 
 /* Slide internals & animations */
 .ws-slide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:100%;}
@@ -1427,6 +1440,10 @@ select.finput option{background:var(--s2);}
       </div>
     </div>
     <div class="wstory-stage" id="wstoryStage" aria-live="polite"></div>
+    <div class="wstory-nowplaying" id="wstoryNowPlaying" hidden>
+      <span class="wstory-np-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="wstory-np-txt" id="wstoryNowPlayingTxt"></span>
+    </div>
     <div class="wstory-foot" id="wstoryFoot">
       <span class="wstory-hint" id="wstoryHint">Toca para avanzar · Mantén para pausar</span>
       <span class="wstory-counter" id="wstoryCounter">1 / 10</span>
@@ -5758,90 +5775,198 @@ function computeWrappedYearData(year) {
   };
 }
 
-// ── WEB AUDIO: AMBIENTE ANALÓGICO OPCIONAL ───────────────────
-function startWrappedAudio() {
-  stopWrappedAudio();
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  try {
-    const ctx = new Ctx();
-    const master = ctx.createGain();
-    master.gain.value = _wsState.muted ? 0 : 0.16;
-    master.connect(ctx.destination);
+// ── AUDIO REAL: PREVIEWS DE 30s VÍA ITUNES SEARCH API ───────
+const _WS_SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+const _wsPreviewCache = new Map();
+const _wsPreviewInflight = new Map();
+let _wsAudioEl = null;
+let _wsAudioSeq = 0;
+let _wsFadeRaf = null;
+let _wsCurrentUrl = '';
+let _wsCurrentTrack = null;
 
-    // Subtle vinyl surface crackle (3s looping noise buffer)
-    const bufLen = ctx.sampleRate * 3;
-    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-    const ch = noiseBuf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) {
-      const r = Math.random();
-      ch[i] = r > 0.9987 ? (Math.random() * 2 - 1) * 0.45 : (Math.random() * 2 - 1) * 0.015;
+function _normMusic(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function _scoreItunesCandidate(item, nArtist, nAlbum) {
+  if (!item || !item.previewUrl) return -1;
+  const ia = _normMusic(item.artistName);
+  const ic = _normMusic(item.collectionName);
+  const it = _normMusic(item.trackName);
+  let score = 1;
+  if (nArtist && (ia === nArtist || ia.includes(nArtist) || nArtist.includes(ia))) score += 50;
+  if (nAlbum && (ic === nAlbum || ic.includes(nAlbum) || nAlbum.includes(ic))) score += 40;
+  if (/\b(karaoke|instrumental|commentary|tribute|cover)\b/.test(it) && !/\b(karaoke|instrumental)\b/.test(nAlbum)) score -= 35;
+  return score;
+}
+
+async function _queryItunes(term, nArtist, nAlbum) {
+  if (!term) return null;
+  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=8&country=ES`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const json = await res.json();
+  const list = Array.isArray(json?.results) ? json.results : [];
+  let best = null;
+  let bestScore = -1;
+  for (const item of list) {
+    const sc = _scoreItunesCandidate(item, nArtist, nAlbum);
+    if (sc > bestScore) { bestScore = sc; best = item; }
+  }
+  if (!best || bestScore < 40) return null;
+  return {
+    url: best.previewUrl,
+    trackName: best.trackName || '',
+    artistName: best.artistName || '',
+    collectionName: best.collectionName || '',
+  };
+}
+
+function fetchItunesPreview(artist, album) {
+  const cleanArtist = String(artist || '').trim();
+  const cleanAlbum = String(album || '').trim();
+  if (!cleanArtist && !cleanAlbum) return Promise.resolve(null);
+  const nArtist = _normMusic(cleanArtist);
+  const nAlbum = _normMusic(cleanAlbum);
+  const key = `${nArtist}::${nAlbum}`;
+  if (_wsPreviewCache.has(key)) return Promise.resolve(_wsPreviewCache.get(key));
+  if (_wsPreviewInflight.has(key)) return _wsPreviewInflight.get(key);
+
+  const prom = (async () => {
+    try {
+      let hit = await _queryItunes(`${cleanArtist} ${cleanAlbum}`.trim(), nArtist, nAlbum);
+      if (!hit && cleanArtist && cleanAlbum) {
+        hit = await _queryItunes(cleanArtist, nArtist, '');
+      }
+      _wsPreviewCache.set(key, hit || null);
+      return hit || null;
+    } catch (_) {
+      return null;
+    } finally {
+      _wsPreviewInflight.delete(key);
     }
-    const noiseSrc = ctx.createBufferSource();
-    noiseSrc.buffer = noiseBuf;
-    noiseSrc.loop = true;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 2400;
-    bp.Q.value = 0.9;
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.16;
-    noiseSrc.connect(bp);
-    bp.connect(noiseGain);
-    noiseGain.connect(master);
-    noiseSrc.start();
+  })();
 
-    // Warm analog pad chord (A3, E4, A4) with gentle low-pass
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 390;
-    const padGain = ctx.createGain();
-    padGain.gain.value = 0.085;
-    lp.connect(padGain);
-    padGain.connect(master);
+  _wsPreviewInflight.set(key, prom);
+  return prom;
+}
 
-    const oscs = [220, 329.63, 440].map((freq, idx) => {
-      const osc = ctx.createOscillator();
-      osc.type = idx === 1 ? 'triangle' : 'sine';
-      osc.frequency.value = freq;
-      osc.start();
-      osc.connect(lp);
-      return osc;
-    });
+function _ensureWrappedAudioEl() {
+  if (!_wsAudioEl) {
+    _wsAudioEl = new Audio();
+    _wsAudioEl.preload = 'auto';
+    _wsAudioEl.loop = true;
+    _wsAudioEl.crossOrigin = 'anonymous';
+  }
+  return _wsAudioEl;
+}
 
-    // Subtle wow & flutter LFO
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.28;
-    lfoGain.gain.value = 28;
-    lfo.connect(lfoGain);
-    lfoGain.connect(lp.frequency);
-    lfo.start();
+function unlockWrappedAudioElement() {
+  const el = _ensureWrappedAudioEl();
+  try {
+    el.muted = _wsState.muted;
+    el.volume = 0;
+    if (!el.getAttribute('src')) el.src = _WS_SILENT_WAV;
+    const p = el.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
+}
 
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    _wsState.audio = { ctx, master, noiseSrc, oscs, lfo };
-  } catch (_) {
-    _wsState.audio = null;
+function _updateWrappedNowPlayingUI() {
+  const pill = document.getElementById('wstoryNowPlaying');
+  const txt = document.getElementById('wstoryNowPlayingTxt');
+  if (!pill || !txt) return;
+  if (!_wsState.open || !_wsCurrentTrack) {
+    pill.hidden = true;
+    pill.classList.remove('playing');
+    return;
+  }
+  txt.textContent = _wsCurrentTrack.artistName
+    ? `${_wsCurrentTrack.trackName} — ${_wsCurrentTrack.artistName}`
+    : _wsCurrentTrack.trackName;
+  pill.hidden = false;
+  const active = !_wsState.muted && !_wsState.paused && !_wsState.holdPaused;
+  pill.classList.toggle('playing', active);
+}
+
+function _fadeWrappedAudioTo(targetVol, durationMs) {
+  if (_wsFadeRaf) { cancelAnimationFrame(_wsFadeRaf); _wsFadeRaf = null; }
+  const el = _wsAudioEl;
+  if (!el) return Promise.resolve();
+  const startVol = el.volume;
+  if (durationMs <= 0 || Math.abs(targetVol - startVol) < 0.01) {
+    el.volume = targetVol;
+    return Promise.resolve();
+  }
+  return new Promise(resolve => {
+    const startT = performance.now();
+    function step(ts) {
+      const t = Math.min(1, (ts - startT) / durationMs);
+      el.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+      if (t < 1 && _wsState.open) _wsFadeRaf = requestAnimationFrame(step);
+      else { _wsFadeRaf = null; resolve(); }
+    }
+    _wsFadeRaf = requestAnimationFrame(step);
+  });
+}
+
+async function playWrappedMusicFor(artist, album) {
+  const seq = ++_wsAudioSeq;
+  const hit = await fetchItunesPreview(artist, album);
+  if (!_wsState.open || seq !== _wsAudioSeq) return;
+
+  const el = _ensureWrappedAudioEl();
+  if (!hit || !hit.url) {
+    _wsCurrentTrack = null;
+    _wsCurrentUrl = '';
+    _updateWrappedNowPlayingUI();
+    await _fadeWrappedAudioTo(0, 140);
+    if (seq === _wsAudioSeq) { try { el.pause(); } catch (_) {} }
+    return;
+  }
+
+  _wsCurrentTrack = hit;
+  _updateWrappedNowPlayingUI();
+
+  if (hit.url === _wsCurrentUrl && el.getAttribute('src') === hit.url) {
+    el.muted = _wsState.muted;
+    if (!_wsState.paused && !_wsState.muted && el.paused) {
+      el.play().catch(() => {});
+    }
+    return;
+  }
+
+  if (_wsCurrentUrl && !el.paused) {
+    await _fadeWrappedAudioTo(0, 140);
+    if (!_wsState.open || seq !== _wsAudioSeq) return;
+  }
+
+  _wsCurrentUrl = hit.url;
+  el.src = hit.url;
+  el.muted = _wsState.muted;
+  el.volume = 0;
+  if (!_wsState.paused) {
+    try { await el.play(); } catch (_) {}
+  }
+  if (!_wsState.open || seq !== _wsAudioSeq) return;
+  _updateWrappedNowPlayingUI();
+  if (!_wsState.paused && !_wsState.muted) {
+    _fadeWrappedAudioTo(0.75, 320);
+  } else {
+    el.volume = 0.75;
   }
 }
 
-function playWrappedStepTick() {
-  const a = _wsState.audio;
-  if (!a || _wsState.muted || a.ctx.state !== 'running') return;
-  try {
-    const now = a.ctx.currentTime;
-    const osc = a.ctx.createOscillator();
-    const g = a.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
-    g.gain.setValueAtTime(0.05, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-    osc.connect(g);
-    g.connect(a.master);
-    osc.start(now);
-    osc.stop(now + 0.06);
-  } catch (_) {}
+function playWrappedPreviewFor(artist, album) {
+  if (!_wsState.open) return;
+  playWrappedMusicFor(artist, album);
 }
 
 function setWrappedMuted(muted) {
@@ -5851,35 +5976,44 @@ function setWrappedMuted(muted) {
     btn.textContent = muted ? '🔇' : '🔊';
     btn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar sonido');
   }
-  const a = _wsState.audio;
-  if (a && a.ctx && a.master) {
-    try {
-      const now = a.ctx.currentTime;
-      a.master.gain.cancelScheduledValues(now);
-      a.master.gain.linearRampToValueAtTime(muted ? 0 : 0.16, now + 0.12);
-      if (!muted && a.ctx.state === 'suspended') a.ctx.resume().catch(() => {});
-    } catch (_) {}
+  const el = _wsAudioEl;
+  if (el) {
+    el.muted = muted;
+    if (!muted && _wsState.open && !_wsState.paused && _wsCurrentUrl) {
+      el.volume = 0.75;
+      if (el.paused) el.play().catch(() => {});
+    }
   }
+  _updateWrappedNowPlayingUI();
 }
 
 function stopWrappedAudio() {
-  const a = _wsState.audio;
-  if (!a) return;
-  _wsState.audio = null;
-  try { a.noiseSrc.stop(); } catch (_) {}
-  try { a.lfo.stop(); } catch (_) {}
-  try { a.oscs.forEach(o => o.stop()); } catch (_) {}
-  try { a.ctx.close(); } catch (_) {}
+  _wsAudioSeq++;
+  if (_wsFadeRaf) { cancelAnimationFrame(_wsFadeRaf); _wsFadeRaf = null; }
+  _wsCurrentUrl = '';
+  _wsCurrentTrack = null;
+  _updateWrappedNowPlayingUI();
+  if (_wsAudioEl) {
+    try {
+      _wsAudioEl.pause();
+      _wsAudioEl.removeAttribute('src');
+      _wsAudioEl.load();
+    } catch (_) {}
+  }
 }
 
 // ── DIAPOSITIVAS DE WRAPPED STORIES ──────────────────────────
 function buildWrappedSlides(d) {
   const slides = [];
+  const top1 = d.topAlbums[0];
+  const top2 = d.topAlbums[1] || top1;
+  const top3 = d.topAlbums[2] || top2 || top1;
 
   // 1. Portada
   slides.push({
     id: 'intro',
     duration: 6000,
+    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgImg: './IMG/wrapped/wrapped-cover-bg.webp',
     bgCss: 'radial-gradient(circle at 50% 45%, rgba(201,169,110,.14), #0a0a0a 72%)',
     render: () => `
@@ -5898,6 +6032,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'totals',
     duration: 6500,
+    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(110% 90% at 85% 12%, rgba(201,169,110,.22) 0%, #0a0a0a 65%)',
     render: () => `
       <div class="ws-slide">
@@ -5946,6 +6081,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'rhythm',
     duration: 7000,
+    musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
     bgCss: 'radial-gradient(120% 90% at 15% 85%, rgba(201,169,110,.18) 0%, #0a0a0a 64%)',
     render: () => `
       <div class="ws-slide">
@@ -5993,6 +6129,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'timeofday',
     duration: 6800,
+    musicQuery: dom.top ? { artist: dom.top.artist, album: dom.top.album } : (top1 ? { artist: top1.artist, album: top1.album } : null),
     bgCss: fBg,
     render: () => `
       <div class="ws-slide" style="position:relative">
@@ -6009,7 +6146,6 @@ function buildWrappedSlides(d) {
   });
 
   // 5. Álbum del año (funda + disco deslizándose con color y translucidez reales)
-  const top1 = d.topAlbums[0];
   const discBg = top1?.color ? discBackground(top1.color) : '';
   const discStyle = discBg ? `style="background:${discBg}"` : '';
   const discCls = top1?.translucido ? 'ws-vinyl-disc translucido' : 'ws-vinyl-disc';
@@ -6018,6 +6154,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'top-album',
     duration: 7500,
+    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.24), #0a0a0a 72%)',
     render: () => `
       <div class="ws-slide" style="align-items:center">
@@ -6044,7 +6181,7 @@ function buildWrappedSlides(d) {
   // 6. Top 5 Álbumes
   const maxAl = Math.max(1, d.topAlbums[0]?.count || 1);
   const top5Html = d.topAlbums.map((al, i) => `
-    <div class="ws-top5-row ws-stagger" style="--i:${i + 2}">
+    <div class="ws-top5-row playable ws-stagger" style="--i:${i + 2}" onclick="event.stopPropagation();playWrappedPreviewFor('${h(al.artist).replace(/'/g, '&#39;')}','${h(al.album).replace(/'/g, '&#39;')}')">
       <div class="ws-top5-num">0${i + 1}</div>
       ${al.cover ? `<img class="ws-top5-cov" src="${h(al.cover)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ws-top5-cov"></div>`}
       <div class="ws-top5-info">
@@ -6058,6 +6195,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'top5-albums',
     duration: 7000,
+    musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
     bgCss: 'radial-gradient(120% 80% at 50% 0%, rgba(201,169,110,.15), #0a0a0a 62%)',
     render: () => `
       <div class="ws-slide ws-top-align">
@@ -6082,9 +6220,11 @@ function buildWrappedSlides(d) {
         ? 'Equilibrio dorado entre clásicos atemporales y sonido moderno.'
         : 'Pulso contemporáneo con la mirada puesta en las últimas décadas.';
 
+  const topArtistAlbum = d.topAlbums.find(x => x.artist === a1[0]);
   slides.push({
     id: 'artists-age',
     duration: 7000,
+    musicQuery: a1[0] && a1[0] !== '—' ? { artist: a1[0], album: topArtistAlbum?.album || '' } : null,
     bgCss: 'radial-gradient(110% 90% at 90% 85%, rgba(201,169,110,.17), #0a0a0a 68%)',
     render: () => `
       <div class="ws-slide">
@@ -6123,6 +6263,7 @@ function buildWrappedSlides(d) {
     slides.push({
       id: 'duo',
       duration: 7200,
+      musicQuery: sharedTopVinyl ? { artist: sharedTopVinyl.artist, album: sharedTopVinyl.album } : (top1 ? { artist: top1.artist, album: top1.album } : null),
       bgImg: './IMG/wrapped/wrapped-archetype-duo.webp',
       bgCss: 'radial-gradient(circle at 50% 45%, rgba(127,170,220,.14), #0a0a0a 72%)',
       render: () => `
@@ -6171,6 +6312,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'archetype',
     duration: 7000,
+    musicQuery: top3 ? { artist: top3.artist, album: top3.album } : null,
     bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.2), #09090d 72%)',
     render: () => `
       <div class="ws-slide" style="align-items:center;text-align:center">
@@ -6194,6 +6336,7 @@ function buildWrappedSlides(d) {
   slides.push({
     id: 'poster',
     duration: 14000,
+    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(circle at 50% 25%, rgba(201,169,110,.16), #08080a 72%)',
     render: () => `
       <div class="ws-slide">
@@ -6568,6 +6711,9 @@ function _renderWrappedSlide() {
   if (typeof slide.onEnter === 'function') {
     requestAnimationFrame(() => slide.onEnter());
   }
+  if (slide.musicQuery) {
+    playWrappedMusicFor(slide.musicQuery.artist, slide.musicQuery.album);
+  }
 }
 
 function _tickWrappedStory(ts) {
@@ -6590,12 +6736,11 @@ function _tickWrappedStory(ts) {
   _wsState.rafId = requestAnimationFrame(_tickWrappedStory);
 }
 
-function goWrappedSlide(nextIdx, withSound = true) {
+function goWrappedSlide(nextIdx) {
   if (!_wsState.open) return;
   const clamped = Math.max(0, Math.min(_wsState.slides.length - 1, nextIdx));
   if (clamped === _wsState.idx && _wsState.elapsed === 0) return;
   _wsState.idx = clamped;
-  if (withSound) playWrappedStepTick();
   _renderWrappedSlide();
 }
 
@@ -6607,6 +6752,14 @@ function setWrappedPaused(paused) {
     btn.textContent = paused ? '▶' : '❚❚';
     btn.setAttribute('aria-label', paused ? 'Reanudar presentación' : 'Pausar presentación');
   }
+  if (_wsAudioEl) {
+    if (paused) {
+      try { _wsAudioEl.pause(); } catch (_) {}
+    } else if (!_wsState.muted && _wsCurrentUrl && _wsState.open) {
+      _wsAudioEl.play().catch(() => {});
+    }
+  }
+  _updateWrappedNowPlayingUI();
 }
 
 function _bindWrappedEventsOnce() {
@@ -6632,7 +6785,7 @@ function _bindWrappedEventsOnce() {
 
   let pDownX = 0, pDownY = 0, pDownTime = 0, holdTimer = null, didHold = false;
   shell.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, a, select, input')) return;
+    if (e.target.closest('button, a, select, input, .playable')) return;
     pDownX = e.clientX; pDownY = e.clientY; pDownTime = performance.now();
     didHold = false;
     clearTimeout(holdTimer);
@@ -6647,7 +6800,7 @@ function _bindWrappedEventsOnce() {
     const wasHold = _wsState.holdPaused || didHold;
     _wsState.holdPaused = false;
     _wsState.lastTs = performance.now();
-    if (!pDownTime || e.target.closest('button, a, select, input')) { pDownTime = 0; return; }
+    if (!pDownTime || e.target.closest('button, a, select, input, .playable')) { pDownTime = 0; return; }
     const dx = e.clientX - pDownX;
     const dy = e.clientY - pDownY;
     pDownTime = 0;
@@ -6709,7 +6862,14 @@ function openWrappedStory(year) {
     dlg.setAttribute('open', '');
   }
 
-  startWrappedAudio();
+  unlockWrappedAudioElement();
+  // Preload unique slide tracks in background
+  const seenQ = new Set();
+  _wsState.slides.forEach(s => {
+    if (!s.musicQuery) return;
+    const k = `${_normMusic(s.musicQuery.artist)}::${_normMusic(s.musicQuery.album)}`;
+    if (!seenQ.has(k)) { seenQ.add(k); fetchItunesPreview(s.musicQuery.artist, s.musicQuery.album); }
+  });
   _renderWrappedSlide();
   _wsState.lastTs = performance.now();
   _wsState.rafId = requestAnimationFrame(_tickWrappedStory);
