@@ -776,6 +776,193 @@ select.finput option{background:var(--s2);}
 @media (prefers-reduced-motion:reduce){
   #shelfView .unit,#shelfView .player{animation:none;}
 }
+
+/* ── WRAPPED ANUAL HERO BANNER & HIST BUTTON ── */
+.ws-hero{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(201,169,110,.38);background:radial-gradient(120% 140% at 90% 0%,rgba(201,169,110,.16) 0%,rgba(20,16,10,.96) 52%,#0c0c0c 100%);padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);}
+.ws-hero.locked{border-color:var(--border);background:linear-gradient(135deg,#121212,#0c0c0c);box-shadow:none;}
+.ws-hero-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1;}
+.ws-hero-disc{width:42px;height:42px;border-radius:50%;flex-shrink:0;position:relative;border:1px solid rgba(232,213,176,.35);background:conic-gradient(from 0deg,#121212 0,#25211b 24deg,#101010 48deg,#2a241c 72deg,#121212 100deg,#25211b 130deg,#101010 180deg,#2a241c 220deg,#121212 270deg,#25211b 315deg,#121212 360deg);display:flex;align-items:center;justify-content:center;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-hero:not(.locked) .ws-hero-disc{animation:spin 7s linear infinite;}
+}
+.ws-hero-disc::after{content:'';width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 28%,var(--accent2) 30% 100%);border:1px solid rgba(232,213,176,.5);}
+.ws-hero-meta{min-width:0;}
+.ws-hero-eyebrow{font-size:8px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent2);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-hero-title{font-family:'DM Serif Display',serif;font-size:16px;color:var(--accent);line-height:1.15;}
+.ws-hero-sub{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.35;}
+.ws-hero-devtag{display:inline-block;margin-top:5px;font-size:7.5px;letter-spacing:1px;text-transform:uppercase;color:#e8d5b0;background:rgba(201,169,110,.14);border:1px solid rgba(201,169,110,.3);padding:2px 6px;border-radius:100px;}
+.ws-launch-btn{flex-shrink:0;border:none;border-radius:100px;background:linear-gradient(135deg,#f0dec0,#c9a96e);color:#0a0a0a;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(201,169,110,.28);transition:transform .16s ease,filter .16s ease;}
+.ws-launch-btn:active{transform:scale(.96);}
+.ws-launch-spark{font-size:11px;line-height:1;}
+.ws-hist-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.ws-hist-actions .hcard-wrapped-btn{margin-top:0;}
+.ws-hist-story-btn{background:linear-gradient(135deg,rgba(232,213,176,.16),rgba(201,169,110,.08));color:var(--accent);border-color:var(--accent2);}
+
+/* ── WRAPPED STORIES FULLSCREEN DIALOG ── */
+.wstory-dialog{
+  --ws-spring:cubic-bezier(0.22,1,0.36,1);
+  --ws-spring:linear(0,0.009,0.035 2.1%,0.141,0.281 6.7%,0.723 12.9%,0.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,0.991,0.977 51%,0.974 53.8%,0.975 57.1%,0.997 69.8%,1.003 76.9%,1);
+  margin:auto;border:none;padding:0;background:#0a0a0a;color:var(--text);font-family:'DM Mono',monospace;
+  max-width:none;max-height:none;width:100vw;height:100dvh;overflow:hidden;
+}
+.wstory-dialog:modal{overscroll-behavior:contain;}
+.wstory-dialog::backdrop{overflow:hidden;overscroll-behavior:contain;background:rgba(4,4,6,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+.wstory-dialog[open]{display:flex;flex-direction:column;opacity:1;transform:scale(1);transition:opacity .26s ease,transform .36s var(--ws-spring);}
+@starting-style{.wstory-dialog[open]{opacity:0;transform:scale(.96);}}
+@media (min-width:520px){
+  .wstory-dialog{width:min(420px,92vw);height:min(820px,92dvh);border-radius:22px;border:1px solid rgba(232,213,176,.22);box-shadow:0 28px 90px rgba(0,0,0,.85);}
+}
+.wstory-shell{position:relative;flex:1;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0a0a0a;user-select:none;-webkit-user-select:none;touch-action:pan-y;}
+.wstory-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .5s ease,opacity .4s ease;}
+.wstory-bg-img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:.55;filter:contrast(1.06) brightness(.75);}
+@media (prefers-reduced-motion:no-preference){
+  .wstory-bg-img.kenburns{animation:wsKenBurns 9s ease-out forwards;}
+}
+@keyframes wsKenBurns{from{transform:scale(1.08) translateY(1%)}to{transform:scale(1) translateY(0)}}
+.wstory-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.055;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .6px);background-size:3px 3px;}
+.wstory-top{position:relative;z-index:5;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
+.wstory-progress{display:flex;gap:4px;width:100%;}
+.wstory-seg{flex:1;height:2.5px;border-radius:2px;background:rgba(240,235,227,.2);overflow:hidden;position:relative;border:none;padding:0;cursor:pointer;}
+.wstory-seg-fill{position:absolute;inset:0;background:linear-gradient(90deg,#e8d5b0,#c9a96e);transform-origin:left center;transform:scaleX(0);}
+.wstory-seg.done .wstory-seg-fill{transform:scaleX(1);}
+.wstory-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.wstory-brand{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);opacity:.9;}
+.wstory-brand-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px rgba(201,169,110,.7);}
+.wstory-ctrls{display:flex;align-items:center;gap:6px;}
+.wstory-icon-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,213,176,.22);background:rgba(17,17,17,.65);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .14s ease,border-color .14s ease;}
+.wstory-icon-btn:active{transform:scale(.9);}
+.wstory-close-btn{font-size:13px;}
+.wstory-stage{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;padding:6px 20px 10px;overflow-y:auto;scrollbar-width:none;}
+.wstory-stage::-webkit-scrollbar{display:none;}
+.wstory-foot{position:relative;z-index:5;padding:8px 18px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;font-size:9px;color:rgba(240,235,227,.5);letter-spacing:.7px;background:linear-gradient(0deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
+.wstory-counter{font-variant-numeric:tabular-nums;color:var(--accent2);}
+
+/* Slide internals & animations */
+.ws-slide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:100%;}
+.ws-slide.ws-top-align{justify-content:flex-start;padding-top:6px;}
+.ws-kicker{font-size:9px;text-transform:uppercase;letter-spacing:2.6px;color:var(--accent2);}
+.ws-display{font-family:'DM Serif Display',serif;font-size:clamp(30px,8vw,42px);line-height:1.04;color:var(--accent);letter-spacing:-.5px;}
+.ws-display-xl{font-family:'DM Serif Display',serif;font-size:clamp(64px,18vw,96px);line-height:.92;color:var(--accent);letter-spacing:-2px;}
+.ws-subtitle{font-size:12px;color:rgba(240,235,227,.78);line-height:1.55;}
+.ws-stagger{opacity:1;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-stagger{opacity:0;transform:translateY(14px);animation:wsRise .52s var(--ws-spring) forwards;animation-delay:calc(var(--i,0) * 85ms);}
+}
+@keyframes wsRise{to{opacity:1;transform:translateY(0);}}
+
+/* Slide 1 Intro */
+.ws-intro{align-items:center;text-align:center;gap:16px;}
+.ws-intro-ring{width:170px;height:170px;border-radius:50%;border:1px solid rgba(232,213,176,.28);display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(201,169,110,.12) 0%,rgba(10,10,10,.72) 68%);box-shadow:0 0 60px rgba(201,169,110,.15);}
+.ws-intro-ring::before{content:'';position:absolute;inset:12px;border-radius:50%;border:1px dashed rgba(201,169,110,.32);}
+@media (prefers-reduced-motion:no-preference){
+  .ws-intro-ring::before{animation:spin 24s linear infinite;}
+}
+.ws-intro-badge{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#0a0a0a;background:linear-gradient(135deg,#f0dec0,#c9a96e);padding:5px 12px;border-radius:100px;font-weight:500;}
+
+/* Slide 2 Totals */
+.ws-metric-stack{display:flex;flex-direction:column;gap:10px;}
+.ws-metric-card{background:rgba(20,18,15,.78);border:1px solid rgba(232,213,176,.16);border-radius:14px;padding:14px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.ws-metric-num{font-family:'DM Serif Display',serif;font-size:clamp(34px,10vw,46px);color:var(--accent);line-height:1;font-variant-numeric:tabular-nums;}
+.ws-metric-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent2);text-align:right;}
+.ws-metric-sub{font-size:9px;color:rgba(240,235,227,.62);margin-top:2px;text-align:right;}
+.ws-pill-note{align-self:flex-start;font-size:10px;color:var(--accent);border:1px solid rgba(201,169,110,.3);background:rgba(201,169,110,.1);padding:7px 12px;border-radius:100px;}
+
+/* Slide 3 Rhythm */
+.ws-eq-card{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.15);border-radius:14px;padding:14px 12px 10px;}
+.ws-eq-bars{height:112px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:5px;}
+.ws-eq-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:5px;}
+.ws-eq-bar-wrap{width:100%;flex:1;display:flex;align-items:flex-end;}
+.ws-eq-bar{width:100%;border-radius:4px 4px 2px 2px;background:rgba(232,213,176,.26);min-height:4px;transform-origin:bottom center;transition:transform .6s var(--ws-spring);}
+.ws-eq-bar.peak{background:linear-gradient(180deg,#f0dec0,#c9a96e);box-shadow:0 0 12px rgba(201,169,110,.45);}
+.ws-eq-lbl{font-size:7.5px;color:var(--muted);text-transform:uppercase;}
+.ws-eq-lbl.peak{color:var(--accent);}
+.ws-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ws-fact-box{background:rgba(17,17,17,.78);border:1px solid var(--border);border-radius:12px;padding:11px 12px;}
+.ws-fact-k{font-size:8px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);}
+.ws-fact-v{font-family:'DM Serif Display',serif;font-size:19px;color:var(--accent);margin-top:3px;line-height:1.15;}
+.ws-fact-s{font-size:9px;color:rgba(240,235,227,.68);margin-top:3px;line-height:1.3;}
+
+/* Slide 4 Time of day */
+.ws-franja-list{display:flex;flex-direction:column;gap:10px;}
+.ws-franja-row{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:11px 13px;position:relative;overflow:hidden;}
+.ws-franja-row.dom{border-color:rgba(201,169,110,.55);background:rgba(28,23,15,.85);}
+.ws-franja-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;margin-bottom:6px;}
+.ws-franja-name{color:var(--accent);font-family:'DM Serif Display',serif;font-size:16px;}
+.ws-franja-pct{color:var(--accent2);font-variant-numeric:tabular-nums;}
+.ws-franja-track{height:5px;border-radius:100px;background:rgba(255,255,255,.07);overflow:hidden;}
+.ws-franja-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#c9a96e,#f0dec0);}
+.ws-franja-album{font-size:9px;color:rgba(240,235,227,.65);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Slide 5 Top Album + Sliding Vinyl */
+.ws-sleeve-stage{position:relative;width:236px;height:178px;margin:4px auto 6px;display:flex;align-items:center;}
+.ws-vinyl-disc{position:absolute;right:0;width:154px;height:154px;border-radius:50%;background:conic-gradient(from 15deg,#0d0d0d 0,#222 18deg,#0d0d0d 38deg,#202020 62deg,#0d0d0d 95deg,#242424 140deg,#0d0d0d 180deg,#222 210deg,#0d0d0d 250deg,#242424 300deg,#0d0d0d 360deg);border:1.5px solid rgba(232,213,176,.28);box-shadow:0 12px 30px rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;transform:translateX(-28px);}
+.ws-vinyl-disc.translucido{opacity:.72;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-vinyl-disc{animation:wsDiscSlide 1s var(--ws-spring) .18s forwards,spin 7.5s linear 1.1s infinite;}
+}
+@media (prefers-reduced-motion:reduce){
+  .ws-vinyl-disc{transform:translateX(0);}
+}
+@keyframes wsDiscSlide{from{transform:translateX(-58px) rotate(-35deg)}to{transform:translateX(0) rotate(0deg)}}
+.ws-vinyl-disc::before{content:'';position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none;}
+.ws-vinyl-label{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 15%,#e8d5b0 17% 46%,#c9a96e 48% 100%);border:2px solid rgba(10,10,10,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.35);}
+.ws-sleeve-cover{position:relative;z-index:2;width:166px;height:166px;border-radius:8px;overflow:hidden;border:1px solid rgba(232,213,176,.28);background:#171512;box-shadow:10px 14px 32px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;}
+.ws-sleeve-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-sleeve-fallback{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent);padding:12px;text-align:center;}
+.ws-top-album-box{text-align:center;display:flex;flex-direction:column;gap:4px;}
+.ws-top-album-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent);line-height:1.1;}
+.ws-top-album-artist{font-size:12px;color:var(--accent2);letter-spacing:.6px;}
+.ws-top-album-ed{font-size:10px;color:var(--muted);font-style:italic;}
+.ws-top-album-stats{display:flex;justify-content:center;gap:14px;margin-top:6px;font-size:10px;color:rgba(240,235,227,.82);}
+
+/* Slide 6 Top 5 */
+.ws-top5-list{display:flex;flex-direction:column;gap:8px;}
+.ws-top5-row{display:flex;align-items:center;gap:10px;background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:11px;padding:8px 10px;}
+.ws-top5-row:first-child{border-color:rgba(201,169,110,.45);background:rgba(28,23,15,.84);}
+.ws-top5-num{font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent2);width:22px;text-align:center;flex-shrink:0;}
+.ws-top5-cov{width:40px;height:40px;border-radius:5px;object-fit:cover;background:#1a1a1a;flex-shrink:0;border:1px solid rgba(255,255,255,.08);}
+.ws-top5-info{flex:1;min-width:0;}
+.ws-top5-name{font-family:'DM Serif Display',serif;font-size:14px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-top5-sub{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.ws-top5-bar-t{height:3px;background:rgba(255,255,255,.07);border-radius:100px;margin-top:5px;overflow:hidden;}
+.ws-top5-bar-f{height:100%;background:linear-gradient(90deg,#c9a96e,#f0dec0);border-radius:100px;}
+.ws-top5-cnt{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums;flex-shrink:0;}
+
+/* Slide 7 Artists & Age */
+.ws-podium-lite{display:flex;flex-direction:column;gap:8px;}
+.ws-artist-hero{background:linear-gradient(135deg,rgba(201,169,110,.16),rgba(17,17,17,.88));border:1px solid rgba(201,169,110,.42);border-radius:14px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ws-artist-23{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ws-artist-mini{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.ws-age-card{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.18);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:14px;}
+.ws-age-num{font-family:'DM Serif Display',serif;font-size:48px;color:var(--accent);line-height:.95;flex-shrink:0;}
+.ws-decades{display:flex;height:7px;border-radius:100px;overflow:hidden;gap:2px;margin-top:6px;}
+.ws-dec-seg{background:var(--accent2);border-radius:2px;}
+
+/* Slide 8 Duo */
+.ws-duo-split{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.22);border-radius:14px;padding:13px 14px;}
+.ws-duo-names{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;font-size:11px;}
+.ws-duo-bar{height:10px;border-radius:100px;overflow:hidden;display:flex;background:rgba(255,255,255,.08);}
+.ws-duo-u1{background:linear-gradient(90deg,#f0dec0,#c9a96e);height:100%;}
+.ws-duo-u2{background:linear-gradient(90deg,#7faadc,#5b84b8);height:100%;}
+.ws-duo-affinity{display:flex;align-items:center;justify-content:space-between;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.32);border-radius:12px;padding:10px 14px;}
+
+/* Slide 9 Archetype */
+.ws-arch-frame{width:min(230px,60vw);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(232,213,176,.34);box-shadow:0 18px 46px rgba(0,0,0,.78);position:relative;background:#0a0a0a;}
+.ws-arch-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-arch-tag{display:inline-block;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:#0a0a0a;background:var(--accent);padding:3px 9px;border-radius:100px;align-self:center;}
+
+/* Slide 10 Poster */
+.ws-poster-card{background:linear-gradient(160deg,#16130e 0%,#0b0b0c 58%,#101018 100%);border:1px solid rgba(232,213,176,.35);border-radius:16px;padding:15px 15px 13px;position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.65);}
+.ws-poster-hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid rgba(232,213,176,.18);padding-bottom:9px;margin-bottom:11px;}
+.ws-poster-yr{font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent);line-height:.9;}
+.ws-poster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);}
+.ws-poster-stat-v{font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent);line-height:1.1;}
+.ws-poster-stat-k{font-size:7.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);margin-top:2px;}
+.ws-poster-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.ws-act-btn{border-radius:100px;padding:10px 12px;font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s ease;}
+.ws-act-btn:active{transform:scale(.96);}
+.ws-act-primary{background:linear-gradient(135deg,#f0dec0,#c9a96e);color:#0a0a0a;border:none;font-weight:500;}
+.ws-act-secondary{background:rgba(255,255,255,.05);color:var(--accent);border:1px solid rgba(232,213,176,.32);}
 </style>
 </head>
 <body>
@@ -1217,6 +1404,35 @@ select.finput option{background:var(--s2);}
   </div>
 </div>
 </div>
+
+<!-- ══════════════════════════════════════════
+     WRAPPED STORIES DIALOG
+══════════════════════════════════════════ -->
+<dialog id="wrappedStoryDialog" class="wstory-dialog" aria-label="Resumen anual de Vinilos">
+  <div class="wstory-shell" id="wstoryShell">
+    <div class="wstory-bg-layer" id="wstoryBg"></div>
+    <div class="wstory-grain" aria-hidden="true"></div>
+    <div class="wstory-top">
+      <div class="wstory-progress" id="wstoryProgress" role="tablist" aria-label="Progreso del resumen anual"></div>
+      <div class="wstory-bar">
+        <div class="wstory-brand">
+          <span class="wstory-brand-dot" aria-hidden="true"></span>
+          <span id="wstoryBrandLabel">VINILOS · WRAPPED</span>
+        </div>
+        <div class="wstory-ctrls">
+          <button type="button" class="wstory-icon-btn" id="wstoryPauseBtn" aria-label="Pausar presentación" title="Pausar / Reanudar">❚❚</button>
+          <button type="button" class="wstory-icon-btn" id="wstoryMuteBtn" aria-label="Silenciar sonido" title="Sonido de vinilo">🔊</button>
+          <button type="button" class="wstory-icon-btn wstory-close-btn" id="wstoryCloseBtn" aria-label="Cerrar resumen anual" title="Cerrar">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="wstory-stage" id="wstoryStage" aria-live="polite"></div>
+    <div class="wstory-foot" id="wstoryFoot">
+      <span class="wstory-hint" id="wstoryHint">Toca para avanzar · Mantén para pausar</span>
+      <span class="wstory-counter" id="wstoryCounter">1 / 10</span>
+    </div>
+  </div>
+</dialog>
 
 <script>
 'use strict';
@@ -1983,6 +2199,7 @@ function killActiveLoops(){
   if(_hinnoPulseRaf){cancelAnimationFrame(_hinnoPulseRaf);_hinnoPulseRaf=null;}
   if(typeof chartAnimId!=='undefined'&&chartAnimId){cancelAnimationFrame(chartAnimId);chartAnimId=null;}
   if(typeof _podiumConfettiAnimId!=='undefined'&&_podiumConfettiAnimId){cancelAnimationFrame(_podiumConfettiAnimId);_podiumConfettiAnimId=null;}
+  if(typeof _wsStarsRaf!=='undefined'&&_wsStarsRaf){cancelAnimationFrame(_wsStarsRaf);_wsStarsRaf=null;}
 }
 
 function showMainTab(tab) {
@@ -3901,7 +4118,7 @@ function updateBadges(){
   const hasMonthData=p.some(x=>{const t=new Date(x.ts);return t.getMonth()===m&&t.getFullYear()===y;});
   document.getElementById('mBadge').style.display=(d>=25&&hasMonthData)?'inline-block':'none';
   const hasYearData=p.some(x=>new Date(x.ts).getFullYear()===y);
-  document.getElementById('yBadge').style.display=(d>=25&&m===11&&hasYearData)?'inline-block':'none';
+  document.getElementById('yBadge').style.display=(m===11&&hasYearData)?'inline-block':'none';
 }
 
 // ════════════════════════════════════════════════════════════
@@ -4606,6 +4823,7 @@ function renderYear(forceYear){
         <div class="slabel" style="margin-bottom:0;border:none;padding:0">Wrapped Anual</div>
         <select class="year-select" onchange="renderYear(parseInt(this.value))">${yearOpts}</select>
       </div>
+      ${wrappedHeroBanner(YEAR, p)}
       <div class="chart-c">
         <div class="chart-ttl">Escuchas acumuladas por artista</div>
         <canvas id="yearChart"></canvas>
@@ -4881,7 +5099,10 @@ function renderHist(){
       </div>
       <div class="hcard-body">
         <div class="hcard-rank">${rankBars(yta,true)}</div>
-        <button class="hcard-wrapped-btn" onclick="event.stopPropagation();goToYearWrapped(${yr})">Ver wrapped de este año →</button>
+        <div class="ws-hist-actions">
+          <button class="hcard-wrapped-btn" onclick="event.stopPropagation();goToYearWrapped(${yr})">Ver wrapped de este año →</button>
+          <button class="hcard-wrapped-btn ws-hist-story-btn" onclick="event.stopPropagation();openWrappedStory(${+yr})">✦ Ver resumen anual</button>
+        </div>
       </div>
     </div>`;
   }
@@ -5187,6 +5408,1329 @@ function copyNfcUrl(btn, elemId) {
     document.body.appendChild(ta); ta.select(); document.execCommand('copy');
     document.body.removeChild(ta); finish();
   }
+}
+
+// ════════════════════════════════════════════════════════════
+//  WRAPPED ANUAL — STORIES EXPERIENCE (100% OFFLINE PWA)
+// ════════════════════════════════════════════════════════════
+let _wsStarsRaf = null;
+const _wsState = {
+  open: false,
+  data: null,
+  slides: [],
+  idx: 0,
+  paused: false,
+  holdPaused: false,
+  muted: false,
+  rafId: null,
+  elapsed: 0,
+  lastTs: 0,
+  durationMs: 6500,
+  bound: false,
+  audio: null,
+};
+
+function isYearWrappedDateUnlocked(year, refDate) {
+  const now = refDate ? new Date(refDate) : new Date();
+  const curYear = now.getFullYear();
+  if (year < curYear) return true;
+  if (year > curYear) return false;
+  return now.getMonth() === 11; // 1 de diciembre en adelante
+}
+
+function isYearWrappedUnlocked(year, refDate) {
+  if (isYearWrappedDateUnlocked(year, refDate)) return true;
+  const curYear = (refDate ? new Date(refDate) : new Date()).getFullYear();
+  const qs = new URLSearchParams(window.location.search);
+  return year === curYear && (DEV_READONLY || qs.get('wrapped') === '1');
+}
+
+function wrappedHeroBanner(year, plays) {
+  const unlocked = isYearWrappedUnlocked(year);
+  const dateUnlocked = isYearWrappedDateUnlocked(year);
+  let totalSec = 0;
+  plays.forEach(p => {
+    const v = DB.vinyls.find(x => x.id === p.vinylId);
+    totalSec += (v && v.duration) ? v.duration : 2520;
+  });
+  const hrs = (totalSec / 3600).toFixed(1);
+
+  if (unlocked) {
+    const devPill = !dateUnlocked
+      ? `<div class="ws-hero-devtag">Vista previa dev · Se activa el 1 dic</div>`
+      : '';
+    return `<div class="ws-hero">
+      <div class="ws-hero-left">
+        <div class="ws-hero-disc" aria-hidden="true"></div>
+        <div class="ws-hero-meta">
+          <div class="ws-hero-eyebrow">Edición anual · ${year}</div>
+          <div class="ws-hero-title">Tu año en vinilo</div>
+          <div class="ws-hero-sub">${plays.length} escuchas · ${hrs} h girando</div>
+          ${devPill}
+        </div>
+      </div>
+      <button type="button" class="ws-launch-btn" onclick="openWrappedStory(${year})">
+        <span class="ws-launch-spark" aria-hidden="true">✦</span>
+        <span>Ver resumen anual</span>
+      </button>
+    </div>`;
+  }
+
+  const now = new Date();
+  const target = new Date(year, 11, 1);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysLeft = Math.max(1, Math.ceil((target - today) / 86400000));
+  return `<div class="ws-hero locked">
+    <div class="ws-hero-left">
+      <div class="ws-hero-disc" aria-hidden="true"></div>
+      <div class="ws-hero-meta">
+        <div class="ws-hero-eyebrow">Edición anual · ${year}</div>
+        <div class="ws-hero-title">Resumen anual en camino</div>
+        <div class="ws-hero-sub">Disponible el 1 de diciembre · Faltan ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function computeWrappedYearData(year) {
+  const MF = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const MS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const plays = enrichPlays(viewPlays().filter(x => new Date(x.ts).getFullYear() === year))
+    .sort((a, b) => a.ts.localeCompare(b.ts));
+  if (!plays.length) return null;
+
+  const vinylMap = new Map(DB.vinyls.map(v => [v.id, v]));
+  let totalSeconds = 0;
+  let hasEstimatedDuration = false;
+  const vinylCounts = new Map();
+  const artistSet = new Set();
+  const monthlyCounts = new Array(12).fill(0);
+  const activeDays = new Set();
+  const decades = { '<80s': 0, '80s': 0, '90s': 0, '00s': 0, '10s': 0, '20s': 0 };
+  let decadeSamples = 0;
+
+  const franjaPlays = { manana: [], tarde: [], noche: [] };
+
+  plays.forEach(p => {
+    const v = vinylMap.get(p.vinylId);
+    if (v && v.duration) totalSeconds += v.duration;
+    else { totalSeconds += 2520; hasEstimatedDuration = true; }
+    vinylCounts.set(p.vinylId, (vinylCounts.get(p.vinylId) || 0) + 1);
+    artistSet.add(p.artist);
+
+    const dt = new Date(p.ts);
+    monthlyCounts[dt.getMonth()]++;
+    activeDays.add(p.ts.slice(0, 10));
+
+    const hh = dt.getHours();
+    if (hh >= 6 && hh < 12) franjaPlays.manana.push(p);
+    else if (hh >= 12 && hh < 20) franjaPlays.tarde.push(p);
+    else franjaPlays.noche.push(p);
+
+    if (v && v.year) {
+      decadeSamples++;
+      if (v.year < 1980) decades['<80s']++;
+      else if (v.year < 1990) decades['80s']++;
+      else if (v.year < 2000) decades['90s']++;
+      else if (v.year < 2010) decades['00s']++;
+      else if (v.year < 2020) decades['10s']++;
+      else decades['20s']++;
+    }
+  });
+
+  // Top month
+  let topMonthIdx = 0;
+  monthlyCounts.forEach((c, i) => { if (c > monthlyCounts[topMonthIdx]) topMonthIdx = i; });
+  const topMonth = { idx: topMonthIdx, name: MF[topMonthIdx], shortName: MS[topMonthIdx], count: monthlyCounts[topMonthIdx] };
+
+  // Longest streak in consecutive days
+  const sortedDays = [...activeDays].sort();
+  let longestStreak = sortedDays.length ? 1 : 0;
+  let curStreak = longestStreak;
+  for (let i = 1; i < sortedDays.length; i++) {
+    const prev = new Date(sortedDays[i - 1] + 'T00:00:00');
+    const curr = new Date(sortedDays[i] + 'T00:00:00');
+    const diff = Math.round((curr - prev) / 86400000);
+    if (diff === 1) { curStreak++; if (curStreak > longestStreak) longestStreak = curStreak; }
+    else curStreak = 1;
+  }
+
+  // First & last play
+  const formatShortDate = ts => {
+    const d = new Date(ts);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  };
+  const firstPlay = { album: plays[0].album, artist: plays[0].artist, dateLabel: formatShortDate(plays[0].ts) };
+  const lastP = plays[plays.length - 1];
+  const lastPlay = { album: lastP.album, artist: lastP.artist, dateLabel: formatShortDate(lastP.ts) };
+
+  // Franjas horarias
+  const topInFranja = ps => {
+    if (!ps.length) return null;
+    const ac = countBy(ps, 'album');
+    const top = topN(ac, 1)[0];
+    if (!top) return null;
+    const v = DB.vinyls.find(x => x.album === top[0]);
+    return { album: top[0], artist: v?.artist || '', count: top[1], cover: v?.cover || '' };
+  };
+  const franjaKeys = [
+    { key: 'manana', label: 'Mañanas', hours: '06h – 12h', icon: '🌤' },
+    { key: 'tarde', label: 'Tardes', hours: '12h – 20h', icon: '🌆' },
+    { key: 'noche', label: 'Noches', hours: '20h – 06h', icon: '🌙' },
+  ];
+  const franjas = {};
+  let dominantKey = 'tarde';
+  let dominantCount = -1;
+  franjaKeys.forEach(f => {
+    const list = franjaPlays[f.key];
+    const pct = Math.round((list.length / plays.length) * 100);
+    franjas[f.key] = { ...f, count: list.length, pct, top: topInFranja(list) };
+    if (list.length > dominantCount) { dominantCount = list.length; dominantKey = f.key; }
+  });
+
+  // Top 5 albums with full vinyl metadata
+  const topAlbums = [...vinylCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([vid, count]) => {
+      const v = vinylMap.get(vid) || {};
+      const dur = v.duration || 2520;
+      return {
+        id: vid,
+        album: v.album || 'Álbum',
+        artist: v.artist || 'Artista',
+        edition: v.edition || '',
+        cover: v.cover || '',
+        color: v.color || null,
+        translucido: !!v.translucido,
+        year: v.year || null,
+        duration: dur,
+        count,
+        pct: Math.round((count / plays.length) * 100),
+        hours: ((count * dur) / 3600).toFixed(1),
+      };
+    });
+
+  const topArtists = enrichArtists(plays).slice(0, 5);
+  const musicalAge = calcEdadMusical(plays, year);
+  const totalHoursNum = totalSeconds / 3600;
+  const grooveKmNum = (totalSeconds / 2520) * 0.9;
+  const uniqueVinyls = vinylCounts.size;
+  const collectionTotal = Math.max(DB.vinyls.length, uniqueVinyls);
+  const collectionPct = Math.round((uniqueVinyls / Math.max(1, collectionTotal)) * 100);
+
+  // Duo ("En Estéreo")
+  const byUser = new Map();
+  plays.forEach(p => {
+    if (p.userId === undefined || p.userId === null) return;
+    const uid = String(p.userId);
+    if (!byUser.has(uid)) byUser.set(uid, []);
+    byUser.get(uid).push(p);
+  });
+
+  let duo = null;
+  if (byUser.size >= 2) {
+    const userEntries = [...byUser.entries()]
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 2)
+      .map(([uid, uPlays]) => {
+        const uObj = (DB.users || []).find(u => String(u.id) === uid);
+        const name = uObj?.name || ('Oyente ' + uid);
+        const vMap = new Map();
+        uPlays.forEach(p => vMap.set(p.vinylId, (vMap.get(p.vinylId) || 0) + 1));
+        return { id: uid, name, plays: uPlays, count: uPlays.length, vMap };
+      });
+
+    const [u1, u2] = userEntries;
+    const twoSum = u1.count + u2.count;
+    u1.pct = Math.round((u1.count / twoSum) * 100);
+    u2.pct = 100 - u1.pct;
+
+    const allDuoVinylIds = new Set([...u1.vMap.keys(), ...u2.vMap.keys()]);
+    const commonIds = [...allDuoVinylIds].filter(id => u1.vMap.has(id) && u2.vMap.has(id));
+    const jaccard = allDuoVinylIds.size ? commonIds.length / allDuoVinylIds.size : 0;
+    const commonPlayWeight = commonIds.reduce((acc, id) => acc + (u1.vMap.get(id) + u2.vMap.get(id)), 0) / Math.max(1, twoSum);
+    const affinityPct = Math.min(99, Math.max(12, Math.round((jaccard * 0.55 + commonPlayWeight * 0.45) * 100)));
+
+    let sharedTopVinyl = null;
+    if (commonIds.length) {
+      commonIds.sort((a, b) => {
+        const minDiff = Math.min(u2.vMap.get(b), u1.vMap.get(b)) - Math.min(u2.vMap.get(a), u1.vMap.get(a));
+        if (minDiff !== 0) return minDiff;
+        return (u1.vMap.get(b) + u2.vMap.get(b)) - (u1.vMap.get(a) + u2.vMap.get(a));
+      });
+      const sv = vinylMap.get(commonIds[0]);
+      if (sv) {
+        sharedTopVinyl = {
+          album: sv.album,
+          artist: sv.artist,
+          cover: sv.cover || '',
+          u1Count: u1.vMap.get(commonIds[0]),
+          u2Count: u2.vMap.get(commonIds[0]),
+        };
+      }
+    }
+
+    const pickExclusive = (me, other) => {
+      const sorted = [...me.vMap.entries()].sort((a, b) => b[1] - a[1]);
+      const pure = sorted.find(([vid]) => !other.vMap.has(vid));
+      const chosen = pure || sorted[0];
+      if (!chosen) return null;
+      const v = vinylMap.get(chosen[0]);
+      return v ? { album: v.album, artist: v.artist, count: chosen[1], pure: !!pure } : null;
+    };
+    u1.exclusive = pickExclusive(u1, u2);
+    u2.exclusive = pickExclusive(u2, u1);
+    duo = { u1, u2, affinityPct, sharedTopVinyl, commonCount: commonIds.length };
+  }
+
+  // Arquetipo determinista
+  let archetype;
+  if (franjas.noche.pct >= 42) {
+    archetype = {
+      id: 'night',
+      tag: 'Arquetipo · Nocturno',
+      title: 'Búho del Surco',
+      img: './IMG/wrapped/wrapped-archetype-night.webp',
+      description: `El ${franjas.noche.pct}% de tus agujas cayeron cuando caía la noche. Tu tocadiscos brilla mejor con las luces bajas.`,
+    };
+  } else if (duo && duo.u1.pct >= 35 && duo.u1.pct <= 65) {
+    archetype = {
+      id: 'duo',
+      tag: 'Arquetipo · A cuatro manos',
+      title: 'Pareja en Estéreo',
+      img: './IMG/wrapped/wrapped-archetype-duo.webp',
+      description: `${duo.u1.name} y ${duo.u2.name} compartieron la aguja casi a partes iguales (${duo.u1.pct}% / ${duo.u2.pct}%) con un ${duo.affinityPct}% de afinidad.`,
+    };
+  } else if (collectionPct >= 65 || uniqueVinyls >= 12) {
+    archetype = {
+      id: 'explorer',
+      tag: 'Arquetipo · Curador',
+      title: 'Explorador de Estantería',
+      img: './IMG/wrapped/wrapped-archetype-duo.webp',
+      description: `Despertaste el ${collectionPct}% de toda tu estantería (${uniqueVinyls} discos distintos girando en ${year}).`,
+    };
+  } else if ((topAlbums[0]?.pct || 0) >= 22 || (musicalAge !== null && musicalAge >= 42)) {
+    archetype = {
+      id: 'classic',
+      tag: 'Arquetipo · Devoción',
+      title: 'Fiel al Clásico',
+      img: './IMG/wrapped/wrapped-archetype-ritual.webp',
+      description: `Cuando un disco te atrapa, vuelve al plato una y otra vez: ${topAlbums[0]?.album || 'tu #1'} lideró el ${topAlbums[0]?.pct || 0}% del año.`,
+    };
+  } else {
+    archetype = {
+      id: 'ritual',
+      tag: 'Arquetipo · Analógico',
+      title: 'Ritual Analógico',
+      img: './IMG/wrapped/wrapped-archetype-ritual.webp',
+      description: `${plays.length} veces dejaste caer la aguja con calma, acumulando ${totalHoursNum.toFixed(1)} horas sin prisa ni algoritmos.`,
+    };
+  }
+
+  return {
+    year,
+    plays,
+    totalPlays: plays.length,
+    uniqueVinyls,
+    collectionTotal,
+    collectionPct,
+    uniqueArtists: artistSet.size,
+    totalSeconds,
+    hasEstimatedDuration,
+    totalHours: totalHoursNum.toFixed(1),
+    grooveKm: grooveKmNum.toFixed(1),
+    monthlyCounts,
+    topMonth,
+    longestStreak,
+    bestDay: topDay(plays),
+    firstPlay,
+    lastPlay,
+    franjas,
+    dominantFranja: franjas[dominantKey],
+    topAlbums,
+    topArtists,
+    musicalAge,
+    decades,
+    decadeSamples,
+    duo,
+    archetype,
+  };
+}
+
+// ── WEB AUDIO: AMBIENTE ANALÓGICO OPCIONAL ───────────────────
+function startWrappedAudio() {
+  stopWrappedAudio();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    const ctx = new Ctx();
+    const master = ctx.createGain();
+    master.gain.value = _wsState.muted ? 0 : 0.16;
+    master.connect(ctx.destination);
+
+    // Subtle vinyl surface crackle (3s looping noise buffer)
+    const bufLen = ctx.sampleRate * 3;
+    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const r = Math.random();
+      ch[i] = r > 0.9987 ? (Math.random() * 2 - 1) * 0.45 : (Math.random() * 2 - 1) * 0.015;
+    }
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = noiseBuf;
+    noiseSrc.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2400;
+    bp.Q.value = 0.9;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0.16;
+    noiseSrc.connect(bp);
+    bp.connect(noiseGain);
+    noiseGain.connect(master);
+    noiseSrc.start();
+
+    // Warm analog pad chord (A3, E4, A4) with gentle low-pass
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 390;
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.085;
+    lp.connect(padGain);
+    padGain.connect(master);
+
+    const oscs = [220, 329.63, 440].map((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = idx === 1 ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      osc.start();
+      osc.connect(lp);
+      return osc;
+    });
+
+    // Subtle wow & flutter LFO
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.28;
+    lfoGain.gain.value = 28;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lp.frequency);
+    lfo.start();
+
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    _wsState.audio = { ctx, master, noiseSrc, oscs, lfo };
+  } catch (_) {
+    _wsState.audio = null;
+  }
+}
+
+function playWrappedStepTick() {
+  const a = _wsState.audio;
+  if (!a || _wsState.muted || a.ctx.state !== 'running') return;
+  try {
+    const now = a.ctx.currentTime;
+    const osc = a.ctx.createOscillator();
+    const g = a.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
+    g.gain.setValueAtTime(0.05, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(g);
+    g.connect(a.master);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } catch (_) {}
+}
+
+function setWrappedMuted(muted) {
+  _wsState.muted = muted;
+  const btn = document.getElementById('wstoryMuteBtn');
+  if (btn) {
+    btn.textContent = muted ? '🔇' : '🔊';
+    btn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar sonido');
+  }
+  const a = _wsState.audio;
+  if (a && a.ctx && a.master) {
+    try {
+      const now = a.ctx.currentTime;
+      a.master.gain.cancelScheduledValues(now);
+      a.master.gain.linearRampToValueAtTime(muted ? 0 : 0.16, now + 0.12);
+      if (!muted && a.ctx.state === 'suspended') a.ctx.resume().catch(() => {});
+    } catch (_) {}
+  }
+}
+
+function stopWrappedAudio() {
+  const a = _wsState.audio;
+  if (!a) return;
+  _wsState.audio = null;
+  try { a.noiseSrc.stop(); } catch (_) {}
+  try { a.lfo.stop(); } catch (_) {}
+  try { a.oscs.forEach(o => o.stop()); } catch (_) {}
+  try { a.ctx.close(); } catch (_) {}
+}
+
+// ── DIAPOSITIVAS DE WRAPPED STORIES ──────────────────────────
+function buildWrappedSlides(d) {
+  const slides = [];
+
+  // 1. Portada
+  slides.push({
+    id: 'intro',
+    duration: 6000,
+    bgImg: './IMG/wrapped/wrapped-cover-bg.webp',
+    bgCss: 'radial-gradient(circle at 50% 45%, rgba(201,169,110,.14), #0a0a0a 72%)',
+    render: () => `
+      <div class="ws-slide ws-intro">
+        <div class="ws-intro-badge ws-stagger" style="--i:0">Edición anual · 33⅓ RPM</div>
+        <div class="ws-intro-ring ws-stagger" style="--i:1">
+          <div class="ws-display-xl">${d.year}</div>
+        </div>
+        <div class="ws-display ws-stagger" style="--i:2">Tu año en vinilo</div>
+        <div class="ws-subtitle ws-stagger" style="--i:3">Cada cara girada, cada ritual y los discos que marcaron tu estantería.</div>
+      </div>`
+  });
+
+  // 2. Totales
+  const hrsPrefix = d.hasEstimatedDuration ? '~' : '';
+  slides.push({
+    id: 'totals',
+    duration: 6500,
+    bgCss: 'radial-gradient(110% 90% at 85% 12%, rgba(201,169,110,.22) 0%, #0a0a0a 65%)',
+    render: () => `
+      <div class="ws-slide">
+        <div class="ws-kicker ws-stagger" style="--i:0">La aguja en movimiento</div>
+        <div class="ws-display ws-stagger" style="--i:1">El año en cifras</div>
+        <div class="ws-metric-stack">
+          <div class="ws-metric-card ws-stagger" style="--i:2">
+            <div class="ws-metric-num" data-countup="${d.totalPlays}" data-dec="0">0</div>
+            <div>
+              <div class="ws-metric-lbl">Escuchas totales</div>
+              <div class="ws-metric-sub">${d.uniqueArtists} artistas distintos</div>
+            </div>
+          </div>
+          <div class="ws-metric-card ws-stagger" style="--i:3">
+            <div class="ws-metric-num" data-countup="${d.totalHours}" data-dec="1" data-prefix="${hrsPrefix}">0</div>
+            <div>
+              <div class="ws-metric-lbl">Horas girando</div>
+              <div class="ws-metric-sub">${d.hasEstimatedDuration ? 'Incluye duración estimada' : 'Tiempo real medido'}</div>
+            </div>
+          </div>
+          <div class="ws-metric-card ws-stagger" style="--i:4">
+            <div class="ws-metric-num" data-countup="${d.grooveKm}" data-dec="1">0</div>
+            <div>
+              <div class="ws-metric-lbl">Km de surco</div>
+              <div class="ws-metric-sub">Recorridos por la aguja</div>
+            </div>
+          </div>
+        </div>
+        <div class="ws-pill-note ws-stagger" style="--i:5">Sonó el ${d.collectionPct}% de tu estantería (${d.uniqueVinyls} de ${d.collectionTotal} discos)</div>
+      </div>`,
+    onEnter: runWrappedCountups
+  });
+
+  // 3. Ritmo del año
+  const MS = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+  const maxM = Math.max(1, ...d.monthlyCounts);
+  const barsHtml = d.monthlyCounts.map((cnt, i) => {
+    const pct = cnt ? Math.max(10, Math.round((cnt / maxM) * 100)) : 4;
+    const isPeak = i === d.topMonth.idx && cnt > 0;
+    return `<div class="ws-eq-col">
+      <div class="ws-eq-bar-wrap"><div class="ws-eq-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%"></div></div>
+      <div class="ws-eq-lbl ${isPeak ? 'peak' : ''}">${MS[i]}</div>
+    </div>`;
+  }).join('');
+
+  slides.push({
+    id: 'rhythm',
+    duration: 7000,
+    bgCss: 'radial-gradient(120% 90% at 15% 85%, rgba(201,169,110,.18) 0%, #0a0a0a 64%)',
+    render: () => `
+      <div class="ws-slide">
+        <div class="ws-kicker ws-stagger" style="--i:0">El pulso del calendario</div>
+        <div class="ws-display ws-stagger" style="--i:1">${h(d.topMonth.name)} fue tu mes cumbre</div>
+        <div class="ws-eq-card ws-stagger" style="--i:2">
+          <div class="ws-eq-bars">${barsHtml}</div>
+        </div>
+        <div class="ws-facts-grid">
+          <div class="ws-fact-box ws-stagger" style="--i:3">
+            <div class="ws-fact-k">Racha máxima</div>
+            <div class="ws-fact-v">${d.longestStreak} ${d.longestStreak === 1 ? 'día' : 'días'}</div>
+            <div class="ws-fact-s">${d.bestDay ? `Récord: ${d.bestDay.count} en un día` : 'Constancia pura'}</div>
+          </div>
+          <div class="ws-fact-box ws-stagger" style="--i:4">
+            <div class="ws-fact-k">Primer & último</div>
+            <div class="ws-fact-v" style="font-size:14px">${h(d.firstPlay.album)}</div>
+            <div class="ws-fact-s">${h(d.firstPlay.dateLabel)} → ${h(d.lastPlay.album)} (${h(d.lastPlay.dateLabel)})</div>
+          </div>
+        </div>
+      </div>`
+  });
+
+  // 4. Tu hora del día
+  const dom = d.dominantFranja;
+  const fBg = dom.key === 'noche'
+    ? 'radial-gradient(circle at 50% 20%, rgba(112,112,160,.26), #080812 72%)'
+    : dom.key === 'manana'
+      ? 'radial-gradient(circle at 75% 18%, rgba(232,213,176,.22), #0a0a0a 70%)'
+      : 'radial-gradient(circle at 80% 25%, rgba(224,149,106,.2), #0a0a0a 70%)';
+
+  const franjaRows = ['manana', 'tarde', 'noche'].map((k, idx) => {
+    const f = d.franjas[k];
+    const isDom = k === dom.key;
+    return `<div class="ws-franja-row ${isDom ? 'dom' : ''} ws-stagger" style="--i:${idx + 2}">
+      <div class="ws-franja-top">
+        <div><span class="ws-franja-name">${f.icon} ${f.label}</span> <span style="font-size:9px;color:var(--muted)">${f.hours}</span></div>
+        <div class="ws-franja-pct">${f.pct}% · ${f.count}</div>
+      </div>
+      <div class="ws-franja-track"><div class="ws-franja-fill" style="width:${f.pct}%"></div></div>
+      ${f.top ? `<div class="ws-franja-album">Himno: ${h(f.top.album)} (${h(f.top.artist)})</div>` : `<div class="ws-franja-album">Sin escuchas en esta franja</div>`}
+    </div>`;
+  }).join('');
+
+  slides.push({
+    id: 'timeofday',
+    duration: 6800,
+    bgCss: fBg,
+    render: () => `
+      <div class="ws-slide" style="position:relative">
+        ${dom.key === 'noche' ? '<canvas id="wsNocheCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>' : ''}
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:14px">
+          <div class="ws-kicker ws-stagger" style="--i:0">Así suena tu reloj</div>
+          <div class="ws-display ws-stagger" style="--i:1">Reinan tus ${dom.label.toLowerCase()}</div>
+          <div class="ws-franja-list">${franjaRows}</div>
+        </div>
+      </div>`,
+    onEnter: () => {
+      if (dom.key === 'noche') initWrappedNightStars();
+    }
+  });
+
+  // 5. Álbum del año (funda + disco deslizándose con color y translucidez reales)
+  const top1 = d.topAlbums[0];
+  const discBg = top1?.color ? discBackground(top1.color) : '';
+  const discStyle = discBg ? `style="background:${discBg}"` : '';
+  const discCls = top1?.translucido ? 'ws-vinyl-disc translucido' : 'ws-vinyl-disc';
+  const initials = String(top1?.album || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+
+  slides.push({
+    id: 'top-album',
+    duration: 7500,
+    bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.24), #0a0a0a 72%)',
+    render: () => `
+      <div class="ws-slide" style="align-items:center">
+        <div class="ws-kicker ws-stagger" style="--i:0">Tu disco número uno</div>
+        <div class="ws-sleeve-stage ws-stagger" style="--i:1">
+          <div class="${discCls}" ${discStyle}><div class="ws-vinyl-label"></div></div>
+          <div class="ws-sleeve-cover">
+            ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ws-sleeve-fallback" style="display:none">${h(initials)}</div>` : `<div class="ws-sleeve-fallback">${h(initials)}</div>`}
+          </div>
+        </div>
+        <div class="ws-top-album-box">
+          <div class="ws-top-album-title ws-stagger" style="--i:2">${h(top1?.album || '—')}</div>
+          <div class="ws-top-album-artist ws-stagger" style="--i:3">${h(top1?.artist || '')}</div>
+          ${top1?.edition ? `<div class="ws-top-album-ed ws-stagger" style="--i:3">${h(top1.edition)}</div>` : ''}
+          <div class="ws-top-album-stats ws-stagger" style="--i:4">
+            <span><strong>${top1?.count || 0}</strong> escuchas (${top1?.pct || 0}%)</span>
+            <span>·</span>
+            <span><strong>${top1?.hours || '0.0'}</strong> h</span>
+          </div>
+        </div>
+      </div>`
+  });
+
+  // 6. Top 5 Álbumes
+  const maxAl = Math.max(1, d.topAlbums[0]?.count || 1);
+  const top5Html = d.topAlbums.map((al, i) => `
+    <div class="ws-top5-row ws-stagger" style="--i:${i + 2}">
+      <div class="ws-top5-num">0${i + 1}</div>
+      ${al.cover ? `<img class="ws-top5-cov" src="${h(al.cover)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ws-top5-cov"></div>`}
+      <div class="ws-top5-info">
+        <div class="ws-top5-name">${h(al.album)}</div>
+        <div class="ws-top5-sub">${h(al.artist)}${al.edition ? ' · ' + h(al.edition) : ''}</div>
+        <div class="ws-top5-bar-t"><div class="ws-top5-bar-f" style="width:${Math.round((al.count / maxAl) * 100)}%"></div></div>
+      </div>
+      <div class="ws-top5-cnt">${al.count}</div>
+    </div>`).join('');
+
+  slides.push({
+    id: 'top5-albums',
+    duration: 7000,
+    bgCss: 'radial-gradient(120% 80% at 50% 0%, rgba(201,169,110,.15), #0a0a0a 62%)',
+    render: () => `
+      <div class="ws-slide ws-top-align">
+        <div class="ws-kicker ws-stagger" style="--i:0">Los más deseados</div>
+        <div class="ws-display ws-stagger" style="--i:1">Top ${d.topAlbums.length} álbumes</div>
+        <div class="ws-top5-list">${top5Html}</div>
+      </div>`
+  });
+
+  // 7. Artistas y Edad Musical
+  const a1 = d.topArtists[0] || ['—', 0];
+  const a2 = d.topArtists[1];
+  const a3 = d.topArtists[2];
+  const decEntries = Object.entries(d.decades).filter(([, c]) => c > 0);
+  const decColors = { '<80s': '#8d6e3f', '80s': '#c9a96e', '90s': '#e8d5b0', '00s': '#7faadc', '10s': '#52c87a', '20s': '#e0956a' };
+  const decBar = d.decadeSamples ? decEntries.map(([k, c]) => `<div class="ws-dec-seg" title="${k}: ${c}" style="flex:${c};background:${decColors[k] || '#c9a96e'}"></div>`).join('') : '';
+  const agePhrase = d.musicalAge === null
+    ? 'Añade el año de tus vinilos para revelar tu época sonora.'
+    : d.musicalAge >= 50
+      ? 'Alma clásica con devoción por las prensadas eternas.'
+      : d.musicalAge >= 35
+        ? 'Equilibrio dorado entre clásicos atemporales y sonido moderno.'
+        : 'Pulso contemporáneo con la mirada puesta en las últimas décadas.';
+
+  slides.push({
+    id: 'artists-age',
+    duration: 7000,
+    bgCss: 'radial-gradient(110% 90% at 90% 85%, rgba(201,169,110,.17), #0a0a0a 68%)',
+    render: () => `
+      <div class="ws-slide">
+        <div class="ws-kicker ws-stagger" style="--i:0">Voces & épocas</div>
+        <div class="ws-display ws-stagger" style="--i:1">Tus artistas</div>
+        <div class="ws-podium-lite">
+          <div class="ws-artist-hero ws-stagger" style="--i:2">
+            <div>
+              <div class="ws-fact-k">#1 del año</div>
+              <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--accent);line-height:1.1;margin-top:2px">${h(a1[0])}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--accent2);line-height:1">${a1[1]}</div>
+              <div class="ws-fact-k">escuchas</div>
+            </div>
+          </div>
+          ${(a2 || a3) ? `<div class="ws-artist-23 ws-stagger" style="--i:3">
+            <div class="ws-artist-mini"><div class="ws-fact-k">#2</div><div class="ws-fact-v" style="font-size:15px">${h(a2?.[0] || '—')}</div><div class="ws-fact-s">${a2 ? a2[1] + ' escuchas' : ''}</div></div>
+            <div class="ws-artist-mini"><div class="ws-fact-k">#3</div><div class="ws-fact-v" style="font-size:15px">${h(a3?.[0] || '—')}</div><div class="ws-fact-s">${a3 ? a3[1] + ' escuchas' : ''}</div></div>
+          </div>` : ''}
+        </div>
+        <div class="ws-age-card ws-stagger" style="--i:4">
+          <div class="ws-age-num">${d.musicalAge !== null ? d.musicalAge : '—'}</div>
+          <div style="flex:1;min-width:0">
+            <div class="ws-fact-k">Edad musical</div>
+            <div class="ws-fact-s" style="color:var(--text);margin-top:3px">${agePhrase}</div>
+            ${decBar ? `<div class="ws-decades">${decBar}</div><div class="ws-fact-s">${decEntries.map(([k, c]) => `${k} (${c})`).join(' · ')}</div>` : ''}
+          </div>
+        </div>
+      </div>`
+  });
+
+  // 8. En Estéreo (solo si >= 2 usuarios)
+  if (d.duo) {
+    const { u1, u2, affinityPct, sharedTopVinyl } = d.duo;
+    slides.push({
+      id: 'duo',
+      duration: 7200,
+      bgImg: './IMG/wrapped/wrapped-archetype-duo.webp',
+      bgCss: 'radial-gradient(circle at 50% 45%, rgba(127,170,220,.14), #0a0a0a 72%)',
+      render: () => `
+        <div class="ws-slide">
+          <div class="ws-kicker ws-stagger" style="--i:0">A cuatro manos</div>
+          <div class="ws-display ws-stagger" style="--i:1">En estéreo</div>
+          <div class="ws-duo-split ws-stagger" style="--i:2">
+            <div class="ws-duo-names">
+              <span style="color:var(--accent)"><strong>${h(u1.name)}</strong> · ${u1.pct}% (${u1.count})</span>
+              <span style="color:#9ac0ee"><strong>${h(u2.name)}</strong> · ${u2.pct}% (${u2.count})</span>
+            </div>
+            <div class="ws-duo-bar">
+              <div class="ws-duo-u1" style="width:${u1.pct}%"></div>
+              <div class="ws-duo-u2" style="width:${u2.pct}%"></div>
+            </div>
+          </div>
+          <div class="ws-duo-affinity ws-stagger" style="--i:3">
+            <div>
+              <div class="ws-fact-k" style="color:var(--accent2)">Afinidad en la estantería</div>
+              <div class="ws-fact-s">${d.duo.commonCount} ${d.duo.commonCount === 1 ? 'disco compartido' : 'discos compartidos'} este año</div>
+            </div>
+            <div style="font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent);line-height:1">${affinityPct}%</div>
+          </div>
+          ${sharedTopVinyl ? `<div class="ws-fact-box ws-stagger" style="--i:4">
+            <div class="ws-fact-k">Vuestro disco puente</div>
+            <div class="ws-fact-v" style="font-size:17px">${h(sharedTopVinyl.album)}</div>
+            <div class="ws-fact-s">${h(sharedTopVinyl.artist)} · ${h(u1.name)} (${sharedTopVinyl.u1Count}) & ${h(u2.name)} (${sharedTopVinyl.u2Count})</div>
+          </div>` : ''}
+          <div class="ws-facts-grid ws-stagger" style="--i:5">
+            <div class="ws-fact-box">
+              <div class="ws-fact-k">Sello de ${h(u1.name)}</div>
+              <div class="ws-fact-v" style="font-size:14px">${h(u1.exclusive?.album || '—')}</div>
+              <div class="ws-fact-s">${u1.exclusive ? u1.exclusive.count + ' escuchas' : ''}</div>
+            </div>
+            <div class="ws-fact-box">
+              <div class="ws-fact-k">Sello de ${h(u2.name)}</div>
+              <div class="ws-fact-v" style="font-size:14px">${h(u2.exclusive?.album || '—')}</div>
+              <div class="ws-fact-s">${u2.exclusive ? u2.exclusive.count + ' escuchas' : ''}</div>
+            </div>
+          </div>
+        </div>`
+    });
+  }
+
+  // 9. Arquetipo de coleccionista
+  slides.push({
+    id: 'archetype',
+    duration: 7000,
+    bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.2), #09090d 72%)',
+    render: () => `
+      <div class="ws-slide" style="align-items:center;text-align:center">
+        <div class="ws-arch-tag ws-stagger" style="--i:0">${h(d.archetype.tag)}</div>
+        <div class="ws-arch-frame ws-stagger" style="--i:1">
+          <img src="${h(d.archetype.img)}" alt="${h(d.archetype.title)}">
+        </div>
+        <div class="ws-display ws-stagger" style="--i:2">${h(d.archetype.title)}</div>
+        <div class="ws-subtitle ws-stagger" style="--i:3;max-width:320px">${h(d.archetype.description)}</div>
+      </div>`
+  });
+
+  // 10. Lámina final compartible
+  const miniTop = d.topAlbums.slice(0, 3).map((al, i) =>
+    `<div style="display:flex;justify-content:space-between;font-size:10px;padding:3px 0;color:var(--text)">
+      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px"><strong style="color:var(--accent2)">0${i + 1}</strong> ${h(al.album)} · <span style="color:var(--muted)">${h(al.artist)}</span></span>
+      <span style="color:var(--accent2);flex-shrink:0">${al.count}</span>
+    </div>`
+  ).join('');
+
+  slides.push({
+    id: 'poster',
+    duration: 14000,
+    bgCss: 'radial-gradient(circle at 50% 25%, rgba(201,169,110,.16), #08080a 72%)',
+    render: () => `
+      <div class="ws-slide">
+        <div class="ws-kicker ws-stagger" style="--i:0">Lámina de colección</div>
+        <div class="ws-poster-card ws-stagger" style="--i:1">
+          <div class="ws-poster-hdr">
+            <div>
+              <div style="font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)">VINILOS · WRAPPED</div>
+              <div style="font-size:11px;color:var(--text);margin-top:3px">${h(d.archetype.title)}</div>
+            </div>
+            <div class="ws-poster-yr">${d.year}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" style="width:54px;height:54px;border-radius:6px;object-fit:cover;border:1px solid rgba(232,213,176,.3);flex-shrink:0" onerror="this.style.display='none'">` : ''}
+            <div style="min-width:0">
+              <div class="ws-fact-k">Disco del año</div>
+              <div style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(top1?.album || '—')}</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px">${h(top1?.artist || '')} · ${top1?.count || 0} escuchas</div>
+            </div>
+          </div>
+          <div class="ws-poster-grid">
+            <div><div class="ws-poster-stat-v">${d.totalPlays}</div><div class="ws-poster-stat-k">Escuchas</div></div>
+            <div><div class="ws-poster-stat-v">${d.hasEstimatedDuration ? '~' : ''}${d.totalHours}h</div><div class="ws-poster-stat-k">Girando</div></div>
+            <div><div class="ws-poster-stat-v">${d.grooveKm}km</div><div class="ws-poster-stat-k">Surco</div></div>
+          </div>
+          <div>${miniTop}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:8px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase">
+            <span>${h(d.dominantFranja.icon)} ${h(d.dominantFranja.label)} · ${d.dominantFranja.pct}%</span>
+            <span>${d.duo ? `${h(d.duo.u1.name)} & ${h(d.duo.u2.name)}` : '33⅓ RPM'}</span>
+          </div>
+        </div>
+        <div class="ws-poster-actions ws-stagger" style="--i:2">
+          <button type="button" class="ws-act-btn ws-act-primary" onclick="event.stopPropagation();exportWrappedPoster('download')">↓ Guardar lámina</button>
+          <button type="button" class="ws-act-btn ws-act-secondary" onclick="event.stopPropagation();exportWrappedPoster('share')">↗ Compartir</button>
+        </div>
+      </div>`
+  });
+
+  return slides;
+}
+
+function runWrappedCountups() {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#wstoryStage [data-countup]').forEach(el => {
+    const target = parseFloat(el.dataset.countup) || 0;
+    const dec = parseInt(el.dataset.dec || '0', 10);
+    const prefix = el.dataset.prefix || '';
+    if (reduced) { el.textContent = prefix + (dec ? target.toFixed(dec) : Math.round(target)); return; }
+    const start = performance.now();
+    const dur = 950;
+    function step(ts) {
+      if (!_wsState.open) return;
+      const t = Math.min(1, (ts - start) / dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const val = target * ease;
+      el.textContent = prefix + (dec ? val.toFixed(dec) : Math.round(val));
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = prefix + (dec ? target.toFixed(dec) : Math.round(target));
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function initWrappedNightStars() {
+  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  const cv = document.getElementById('wsNocheCanvas');
+  if (!cv) return;
+  const wrap = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = wrap.offsetWidth || 320;
+  const H = wrap.offsetHeight || 420;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const hash01 = n => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+  const stars = Array.from({ length: 22 }, (_, i) => ({
+    x: 0.04 + hash01(i + 1) * 0.92,
+    y: 0.05 + hash01(i + 41) * 0.88,
+    p: i * 0.7,
+    r: 1 + (i % 3) * 0.55,
+  }));
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      const a = reduced ? 0.55 : 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.002 + s.p));
+      ctx.fillStyle = `rgba(232,213,176,${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    if (!reduced && _wsState.open) _wsStarsRaf = requestAnimationFrame(draw);
+  }
+  draw(0);
+}
+
+// ── EXPORTAR LÁMINA CANVAS 1080×1920 ─────────────────────────
+function _loadImageCors(url) {
+  return new Promise(resolve => {
+    if (!url) { resolve(null); return; }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(null), 3000);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = url;
+  });
+}
+
+function _drawVectorVinylOnCanvas(ctx, cx, cy, r, colorHex) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = colorHex || '#161616';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(232,213,176,0.45)';
+  ctx.stroke();
+  for (let rr = r * 0.38; rr < r * 0.94; rr += 10) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
+  ctx.fillStyle = '#c9a96e';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.07, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fill();
+  ctx.restore();
+}
+
+async function generateWrappedPosterBlob(d) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+  const W = 1080, H = 1920;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#13100b');
+  bg.addColorStop(0.55, '#0a0a0c');
+  bg.addColorStop(1, '#080812');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative vinyl grooves
+  ctx.save();
+  for (let r = 240; r <= 960; r += 36) {
+    ctx.beginPath();
+    ctx.arc(W * 0.85, H * 0.14, r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(232,213,176,0.045)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Outer frame
+  ctx.strokeStyle = 'rgba(201,169,110,0.4)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // Header
+  ctx.fillStyle = '#c9a96e';
+  ctx.font = '500 26px "DM Mono", monospace';
+  ctx.fillText('VINILOS · EDICIÓN ANUAL', 96, 132);
+
+  ctx.fillStyle = '#e8d5b0';
+  ctx.font = '400 132px "DM Serif Display", serif';
+  ctx.fillText(String(d.year), 92, 265);
+
+  ctx.fillStyle = 'rgba(240,235,227,0.75)';
+  ctx.font = '400 30px "DM Mono", monospace';
+  ctx.fillText(d.archetype.title.toUpperCase(), 96, 322);
+
+  // Top album artwork (with CORS-safe check on an offscreen 1x1 probe canvas)
+  const top1 = d.topAlbums[0];
+  const img = await _loadImageCors(top1?.cover || '');
+  const boxX = 96, boxY = 390, boxSz = 420;
+  let drewImage = false;
+  if (img) {
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 1; probe.height = 1;
+      probe.getContext('2d').drawImage(img, 0, 0, 1, 1);
+      probe.toDataURL('image/png');
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxSz, boxSz, 18);
+      ctx.clip();
+      ctx.drawImage(img, boxX, boxY, boxSz, boxSz);
+      ctx.restore();
+      drewImage = true;
+    } catch (_) {
+      drewImage = false;
+    }
+  }
+  if (!drewImage) {
+    _drawVectorVinylOnCanvas(ctx, boxX + boxSz / 2, boxY + boxSz / 2, boxSz * 0.45, top1?.color);
+  }
+
+  // Top album metadata beside cover
+  const tx = 556;
+  ctx.fillStyle = '#c9a96e';
+  ctx.font = '500 22px "DM Mono", monospace';
+  ctx.fillText('DISCO #1 DEL AÑO', tx, 445);
+
+  ctx.fillStyle = '#e8d5b0';
+  ctx.font = '400 48px "DM Serif Display", serif';
+  const wrapText = (text, x, y, maxW, lh, maxLines) => {
+    const words = String(text || '').split(/\s+/);
+    let line = '', lines = 0, curY = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, curY);
+        curY += lh; lines++;
+        line = words[i];
+        if (lines >= maxLines - 1) break;
+      } else line = test;
+    }
+    if (line && lines < maxLines) ctx.fillText(line, x, curY);
+  };
+  wrapText(top1?.album || '—', tx, 510, 425, 56, 3);
+
+  ctx.fillStyle = '#f0ebe3';
+  ctx.font = '400 28px "DM Mono", monospace';
+  wrapText(top1?.artist || '', tx, 695, 425, 36, 2);
+
+  ctx.fillStyle = '#c9a96e';
+  ctx.font = '500 26px "DM Mono", monospace';
+  ctx.fillText(`${top1?.count || 0} escuchas · ${top1?.hours || '0.0'} h`, tx, 785);
+
+  // Metrics row
+  const mY = 910;
+  ctx.strokeStyle = 'rgba(232,213,176,0.22)';
+  ctx.beginPath(); ctx.moveTo(96, mY); ctx.lineTo(W - 96, mY); ctx.stroke();
+  const metrics = [
+    [String(d.totalPlays), 'ESCUCHAS'],
+    [(d.hasEstimatedDuration ? '~' : '') + d.totalHours + 'h', 'GIRANDO'],
+    [d.grooveKm + 'km', 'DE SURCO'],
+    [d.musicalAge !== null ? String(d.musicalAge) : '—', 'EDAD MUSICAL'],
+  ];
+  const colXs = [96, 316, 558, 822];
+  metrics.forEach(([val, lbl], i) => {
+    const mx = colXs[i];
+    ctx.fillStyle = '#e8d5b0';
+    ctx.font = '400 48px "DM Serif Display", serif';
+    ctx.fillText(val, mx, mY + 82);
+    ctx.fillStyle = '#888';
+    ctx.font = '500 19px "DM Mono", monospace';
+    ctx.fillText(lbl, mx, mY + 120);
+  });
+  ctx.beginPath(); ctx.moveTo(96, mY + 160); ctx.lineTo(W - 96, mY + 160); ctx.stroke();
+
+  // Top 5 albums list
+  ctx.fillStyle = '#c9a96e';
+  ctx.font = '500 24px "DM Mono", monospace';
+  ctx.fillText('TOP ÁLBUMES DEL AÑO', 96, 1140);
+  d.topAlbums.forEach((al, i) => {
+    const ry = 1210 + i * 90;
+    ctx.fillStyle = '#c9a96e';
+    ctx.font = '400 36px "DM Serif Display", serif';
+    ctx.fillText(`0${i + 1}`, 96, ry);
+    ctx.fillStyle = '#f0ebe3';
+    ctx.font = '400 34px "DM Serif Display", serif';
+    ctx.fillText(al.album.slice(0, 34), 165, ry);
+    ctx.fillStyle = '#888';
+    ctx.font = '400 22px "DM Mono", monospace';
+    ctx.fillText(al.artist.slice(0, 40), 165, ry + 30);
+    ctx.fillStyle = '#e8d5b0';
+    ctx.font = '500 28px "DM Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${al.count}`, W - 96, ry);
+    ctx.textAlign = 'left';
+  });
+
+  // Footer
+  ctx.fillStyle = 'rgba(240,235,227,0.6)';
+  ctx.font = '400 24px "DM Mono", monospace';
+  const duoText = d.duo ? `${d.duo.u1.name} & ${d.duo.u2.name} · Afinidad ${d.duo.affinityPct}%` : `${d.dominantFranja.label} (${d.dominantFranja.pct}%)`;
+  ctx.fillText(duoText, 96, 1765);
+  ctx.fillStyle = '#c9a96e';
+  ctx.fillText('VINILOS PWA · 33⅓ RPM', 96, 1815);
+
+  return new Promise((resolve, reject) => {
+    cv.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob null')), 'image/png');
+  });
+}
+
+async function exportWrappedPoster(mode) {
+  if (!_wsState.data) return;
+  try {
+    showToast('Generando lámina…');
+    const blob = await generateWrappedPosterBlob(_wsState.data);
+    const filename = `vinilos-wrapped-${_wsState.data.year}.png`;
+    if (mode === 'share' && navigator.share && navigator.canShare) {
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: `Vinilos Wrapped ${_wsState.data.year}` });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Lámina guardada ✓');
+  } catch (e) {
+    console.error('Export wrapped poster error:', e);
+    showToast('No se pudo exportar la lámina');
+  }
+}
+
+// ── MOTOR DEL DIÁLOGO WRAPPED STORIES ─────────────────────────
+function _renderWrappedProgressBar() {
+  const bar = document.getElementById('wstoryProgress');
+  if (!bar) return;
+  bar.innerHTML = _wsState.slides.map((s, i) => `
+    <button type="button" class="wstory-seg ${i < _wsState.idx ? 'done' : ''}" aria-label="Ir a diapositiva ${i + 1}" onclick="event.stopPropagation();goWrappedSlide(${i})">
+      <div class="wstory-seg-fill" id="wsSegFill${i}" style="transform:scaleX(${i < _wsState.idx ? 1 : 0})"></div>
+    </button>`).join('');
+}
+
+function _renderWrappedSlide() {
+  const slide = _wsState.slides[_wsState.idx];
+  if (!slide) return;
+  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+
+  const bg = document.getElementById('wstoryBg');
+  if (bg) {
+    bg.style.background = slide.bgCss || '#0a0a0a';
+    bg.innerHTML = slide.bgImg
+      ? `<img class="wstory-bg-img kenburns" src="${h(slide.bgImg)}" alt="" aria-hidden="true">`
+      : '';
+  }
+  const stage = document.getElementById('wstoryStage');
+  if (stage) {
+    stage.innerHTML = slide.render();
+    stage.scrollTop = 0;
+  }
+  const cnt = document.getElementById('wstoryCounter');
+  if (cnt) cnt.textContent = `${_wsState.idx + 1} / ${_wsState.slides.length}`;
+  const hint = document.getElementById('wstoryHint');
+  if (hint) {
+    hint.textContent = _wsState.idx === _wsState.slides.length - 1
+      ? 'Guarda o comparte tu lámina del año'
+      : 'Toca para avanzar · Mantén para pausar';
+  }
+
+  _wsState.durationMs = slide.duration || 6500;
+  _wsState.elapsed = 0;
+  _wsState.lastTs = performance.now();
+  _renderWrappedProgressBar();
+
+  if (typeof slide.onEnter === 'function') {
+    requestAnimationFrame(() => slide.onEnter());
+  }
+}
+
+function _tickWrappedStory(ts) {
+  if (!_wsState.open) return;
+  const dt = Math.min(80, Math.max(0, ts - _wsState.lastTs));
+  _wsState.lastTs = ts;
+  if (!_wsState.paused && !_wsState.holdPaused) {
+    _wsState.elapsed += dt;
+    const prog = Math.min(1, _wsState.elapsed / _wsState.durationMs);
+    const fill = document.getElementById('wsSegFill' + _wsState.idx);
+    if (fill) fill.style.transform = `scaleX(${prog.toFixed(4)})`;
+    if (_wsState.elapsed >= _wsState.durationMs) {
+      if (_wsState.idx < _wsState.slides.length - 1) {
+        goWrappedSlide(_wsState.idx + 1, false);
+      } else {
+        setWrappedPaused(true);
+      }
+    }
+  }
+  _wsState.rafId = requestAnimationFrame(_tickWrappedStory);
+}
+
+function goWrappedSlide(nextIdx, withSound = true) {
+  if (!_wsState.open) return;
+  const clamped = Math.max(0, Math.min(_wsState.slides.length - 1, nextIdx));
+  if (clamped === _wsState.idx && _wsState.elapsed === 0) return;
+  _wsState.idx = clamped;
+  if (withSound) playWrappedStepTick();
+  _renderWrappedSlide();
+}
+
+function setWrappedPaused(paused) {
+  _wsState.paused = paused;
+  _wsState.lastTs = performance.now();
+  const btn = document.getElementById('wstoryPauseBtn');
+  if (btn) {
+    btn.textContent = paused ? '▶' : '❚❚';
+    btn.setAttribute('aria-label', paused ? 'Reanudar presentación' : 'Pausar presentación');
+  }
+}
+
+function _bindWrappedEventsOnce() {
+  if (_wsState.bound) return;
+  _wsState.bound = true;
+  const dlg = document.getElementById('wrappedStoryDialog');
+  const shell = document.getElementById('wstoryShell');
+
+  document.getElementById('wstoryPauseBtn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    setWrappedPaused(!_wsState.paused);
+  });
+  document.getElementById('wstoryMuteBtn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    setWrappedMuted(!_wsState.muted);
+  });
+  document.getElementById('wstoryCloseBtn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    closeWrappedStory();
+  });
+
+  dlg.addEventListener('close', () => cleanupWrappedStory());
+
+  let pDownX = 0, pDownY = 0, pDownTime = 0, holdTimer = null, didHold = false;
+  shell.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, a, select, input')) return;
+    pDownX = e.clientX; pDownY = e.clientY; pDownTime = performance.now();
+    didHold = false;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      didHold = true;
+      _wsState.holdPaused = true;
+    }, 220);
+  });
+
+  const endPointer = e => {
+    clearTimeout(holdTimer);
+    const wasHold = _wsState.holdPaused || didHold;
+    _wsState.holdPaused = false;
+    _wsState.lastTs = performance.now();
+    if (!pDownTime || e.target.closest('button, a, select, input')) { pDownTime = 0; return; }
+    const dx = e.clientX - pDownX;
+    const dy = e.clientY - pDownY;
+    pDownTime = 0;
+
+    if (dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+      closeWrappedStory();
+      return;
+    }
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      goWrappedSlide(_wsState.idx + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (wasHold) return;
+
+    const rect = shell.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    if (relX < 0.32) goWrappedSlide(_wsState.idx - 1);
+    else if (_wsState.idx < _wsState.slides.length - 1) goWrappedSlide(_wsState.idx + 1);
+  };
+
+  shell.addEventListener('pointerup', endPointer);
+  shell.addEventListener('pointercancel', () => {
+    clearTimeout(holdTimer);
+    _wsState.holdPaused = false;
+    pDownTime = 0;
+  });
+
+  dlg.addEventListener('keydown', e => {
+    if (!_wsState.open) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goWrappedSlide(_wsState.idx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goWrappedSlide(_wsState.idx - 1); }
+    else if (e.key === ' ') { e.preventDefault(); setWrappedPaused(!_wsState.paused); }
+  });
+}
+
+function openWrappedStory(year) {
+  const data = computeWrappedYearData(year);
+  if (!data) { showToast(`Sin escuchas en ${year}`); return; }
+  const dlg = document.getElementById('wrappedStoryDialog');
+  if (!dlg) return;
+
+  _bindWrappedEventsOnce();
+  cleanupWrappedStory();
+
+  _wsState.data = data;
+  _wsState.slides = buildWrappedSlides(data);
+  _wsState.idx = 0;
+  _wsState.open = true;
+  _wsState.holdPaused = false;
+  setWrappedPaused(false);
+  setWrappedMuted(_wsState.muted);
+
+  const brand = document.getElementById('wstoryBrandLabel');
+  if (brand) brand.textContent = `VINILOS · WRAPPED ${year}`;
+
+  if (typeof dlg.showModal === 'function') {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+  }
+
+  startWrappedAudio();
+  _renderWrappedSlide();
+  _wsState.lastTs = performance.now();
+  _wsState.rafId = requestAnimationFrame(_tickWrappedStory);
+}
+
+function closeWrappedStory() {
+  const dlg = document.getElementById('wrappedStoryDialog');
+  if (dlg && dlg.open && typeof dlg.close === 'function') {
+    dlg.close();
+  } else {
+    if (dlg) dlg.removeAttribute('open');
+    cleanupWrappedStory();
+  }
+}
+
+function cleanupWrappedStory() {
+  _wsState.open = false;
+  _wsState.holdPaused = false;
+  if (_wsState.rafId) { cancelAnimationFrame(_wsState.rafId); _wsState.rafId = null; }
+  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  stopWrappedAudio();
 }
 
 </script>

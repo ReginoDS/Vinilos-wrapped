@@ -1,7 +1,13 @@
 // Service Worker — Vinilos PWA
-const APP_VERSION = '12.6';
+const APP_VERSION = '13.0';
 const CACHE = 'vinilos-v' + APP_VERSION;
-const PRECACHE = ['./manifest.json'];
+const PRECACHE = [
+  './manifest.json',
+  './IMG/wrapped/wrapped-cover-bg.webp',
+  './IMG/wrapped/wrapped-archetype-night.webp',
+  './IMG/wrapped/wrapped-archetype-ritual.webp',
+  './IMG/wrapped/wrapped-archetype-duo.webp'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
