@@ -9685,11 +9685,12 @@ function _buildWrappedGroovePhrase(origin, dest, targetKm, isClosestCity) {
 
 async function fetchWrappedOsrmRoute(o, d) {
   const key = `${o.lat.toFixed(4)},${o.lon.toFixed(4)}->${d.lat.toFixed(4)},${d.lon.toFixed(4)}`;
-  if (_wsRouteCache.has(key)) return _wsRouteCache.get(key);
+  const cached = _wsRouteCache.get(key);
+  if (cached && cached.isRoad) return cached;
 
   const url = `https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=simplified&geometries=geojson`;
   const ac = new AbortController();
-  const tid = setTimeout(() => ac.abort(), 2500);
+  const tid = setTimeout(() => ac.abort(), 6000);
   try {
     const res = await fetch(url, { signal: ac.signal });
     clearTimeout(tid);
@@ -9708,9 +9709,7 @@ async function fetchWrappedOsrmRoute(o, d) {
   } catch (_) {
     clearTimeout(tid);
   }
-  const fallback = { pts: _wsGeodesicArc(o, d, 32), isRoad: false, distanceKm: 0 };
-  _wsRouteCache.set(key, fallback);
-  return fallback;
+  return { pts: _wsGeodesicArc(o, d, 32), isRoad: false, distanceKm: 0 };
 }
 
 function _wsLonToNormX(lon) {
@@ -13844,25 +13843,29 @@ async function _resolvePosterJourneyDataAsync(d) {
   }
 
   const targetKm = parseFloat(d?.grooveKm) || 0;
+  const hasMapViewPair = typeof _wsMapView !== 'undefined' && !!_wsMapView?.origin?.name && !!_wsMapView?.dest?.name;
   let origin = base.origin;
-  const hasSavedCustom = (typeof _wsUseIpOrigin !== 'undefined' && !_wsUseIpOrigin)
-    && ((typeof _wsManualOrigin !== 'undefined' && _wsManualOrigin) || (typeof _wsLoadCustomOrigin === 'function' && _wsLoadCustomOrigin()));
-  if (!hasSavedCustom && (typeof _wsGeoOriginCache === 'undefined' || !_wsGeoOriginCache) && typeof getWrappedGeoOrigin === 'function') {
-    try {
-      const geo = await getWrappedGeoOrigin();
-      if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lon)) origin = geo;
-    } catch (_) {}
-  }
+  let match = { dest: base.dest, isClosestCity: false };
 
-  let match = typeof selectWrappedDestCity === 'function'
-    ? selectWrappedDestCity(origin, targetKm)
-    : { dest: base.dest, isClosestCity: false };
+  if (!hasMapViewPair) {
+    const hasSavedCustom = (typeof _wsUseIpOrigin !== 'undefined' && !_wsUseIpOrigin)
+      && ((typeof _wsManualOrigin !== 'undefined' && _wsManualOrigin) || (typeof _wsLoadCustomOrigin === 'function' && _wsLoadCustomOrigin()));
+    if (!hasSavedCustom && (typeof _wsGeoOriginCache === 'undefined' || !_wsGeoOriginCache) && typeof getWrappedGeoOrigin === 'function') {
+      try {
+        const geo = await getWrappedGeoOrigin();
+        if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lon)) origin = geo;
+      } catch (_) {}
+    }
 
-  if (typeof selectWrappedDestCityByRoad === 'function') {
-    try {
-      const roadMatch = await selectWrappedDestCityByRoad(origin, targetKm, []);
-      if (roadMatch && roadMatch.dest) match = roadMatch;
-    } catch (_) {}
+    if (typeof selectWrappedDestCity === 'function') {
+      match = selectWrappedDestCity(origin, targetKm);
+    }
+    if (typeof selectWrappedDestCityByRoad === 'function') {
+      try {
+        const roadMatch = await selectWrappedDestCityByRoad(origin, targetKm, []);
+        if (roadMatch && roadMatch.dest) match = roadMatch;
+      } catch (_) {}
+    }
   }
 
   const segments = typeof _wsBuildAlbumSegments === 'function' ? _wsBuildAlbumSegments(d) : base.segments;
@@ -13880,7 +13883,7 @@ async function _resolvePosterJourneyDataAsync(d) {
     ? _buildWrappedGroovePhrase(origin, match.dest, targetKm, match.isClosestCity)
     : `${_wsFormatKmEs(targetKm)} km de ${origin.name} a ${match.dest.name}.`;
 
-  return {
+  const resolved = {
     origin,
     dest: match.dest,
     targetKm,
@@ -13891,6 +13894,18 @@ async function _resolvePosterJourneyDataAsync(d) {
     distanceKm: Number(routeRes?.distanceKm) || 0,
     phrase,
   };
+
+  if (resolved.isRoad && typeof _wsMapView !== 'undefined' && (!_wsMapView.origin || (_wsNormCity(_wsMapView.origin.name) === _wsNormCity(origin.name) && _wsNormCity(_wsMapView.dest?.name) === _wsNormCity(match.dest.name)))) {
+    _wsMapView.origin = origin;
+    _wsMapView.dest = match.dest;
+    _wsMapView.routePts = routePts;
+    _wsMapView.segments = segments;
+    _wsMapView.slicedMeta = slicedMeta;
+    _wsMapView.isRoad = true;
+    _wsMapView.routeDistanceKm = resolved.distanceKm;
+  }
+
+  return resolved;
 }
 
 function _wsProjectPosterMapViewport(pts, W, H, padFrac = 0.17) {
@@ -14464,33 +14479,54 @@ function _bindWrappedPosterCarousel(pane) {
   });
 }
 
+function _applyPosterJourneyToDom(pane, dataObj) {
+  if (!pane || !pane.isConnected || !dataObj) return;
+  const jMapEl = pane.querySelector('[data-poster-map="journey"]');
+  if (jMapEl) jMapEl.innerHTML = _renderPosterJourneyMapHtml(dataObj, 320, 172, false);
+  const jPillEl = pane.querySelector('[data-poster-map-pill="journey"]');
+  if (jPillEl) {
+    jPillEl.textContent = dataObj.isRoad
+      ? (dataObj.distanceKm > 0 ? `Ruta por carretera · ${Math.round(dataObj.distanceKm)} km` : 'Ruta por carretera')
+      : 'Arco geodésico';
+  }
+  const jRouteEl = pane.querySelector('[data-poster-route-lbl="journey"]');
+  if (jRouteEl) jRouteEl.textContent = `${dataObj.origin.name} → ${dataObj.dest.name}`;
+  const jPhraseEl = pane.querySelector('[data-poster-phrase="journey"]');
+  if (jPhraseEl) jPhraseEl.textContent = dataObj.phrase;
+
+  const tMapEl = pane.querySelector('[data-poster-map="trilogy"]');
+  if (tMapEl) tMapEl.innerHTML = _renderPosterJourneyMapHtml(dataObj, 320, 88, true);
+  const tRouteEl = pane.querySelector('[data-poster-route-lbl="trilogy"]');
+  if (tRouteEl) tRouteEl.textContent = `${dataObj.origin.name} → ${dataObj.dest.name}`;
+}
+
 function buildWrappedSlide10Poster(d, top1) {
-  const tabsHtml = _WS_POSTER_VARIANTS.map(v => {
-    const active = v.id === _wsActivePosterId;
-    return `<button type="button" role="tab" class="ws-poster-tab${active ? ' active' : ''}" data-poster-tab="${v.id}" aria-selected="${active ? 'true' : 'false'}" onclick="event.stopPropagation();setWrappedPosterVariant('${v.id}')">${h(v.short)}</button>`;
-  }).join('');
-
-  const cardsHtml = [
-    _renderPosterCardAlbum(d, top1),
-    _renderPosterCardArtist(d),
-    _renderPosterCardJourney(d),
-    _renderPosterCardTrilogy(d, top1),
-    _renderPosterCardPass(d),
-  ].map(card => `<div class="ws-poster-item">${card}</div>`).join('');
-
-  const dotsHtml = _WS_POSTER_VARIANTS.map((v, idx) =>
-    `<button type="button" class="ws-poster-dot${v.id === _wsActivePosterId ? ' active' : ''}" aria-label="${h(v.title)}" onclick="event.stopPropagation();setWrappedPosterVariant('${v.id}')"></button>`
-  ).join('');
-
-  const initIdx = _wsGetPosterVariantIndex(_wsActivePosterId);
-
   return {
     id: 'poster',
     duration: 28000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(circle at 50% 25%, rgba(201,169,110,.16), #08080a 72%)',
-    render: () => `
-      <div class="ws-slide ws-poster-slide-wrap">
+    render: () => {
+      const tabsHtml = _WS_POSTER_VARIANTS.map(v => {
+        const active = v.id === _wsActivePosterId;
+        return `<button type="button" role="tab" class="ws-poster-tab${active ? ' active' : ''}" data-poster-tab="${v.id}" aria-selected="${active ? 'true' : 'false'}" onclick="event.stopPropagation();setWrappedPosterVariant('${v.id}')">${h(v.short)}</button>`;
+      }).join('');
+
+      const cardsHtml = [
+        _renderPosterCardAlbum(d, top1),
+        _renderPosterCardArtist(d),
+        _renderPosterCardJourney(d),
+        _renderPosterCardTrilogy(d, top1),
+        _renderPosterCardPass(d),
+      ].map(card => `<div class="ws-poster-item">${card}</div>`).join('');
+
+      const dotsHtml = _WS_POSTER_VARIANTS.map(v =>
+        `<button type="button" class="ws-poster-dot${v.id === _wsActivePosterId ? ' active' : ''}" aria-label="${h(v.title)}" onclick="event.stopPropagation();setWrappedPosterVariant('${v.id}')"></button>`
+      ).join('');
+
+      const initIdx = _wsGetPosterVariantIndex(_wsActivePosterId);
+
+      return `<div class="ws-slide ws-poster-slide-wrap">
         <div class="ws-kicker ws-stagger" style="--i:0">Lámina de colección</div>
         <div class="ws-poster-tabs ws-stagger" style="--i:0" role="tablist" aria-label="Diseños de lámina" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()">${tabsHtml}</div>
         <div class="ws-poster-carousel ws-stagger" style="--i:1" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()">
@@ -14503,7 +14539,8 @@ function buildWrappedSlide10Poster(d, top1) {
           <button type="button" class="ws-act-btn ws-act-primary" onclick="event.stopPropagation();exportWrappedPoster('download')">↓ Guardar lámina</button>
           <button type="button" class="ws-act-btn ws-act-secondary" onclick="event.stopPropagation();exportWrappedPoster('share')">↗ Compartir</button>
         </div>
-      </div>`,
+      </div>`;
+    },
     onEnter: () => {
       const pane = _wsActiveWrappedPane();
       if (!pane) return;
@@ -14525,26 +14562,11 @@ function buildWrappedSlide10Poster(d, top1) {
       }
 
       const jData = _wsGetPosterJourneyData(d);
+      _applyPosterJourneyToDom(pane, jData);
       if (!jData.isRoad || !jData.distanceKm) {
         _resolvePosterJourneyDataAsync(d).then(resolved => {
           if (!resolved || !_wsState.open || !pane.isConnected) return;
-          const jMapEl = pane.querySelector('[data-poster-map="journey"]');
-          if (jMapEl) jMapEl.innerHTML = _renderPosterJourneyMapHtml(resolved, 320, 172, false);
-          const jPillEl = pane.querySelector('[data-poster-map-pill="journey"]');
-          if (jPillEl) {
-            jPillEl.textContent = resolved.isRoad
-              ? (resolved.distanceKm > 0 ? `Ruta por carretera · ${Math.round(resolved.distanceKm)} km` : 'Ruta por carretera')
-              : 'Arco geodésico';
-          }
-          const jRouteEl = pane.querySelector('[data-poster-route-lbl="journey"]');
-          if (jRouteEl) jRouteEl.textContent = `${resolved.origin.name} → ${resolved.dest.name}`;
-          const jPhraseEl = pane.querySelector('[data-poster-phrase="journey"]');
-          if (jPhraseEl) jPhraseEl.textContent = resolved.phrase;
-
-          const tMapEl = pane.querySelector('[data-poster-map="trilogy"]');
-          if (tMapEl) tMapEl.innerHTML = _renderPosterJourneyMapHtml(resolved, 320, 88, true);
-          const tRouteEl = pane.querySelector('[data-poster-route-lbl="trilogy"]');
-          if (tRouteEl) tRouteEl.textContent = `${resolved.origin.name} → ${resolved.dest.name}`;
+          _applyPosterJourneyToDom(pane, resolved);
         });
       }
     },
