@@ -813,12 +813,20 @@ select.finput option{background:var(--s2);}
   .wstory-dialog{width:min(420px,92vw);height:min(820px,92dvh);border-radius:22px;border:1px solid rgba(232,213,176,.22);box-shadow:0 28px 90px rgba(0,0,0,.85);}
 }
 .wstory-shell{position:relative;flex:1;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0a0a0a;user-select:none;-webkit-user-select:none;touch-action:pan-y;}
-.wstory-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .5s ease,opacity .4s ease;}
+.wstory-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:background .65s ease,opacity .4s ease;}
+.wstory-bg-media{position:absolute;inset:0;}
 .wstory-bg-img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:.55;filter:contrast(1.06) brightness(.75);}
+.wstory-orb{position:absolute;border-radius:50%;filter:blur(44px);opacity:.26;pointer-events:none;}
+.wstory-orb-a{width:240px;height:240px;top:-60px;right:-70px;background:radial-gradient(circle,rgba(232,213,176,.55),transparent 70%);}
+.wstory-orb-b{width:260px;height:260px;bottom:-70px;left:-80px;background:radial-gradient(circle,rgba(201,169,110,.35),transparent 70%);}
 @media (prefers-reduced-motion:no-preference){
-  .wstory-bg-img.kenburns{animation:wsKenBurns 9s ease-out forwards;}
+  .wstory-bg-img.kenburns{animation:wsKenBurns 14s ease-out forwards;}
+  .wstory-orb-a{animation:wsOrbA 12s ease-in-out infinite alternate;}
+  .wstory-orb-b{animation:wsOrbB 15s ease-in-out infinite alternate;}
 }
-@keyframes wsKenBurns{from{transform:scale(1.08) translateY(1%)}to{transform:scale(1) translateY(0)}}
+@keyframes wsKenBurns{from{transform:scale(1.1) translateY(1.2%)}to{transform:scale(1) translateY(0)}}
+@keyframes wsOrbA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-34px,42px,0) scale(1.18)}}
+@keyframes wsOrbB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(38px,-36px,0) scale(1.15)}}
 .wstory-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.055;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .6px);background-size:3px 3px;}
 .wstory-top{position:relative;z-index:5;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
 .wstory-progress{display:flex;gap:4px;width:100%;}
@@ -832,8 +840,24 @@ select.finput option{background:var(--s2);}
 .wstory-icon-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,213,176,.22);background:rgba(17,17,17,.65);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .14s ease,border-color .14s ease;}
 .wstory-icon-btn:active{transform:scale(.9);}
 .wstory-close-btn{font-size:13px;}
-.wstory-stage{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;padding:6px 20px 10px;overflow-y:auto;scrollbar-width:none;}
-.wstory-stage::-webkit-scrollbar{display:none;}
+.wstory-stage{position:relative;z-index:3;flex:1;overflow:hidden;padding:0;}
+.ws-slide-pane{position:absolute;inset:0;padding:6px 20px 10px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;will-change:transform,opacity,clip-path;}
+.ws-slide-pane::-webkit-scrollbar{display:none;}
+.ws-pane-exit{pointer-events:none;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-enter-fade{animation:wsFadeIn .38s ease both;}
+  .ws-enter-fwd{animation:wsEnterFwd .48s var(--ws-spring) both;}
+  .ws-enter-bwd{animation:wsEnterBwd .48s var(--ws-spring) both;}
+  .ws-enter-iris{animation:wsEnterIris .64s cubic-bezier(.22,1,.36,1) both;}
+  .ws-exit-fwd{animation:wsExitFwd .38s cubic-bezier(.4,0,.2,1) forwards;}
+  .ws-exit-bwd{animation:wsExitBwd .38s cubic-bezier(.4,0,.2,1) forwards;}
+}
+@keyframes wsFadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes wsEnterFwd{from{opacity:0;transform:translateX(44px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wsEnterBwd{from{opacity:0;transform:translateX(-44px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes wsEnterIris{from{opacity:.25;clip-path:circle(8% at 50% 45%)}to{opacity:1;clip-path:circle(135% at 50% 45%)}}
+@keyframes wsExitFwd{to{opacity:0;transform:translateX(-44px) scale(.94)}}
+@keyframes wsExitBwd{to{opacity:0;transform:translateX(44px) scale(.94)}}
 .wstory-foot{position:relative;z-index:5;padding:8px 18px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;font-size:9px;color:rgba(240,235,227,.5);letter-spacing:.7px;background:linear-gradient(0deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
 .wstory-counter{font-variant-numeric:tabular-nums;color:var(--accent2);}
 .wstory-nowplaying{position:relative;z-index:5;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 36px);align-self:center;margin:2px 18px 0;padding:5px 12px;border-radius:100px;background:rgba(17,17,17,.8);border:1px solid rgba(232,213,176,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:9px;color:var(--accent);letter-spacing:.3px;}
@@ -847,8 +871,9 @@ select.finput option{background:var(--s2);}
 }
 @keyframes wsEq{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
 .wstory-np-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ws-top5-row.playable{cursor:pointer;transition:border-color .16s ease,background .16s ease;}
+.ws-top5-row.playable{cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease;}
 .ws-top5-row.playable:hover{border-color:rgba(201,169,110,.5);}
+.ws-top5-row.playable.active-preview{border-color:rgba(232,213,176,.75);background:rgba(201,169,110,.16);transform:scale(1.015);}
 
 /* Slide internals & animations */
 .ws-slide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:100%;}
@@ -858,18 +883,35 @@ select.finput option{background:var(--s2);}
 .ws-display-xl{font-family:'DM Serif Display',serif;font-size:clamp(64px,18vw,96px);line-height:.92;color:var(--accent);letter-spacing:-2px;}
 .ws-subtitle{font-size:12px;color:rgba(240,235,227,.78);line-height:1.55;}
 .ws-stagger{opacity:1;}
+.ws-sheen{position:relative;overflow:hidden;}
+.ws-sheen::after{content:'';position:absolute;inset:-40% -80%;background:linear-gradient(115deg,transparent 42%,rgba(232,213,176,.14) 50%,transparent 58%);transform:translateX(-75%);pointer-events:none;}
 @media (prefers-reduced-motion:no-preference){
-  .ws-stagger{opacity:0;transform:translateY(14px);animation:wsRise .52s var(--ws-spring) forwards;animation-delay:calc(var(--i,0) * 85ms);}
+  .ws-stagger{opacity:0;transform:translateY(16px);animation:wsRise .58s var(--ws-spring) forwards;animation-delay:calc(var(--i,0) * 95ms);}
+  .ws-from-left{opacity:0;transform:translateX(-28px);animation:wsSlideX .58s var(--ws-spring) forwards;animation-delay:calc(var(--i,0) * 95ms);}
+  .ws-from-right{opacity:0;transform:translateX(28px);animation:wsSlideX .58s var(--ws-spring) forwards;animation-delay:calc(var(--i,0) * 95ms);}
+  .ws-sheen::after{animation:wsSheen 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0) * 280ms);}
 }
 @keyframes wsRise{to{opacity:1;transform:translateY(0);}}
+@keyframes wsSlideX{to{opacity:1;transform:translateX(0);}}
+@keyframes wsSheen{0%,35%{transform:translateX(-75%)}65%,100%{transform:translateX(75%)}}
 
 /* Slide 1 Intro */
-.ws-intro{align-items:center;text-align:center;gap:16px;}
-.ws-intro-ring{width:170px;height:170px;border-radius:50%;border:1px solid rgba(232,213,176,.28);display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(201,169,110,.12) 0%,rgba(10,10,10,.72) 68%);box-shadow:0 0 60px rgba(201,169,110,.15);}
-.ws-intro-ring::before{content:'';position:absolute;inset:12px;border-radius:50%;border:1px dashed rgba(201,169,110,.32);}
+.ws-intro{align-items:center;text-align:center;gap:16px;position:relative;}
+.ws-intro-ring{width:176px;height:176px;border-radius:50%;border:1px solid rgba(232,213,176,.32);display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle,rgba(201,169,110,.14) 0%,rgba(10,10,10,.74) 68%);box-shadow:0 0 60px rgba(201,169,110,.18);}
+.ws-intro-ring::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(201,169,110,.36);}
+.ws-intro-ring::after{content:'';position:absolute;inset:22px;border-radius:50%;border:1px dotted rgba(232,213,176,.22);}
+.ws-intro-ripple{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,213,176,.35);opacity:0;pointer-events:none;}
+.ws-foil-num{background:linear-gradient(110deg,#c9a96e 18%,#fff2d6 45%,#e8d5b0 62%,#b79254 88%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;}
 @media (prefers-reduced-motion:no-preference){
-  .ws-intro-ring::before{animation:spin 24s linear infinite;}
+  .ws-intro-ring::before{animation:spin 22s linear infinite;}
+  .ws-intro-ring::after{animation:wsSpinRev 34s linear infinite;}
+  .ws-intro-ripple.r1{animation:wsRipple 3.6s ease-out infinite;}
+  .ws-intro-ripple.r2{animation:wsRipple 3.6s ease-out 1.8s infinite;}
+  .ws-foil-num{animation:wsFoil 4.8s ease-in-out infinite;}
 }
+@keyframes wsSpinRev{to{transform:rotate(-360deg)}}
+@keyframes wsRipple{0%{transform:scale(.9);opacity:.55}100%{transform:scale(1.62);opacity:0}}
+@keyframes wsFoil{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .ws-intro-badge{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#0a0a0a;background:linear-gradient(135deg,#f0dec0,#c9a96e);padding:5px 12px;border-radius:100px;font-weight:500;}
 
 /* Slide 2 Totals */
@@ -879,14 +921,23 @@ select.finput option{background:var(--s2);}
 .ws-metric-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent2);text-align:right;}
 .ws-metric-sub{font-size:9px;color:rgba(240,235,227,.62);margin-top:2px;text-align:right;}
 .ws-pill-note{align-self:flex-start;font-size:10px;color:var(--accent);border:1px solid rgba(201,169,110,.3);background:rgba(201,169,110,.1);padding:7px 12px;border-radius:100px;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-pulse-pill{animation:wsDomBreath 3.2s ease-in-out infinite;}
+}
 
 /* Slide 3 Rhythm */
 .ws-eq-card{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.15);border-radius:14px;padding:14px 12px 10px;}
 .ws-eq-bars{height:112px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:5px;}
 .ws-eq-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:5px;}
 .ws-eq-bar-wrap{width:100%;flex:1;display:flex;align-items:flex-end;}
-.ws-eq-bar{width:100%;border-radius:4px 4px 2px 2px;background:rgba(232,213,176,.26);min-height:4px;transform-origin:bottom center;transition:transform .6s var(--ws-spring);}
+.ws-eq-bar{width:100%;border-radius:4px 4px 2px 2px;background:rgba(232,213,176,.26);min-height:4px;transform-origin:bottom center;}
 .ws-eq-bar.peak{background:linear-gradient(180deg,#f0dec0,#c9a96e);box-shadow:0 0 12px rgba(201,169,110,.45);}
+@media (prefers-reduced-motion:no-preference){
+  .ws-eq-bar{transform:scaleY(0);animation:wsBarY .65s var(--ws-spring) forwards;animation-delay:calc(220ms + var(--m,0) * 48ms);}
+  .ws-eq-bar.peak{animation:wsBarY .65s var(--ws-spring) calc(220ms + var(--m,0) * 48ms) forwards,wsPeakGlow 2.4s ease-in-out 1.1s infinite;}
+}
+@keyframes wsBarY{to{transform:scaleY(1)}}
+@keyframes wsPeakGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
 .ws-eq-lbl{font-size:7.5px;color:var(--muted);text-transform:uppercase;}
 .ws-eq-lbl.peak{color:var(--accent);}
 .ws-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -896,6 +947,7 @@ select.finput option{background:var(--s2);}
 .ws-fact-s{font-size:9px;color:rgba(240,235,227,.68);margin-top:3px;line-height:1.3;}
 
 /* Slide 4 Time of day */
+.ws-solar-aura{position:absolute;top:4%;right:-35px;width:210px;height:210px;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,213,176,.14),transparent 35%,rgba(224,149,106,.16) 65%,transparent);filter:blur(18px);pointer-events:none;z-index:0;}
 .ws-franja-list{display:flex;flex-direction:column;gap:10px;}
 .ws-franja-row{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:11px 13px;position:relative;overflow:hidden;}
 .ws-franja-row.dom{border-color:rgba(201,169,110,.55);background:rgba(28,23,15,.85);}
@@ -903,22 +955,32 @@ select.finput option{background:var(--s2);}
 .ws-franja-name{color:var(--accent);font-family:'DM Serif Display',serif;font-size:16px;}
 .ws-franja-pct{color:var(--accent2);font-variant-numeric:tabular-nums;}
 .ws-franja-track{height:5px;border-radius:100px;background:rgba(255,255,255,.07);overflow:hidden;}
-.ws-franja-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#c9a96e,#f0dec0);}
+.ws-franja-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#c9a96e,#f0dec0);transform-origin:left center;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-solar-aura{animation:spin 22s linear infinite;}
+  .ws-franja-row.dom{animation:wsDomBreath 3s ease-in-out infinite;}
+  .ws-franja-fill{transform:scaleX(0);animation:wsBarX .75s var(--ws-spring) forwards;animation-delay:calc(300ms + var(--f,0) * 160ms);}
+}
+@keyframes wsBarX{to{transform:scaleX(1)}}
+@keyframes wsDomBreath{0%,100%{box-shadow:0 0 0 rgba(201,169,110,0)}50%{box-shadow:0 0 22px rgba(201,169,110,.22)}}
 .ws-franja-album{font-size:9px;color:rgba(240,235,227,.65);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 /* Slide 5 Top Album + Sliding Vinyl */
 .ws-sleeve-stage{position:relative;width:236px;height:178px;margin:4px auto 6px;display:flex;align-items:center;}
-.ws-vinyl-disc{position:absolute;right:0;width:154px;height:154px;border-radius:50%;background:conic-gradient(from 15deg,#0d0d0d 0,#222 18deg,#0d0d0d 38deg,#202020 62deg,#0d0d0d 95deg,#242424 140deg,#0d0d0d 180deg,#222 210deg,#0d0d0d 250deg,#242424 300deg,#0d0d0d 360deg);border:1.5px solid rgba(232,213,176,.28);box-shadow:0 12px 30px rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;transform:translateX(-28px);}
+.ws-vinyl-disc{position:absolute;right:0;width:154px;height:154px;border-radius:50%;background:conic-gradient(from 15deg,#0d0d0d 0,#222 18deg,#0d0d0d 38deg,#202020 62deg,#0d0d0d 95deg,#242424 140deg,#0d0d0d 180deg,#222 210deg,#0d0d0d 250deg,#242424 300deg,#0d0d0d 360deg);border:1.5px solid rgba(232,213,176,.28);box-shadow:0 12px 30px rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;transform:translateX(-28px);overflow:hidden;}
 .ws-vinyl-disc.translucido{opacity:.72;}
+.ws-vinyl-sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -25deg,rgba(255,255,255,.18) 0 18deg,transparent 55deg 175deg,rgba(255,255,255,.12) 195deg 220deg,transparent 265deg 360deg);mix-blend-mode:screen;pointer-events:none;z-index:2;}
 @media (prefers-reduced-motion:no-preference){
-  .ws-vinyl-disc{animation:wsDiscSlide 1s var(--ws-spring) .18s forwards,spin 7.5s linear 1.1s infinite;}
+  .ws-vinyl-disc{animation:wsDiscSlide 1.15s var(--ws-spring) .22s forwards,spin 7.5s linear 1.3s infinite;}
+  .ws-sleeve-cover{animation:wsSleeve3D .75s var(--ws-spring) .12s both;}
 }
 @media (prefers-reduced-motion:reduce){
   .ws-vinyl-disc{transform:translateX(0);}
 }
 @keyframes wsDiscSlide{from{transform:translateX(-58px) rotate(-35deg)}to{transform:translateX(0) rotate(0deg)}}
+@keyframes wsSleeve3D{from{opacity:0;transform:perspective(700px) rotateY(-16deg) scale(.86)}to{opacity:1;transform:perspective(700px) rotateY(0deg) scale(1)}}
 .ws-vinyl-disc::before{content:'';position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none;}
-.ws-vinyl-label{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 15%,#e8d5b0 17% 46%,#c9a96e 48% 100%);border:2px solid rgba(10,10,10,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.35);}
+.ws-vinyl-label{position:relative;z-index:3;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#0a0a0a 0 15%,#e8d5b0 17% 46%,#c9a96e 48% 100%);border:2px solid rgba(10,10,10,.6);box-shadow:inset 0 0 8px rgba(0,0,0,.35);}
 .ws-sleeve-cover{position:relative;z-index:2;width:166px;height:166px;border-radius:8px;overflow:hidden;border:1px solid rgba(232,213,176,.28);background:#171512;box-shadow:10px 14px 32px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;}
 .ws-sleeve-cover img{width:100%;height:100%;object-fit:cover;display:block;}
 .ws-sleeve-fallback{font-family:'DM Serif Display',serif;font-size:34px;color:var(--accent);padding:12px;text-align:center;}
@@ -938,7 +1000,10 @@ select.finput option{background:var(--s2);}
 .ws-top5-name{font-family:'DM Serif Display',serif;font-size:14px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ws-top5-sub{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
 .ws-top5-bar-t{height:3px;background:rgba(255,255,255,.07);border-radius:100px;margin-top:5px;overflow:hidden;}
-.ws-top5-bar-f{height:100%;background:linear-gradient(90deg,#c9a96e,#f0dec0);border-radius:100px;}
+.ws-top5-bar-f{height:100%;background:linear-gradient(90deg,#c9a96e,#f0dec0);border-radius:100px;transform-origin:left center;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-top5-bar-f{transform:scaleX(0);animation:wsBarX .7s var(--ws-spring) forwards;animation-delay:calc(280ms + var(--i,0) * 95ms);}
+}
 .ws-top5-cnt{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums;flex-shrink:0;}
 
 /* Slide 7 Artists & Age */
@@ -948,20 +1013,33 @@ select.finput option{background:var(--s2);}
 .ws-artist-mini{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
 .ws-age-card{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.18);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:14px;}
 .ws-age-num{font-family:'DM Serif Display',serif;font-size:48px;color:var(--accent);line-height:.95;flex-shrink:0;}
-.ws-decades{display:flex;height:7px;border-radius:100px;overflow:hidden;gap:2px;margin-top:6px;}
+.ws-decades{display:flex;height:7px;border-radius:100px;overflow:hidden;gap:2px;margin-top:6px;transform-origin:left center;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-decades{transform:scaleX(0);animation:wsBarX .8s var(--ws-spring) .48s forwards;}
+}
 .ws-dec-seg{background:var(--accent2);border-radius:2px;}
 
 /* Slide 8 Duo */
 .ws-duo-split{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.22);border-radius:14px;padding:13px 14px;}
 .ws-duo-names{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;font-size:11px;}
 .ws-duo-bar{height:10px;border-radius:100px;overflow:hidden;display:flex;background:rgba(255,255,255,.08);}
-.ws-duo-u1{background:linear-gradient(90deg,#f0dec0,#c9a96e);height:100%;}
-.ws-duo-u2{background:linear-gradient(90deg,#7faadc,#5b84b8);height:100%;}
+.ws-duo-u1{background:linear-gradient(90deg,#f0dec0,#c9a96e);height:100%;transform-origin:left center;}
+.ws-duo-u2{background:linear-gradient(90deg,#7faadc,#5b84b8);height:100%;transform-origin:right center;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-duo-u1,.ws-duo-u2{transform:scaleX(0);animation:wsBarX .95s var(--ws-spring) .35s forwards;}
+}
 .ws-duo-affinity{display:flex;align-items:center;justify-content:space-between;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.32);border-radius:12px;padding:10px 14px;}
 
 /* Slide 9 Archetype */
 .ws-arch-frame{width:min(230px,60vw);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(232,213,176,.34);box-shadow:0 18px 46px rgba(0,0,0,.78);position:relative;background:#0a0a0a;}
 .ws-arch-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-arch-frame::after{content:'';position:absolute;inset:-40% -80%;background:linear-gradient(120deg,transparent 40%,rgba(232,213,176,.22) 50%,transparent 60%);transform:translateX(-85%);pointer-events:none;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-arch-frame{animation:wsArchReveal .8s var(--ws-spring) .12s both,wsFloat 5.2s ease-in-out 1s infinite;}
+  .ws-arch-frame::after{animation:wsSheen 4.4s ease-in-out 1s infinite;}
+}
+@keyframes wsArchReveal{from{opacity:0;transform:perspective(800px) rotateY(22deg) scale(.84)}to{opacity:1;transform:perspective(800px) rotateY(0deg) scale(1)}}
+@keyframes wsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .ws-arch-tag{display:inline-block;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:#0a0a0a;background:var(--accent);padding:3px 9px;border-radius:100px;align-self:center;}
 
 /* Slide 10 Poster */
@@ -974,7 +1052,11 @@ select.finput option{background:var(--s2);}
 .ws-poster-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
 .ws-act-btn{border-radius:100px;padding:10px 12px;font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s ease;}
 .ws-act-btn:active{transform:scale(.96);}
-.ws-act-primary{background:linear-gradient(135deg,#f0dec0,#c9a96e);color:#0a0a0a;border:none;font-weight:500;}
+.ws-act-primary{background:linear-gradient(135deg,#f0dec0,#c9a96e);color:#0a0a0a;border:none;font-weight:500;position:relative;overflow:hidden;}
+.ws-act-primary::after{content:'';position:absolute;inset:-40% -80%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.45) 50%,transparent 58%);transform:translateX(-85%);pointer-events:none;}
+@media (prefers-reduced-motion:no-preference){
+  .ws-act-primary::after{animation:wsSheen 3.8s ease-in-out 1.4s infinite;}
+}
 .ws-act-secondary{background:rgba(255,255,255,.05);color:var(--accent);border:1px solid rgba(232,213,176,.32);}
 </style>
 </head>
@@ -2217,6 +2299,7 @@ function killActiveLoops(){
   if(typeof chartAnimId!=='undefined'&&chartAnimId){cancelAnimationFrame(chartAnimId);chartAnimId=null;}
   if(typeof _podiumConfettiAnimId!=='undefined'&&_podiumConfettiAnimId){cancelAnimationFrame(_podiumConfettiAnimId);_podiumConfettiAnimId=null;}
   if(typeof _wsStarsRaf!=='undefined'&&_wsStarsRaf){cancelAnimationFrame(_wsStarsRaf);_wsStarsRaf=null;}
+  if(typeof _wsSparkRaf!=='undefined'&&_wsSparkRaf){cancelAnimationFrame(_wsSparkRaf);_wsSparkRaf=null;}
 }
 
 function showMainTab(tab) {
@@ -5431,6 +5514,7 @@ function copyNfcUrl(btn, elemId) {
 //  WRAPPED ANUAL — STORIES EXPERIENCE (100% OFFLINE PWA)
 // ════════════════════════════════════════════════════════════
 let _wsStarsRaf = null;
+let _wsSparkRaf = null;
 const _wsState = {
   open: false,
   data: null,
@@ -5442,7 +5526,7 @@ const _wsState = {
   rafId: null,
   elapsed: 0,
   lastTs: 0,
-  durationMs: 6500,
+  durationMs: 13000,
   bound: false,
   audio: null,
 };
@@ -5964,8 +6048,10 @@ async function playWrappedMusicFor(artist, album) {
   }
 }
 
-function playWrappedPreviewFor(artist, album) {
+function playWrappedPreviewFor(artist, album, rowEl) {
   if (!_wsState.open) return;
+  document.querySelectorAll('#wstoryStage .ws-top5-row.active-preview').forEach(el => el.classList.remove('active-preview'));
+  if (rowEl) rowEl.classList.add('active-preview');
   playWrappedMusicFor(artist, album);
 }
 
@@ -6012,7 +6098,7 @@ function buildWrappedSlides(d) {
   // 1. Portada
   slides.push({
     id: 'intro',
-    duration: 6000,
+    duration: 12000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgImg: './IMG/wrapped/wrapped-cover-bg.webp',
     bgCss: 'radial-gradient(circle at 50% 45%, rgba(201,169,110,.14), #0a0a0a 72%)',
@@ -6020,7 +6106,9 @@ function buildWrappedSlides(d) {
       <div class="ws-slide ws-intro">
         <div class="ws-intro-badge ws-stagger" style="--i:0">Edición anual · 33⅓ RPM</div>
         <div class="ws-intro-ring ws-stagger" style="--i:1">
-          <div class="ws-display-xl">${d.year}</div>
+          <span class="ws-intro-ripple r1" aria-hidden="true"></span>
+          <span class="ws-intro-ripple r2" aria-hidden="true"></span>
+          <div class="ws-display-xl ws-foil-num">${d.year}</div>
         </div>
         <div class="ws-display ws-stagger" style="--i:2">Tu año en vinilo</div>
         <div class="ws-subtitle ws-stagger" style="--i:3">Cada cara girada, cada ritual y los discos que marcaron tu estantería.</div>
@@ -6031,7 +6119,7 @@ function buildWrappedSlides(d) {
   const hrsPrefix = d.hasEstimatedDuration ? '~' : '';
   slides.push({
     id: 'totals',
-    duration: 6500,
+    duration: 13000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(110% 90% at 85% 12%, rgba(201,169,110,.22) 0%, #0a0a0a 65%)',
     render: () => `
@@ -6039,29 +6127,29 @@ function buildWrappedSlides(d) {
         <div class="ws-kicker ws-stagger" style="--i:0">La aguja en movimiento</div>
         <div class="ws-display ws-stagger" style="--i:1">El año en cifras</div>
         <div class="ws-metric-stack">
-          <div class="ws-metric-card ws-stagger" style="--i:2">
-            <div class="ws-metric-num" data-countup="${d.totalPlays}" data-dec="0">0</div>
+          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:2">
+            <div class="ws-metric-num" data-countup="${d.totalPlays}" data-dec="0" data-delay="0">0</div>
             <div>
               <div class="ws-metric-lbl">Escuchas totales</div>
               <div class="ws-metric-sub">${d.uniqueArtists} artistas distintos</div>
             </div>
           </div>
-          <div class="ws-metric-card ws-stagger" style="--i:3">
-            <div class="ws-metric-num" data-countup="${d.totalHours}" data-dec="1" data-prefix="${hrsPrefix}">0</div>
+          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:3">
+            <div class="ws-metric-num" data-countup="${d.totalHours}" data-dec="1" data-prefix="${hrsPrefix}" data-delay="220">0</div>
             <div>
               <div class="ws-metric-lbl">Horas girando</div>
               <div class="ws-metric-sub">${d.hasEstimatedDuration ? 'Incluye duración estimada' : 'Tiempo real medido'}</div>
             </div>
           </div>
-          <div class="ws-metric-card ws-stagger" style="--i:4">
-            <div class="ws-metric-num" data-countup="${d.grooveKm}" data-dec="1">0</div>
+          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:4">
+            <div class="ws-metric-num" data-countup="${d.grooveKm}" data-dec="1" data-delay="440">0</div>
             <div>
               <div class="ws-metric-lbl">Km de surco</div>
               <div class="ws-metric-sub">Recorridos por la aguja</div>
             </div>
           </div>
         </div>
-        <div class="ws-pill-note ws-stagger" style="--i:5">Sonó el ${d.collectionPct}% de tu estantería (${d.uniqueVinyls} de ${d.collectionTotal} discos)</div>
+        <div class="ws-pill-note ws-pulse-pill ws-stagger" style="--i:5">Sonó el ${d.collectionPct}% de tu estantería (${d.uniqueVinyls} de ${d.collectionTotal} discos)</div>
       </div>`,
     onEnter: runWrappedCountups
   });
@@ -6073,14 +6161,14 @@ function buildWrappedSlides(d) {
     const pct = cnt ? Math.max(10, Math.round((cnt / maxM) * 100)) : 4;
     const isPeak = i === d.topMonth.idx && cnt > 0;
     return `<div class="ws-eq-col">
-      <div class="ws-eq-bar-wrap"><div class="ws-eq-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%"></div></div>
+      <div class="ws-eq-bar-wrap"><div class="ws-eq-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%;--m:${i}"></div></div>
       <div class="ws-eq-lbl ${isPeak ? 'peak' : ''}">${MS[i]}</div>
     </div>`;
   }).join('');
 
   slides.push({
     id: 'rhythm',
-    duration: 7000,
+    duration: 14000,
     musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
     bgCss: 'radial-gradient(120% 90% at 15% 85%, rgba(201,169,110,.18) 0%, #0a0a0a 64%)',
     render: () => `
@@ -6091,12 +6179,12 @@ function buildWrappedSlides(d) {
           <div class="ws-eq-bars">${barsHtml}</div>
         </div>
         <div class="ws-facts-grid">
-          <div class="ws-fact-box ws-stagger" style="--i:3">
+          <div class="ws-fact-box ws-from-left" style="--i:3">
             <div class="ws-fact-k">Racha máxima</div>
             <div class="ws-fact-v">${d.longestStreak} ${d.longestStreak === 1 ? 'día' : 'días'}</div>
             <div class="ws-fact-s">${d.bestDay ? `Récord: ${d.bestDay.count} en un día` : 'Constancia pura'}</div>
           </div>
-          <div class="ws-fact-box ws-stagger" style="--i:4">
+          <div class="ws-fact-box ws-from-right" style="--i:4">
             <div class="ws-fact-k">Primer & último</div>
             <div class="ws-fact-v" style="font-size:14px">${h(d.firstPlay.album)}</div>
             <div class="ws-fact-s">${h(d.firstPlay.dateLabel)} → ${h(d.lastPlay.album)} (${h(d.lastPlay.dateLabel)})</div>
@@ -6116,7 +6204,7 @@ function buildWrappedSlides(d) {
   const franjaRows = ['manana', 'tarde', 'noche'].map((k, idx) => {
     const f = d.franjas[k];
     const isDom = k === dom.key;
-    return `<div class="ws-franja-row ${isDom ? 'dom' : ''} ws-stagger" style="--i:${idx + 2}">
+    return `<div class="ws-franja-row ${isDom ? 'dom' : ''} ws-stagger" style="--i:${idx + 2};--f:${idx}">
       <div class="ws-franja-top">
         <div><span class="ws-franja-name">${f.icon} ${f.label}</span> <span style="font-size:9px;color:var(--muted)">${f.hours}</span></div>
         <div class="ws-franja-pct">${f.pct}% · ${f.count}</div>
@@ -6128,12 +6216,12 @@ function buildWrappedSlides(d) {
 
   slides.push({
     id: 'timeofday',
-    duration: 6800,
+    duration: 13600,
     musicQuery: dom.top ? { artist: dom.top.artist, album: dom.top.album } : (top1 ? { artist: top1.artist, album: top1.album } : null),
     bgCss: fBg,
     render: () => `
       <div class="ws-slide" style="position:relative">
-        ${dom.key === 'noche' ? '<canvas id="wsNocheCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>' : ''}
+        ${dom.key === 'noche' ? '<canvas id="wsNocheCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>' : '<div class="ws-solar-aura" aria-hidden="true"></div>'}
         <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:14px">
           <div class="ws-kicker ws-stagger" style="--i:0">Así suena tu reloj</div>
           <div class="ws-display ws-stagger" style="--i:1">Reinan tus ${dom.label.toLowerCase()}</div>
@@ -6153,35 +6241,39 @@ function buildWrappedSlides(d) {
 
   slides.push({
     id: 'top-album',
-    duration: 7500,
+    duration: 15000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.24), #0a0a0a 72%)',
     render: () => `
-      <div class="ws-slide" style="align-items:center">
-        <div class="ws-kicker ws-stagger" style="--i:0">Tu disco número uno</div>
-        <div class="ws-sleeve-stage ws-stagger" style="--i:1">
-          <div class="${discCls}" ${discStyle}><div class="ws-vinyl-label"></div></div>
-          <div class="ws-sleeve-cover">
-            ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ws-sleeve-fallback" style="display:none">${h(initials)}</div>` : `<div class="ws-sleeve-fallback">${h(initials)}</div>`}
+      <div class="ws-slide" style="align-items:center;position:relative">
+        <canvas id="wsTopAlbumCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+          <div class="ws-kicker ws-stagger" style="--i:0">Tu disco número uno</div>
+          <div class="ws-sleeve-stage ws-stagger" style="--i:1">
+            <div class="${discCls}" ${discStyle}><div class="ws-vinyl-sheen"></div><div class="ws-vinyl-label"></div></div>
+            <div class="ws-sleeve-cover">
+              ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ws-sleeve-fallback" style="display:none">${h(initials)}</div>` : `<div class="ws-sleeve-fallback">${h(initials)}</div>`}
+            </div>
+          </div>
+          <div class="ws-top-album-box">
+            <div class="ws-top-album-title ws-stagger" style="--i:2">${h(top1?.album || '—')}</div>
+            <div class="ws-top-album-artist ws-stagger" style="--i:3">${h(top1?.artist || '')}</div>
+            ${top1?.edition ? `<div class="ws-top-album-ed ws-stagger" style="--i:3">${h(top1.edition)}</div>` : ''}
+            <div class="ws-top-album-stats ws-stagger" style="--i:4">
+              <span><strong>${top1?.count || 0}</strong> escuchas (${top1?.pct || 0}%)</span>
+              <span>·</span>
+              <span><strong>${top1?.hours || '0.0'}</strong> h</span>
+            </div>
           </div>
         </div>
-        <div class="ws-top-album-box">
-          <div class="ws-top-album-title ws-stagger" style="--i:2">${h(top1?.album || '—')}</div>
-          <div class="ws-top-album-artist ws-stagger" style="--i:3">${h(top1?.artist || '')}</div>
-          ${top1?.edition ? `<div class="ws-top-album-ed ws-stagger" style="--i:3">${h(top1.edition)}</div>` : ''}
-          <div class="ws-top-album-stats ws-stagger" style="--i:4">
-            <span><strong>${top1?.count || 0}</strong> escuchas (${top1?.pct || 0}%)</span>
-            <span>·</span>
-            <span><strong>${top1?.hours || '0.0'}</strong> h</span>
-          </div>
-        </div>
-      </div>`
+      </div>`,
+    onEnter: initWrappedTopAlbumSparks
   });
 
   // 6. Top 5 Álbumes
   const maxAl = Math.max(1, d.topAlbums[0]?.count || 1);
   const top5Html = d.topAlbums.map((al, i) => `
-    <div class="ws-top5-row playable ws-stagger" style="--i:${i + 2}" onclick="event.stopPropagation();playWrappedPreviewFor('${h(al.artist).replace(/'/g, '&#39;')}','${h(al.album).replace(/'/g, '&#39;')}')">
+    <div class="ws-top5-row playable ws-from-right" style="--i:${i + 2}" onclick="event.stopPropagation();playWrappedPreviewFor('${h(al.artist).replace(/'/g, '&#39;')}','${h(al.album).replace(/'/g, '&#39;')}',this)">
       <div class="ws-top5-num">0${i + 1}</div>
       ${al.cover ? `<img class="ws-top5-cov" src="${h(al.cover)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ws-top5-cov"></div>`}
       <div class="ws-top5-info">
@@ -6194,7 +6286,7 @@ function buildWrappedSlides(d) {
 
   slides.push({
     id: 'top5-albums',
-    duration: 7000,
+    duration: 14000,
     musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
     bgCss: 'radial-gradient(120% 80% at 50% 0%, rgba(201,169,110,.15), #0a0a0a 62%)',
     render: () => `
@@ -6223,7 +6315,7 @@ function buildWrappedSlides(d) {
   const topArtistAlbum = d.topAlbums.find(x => x.artist === a1[0]);
   slides.push({
     id: 'artists-age',
-    duration: 7000,
+    duration: 14000,
     musicQuery: a1[0] && a1[0] !== '—' ? { artist: a1[0], album: topArtistAlbum?.album || '' } : null,
     bgCss: 'radial-gradient(110% 90% at 90% 85%, rgba(201,169,110,.17), #0a0a0a 68%)',
     render: () => `
@@ -6231,30 +6323,31 @@ function buildWrappedSlides(d) {
         <div class="ws-kicker ws-stagger" style="--i:0">Voces & épocas</div>
         <div class="ws-display ws-stagger" style="--i:1">Tus artistas</div>
         <div class="ws-podium-lite">
-          <div class="ws-artist-hero ws-stagger" style="--i:2">
+          <div class="ws-artist-hero ws-sheen ws-stagger" style="--i:2">
             <div>
               <div class="ws-fact-k">#1 del año</div>
               <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--accent);line-height:1.1;margin-top:2px">${h(a1[0])}</div>
             </div>
             <div style="text-align:right">
-              <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--accent2);line-height:1">${a1[1]}</div>
+              <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--accent2);line-height:1" data-countup="${a1[1]}" data-dec="0" data-delay="180">0</div>
               <div class="ws-fact-k">escuchas</div>
             </div>
           </div>
-          ${(a2 || a3) ? `<div class="ws-artist-23 ws-stagger" style="--i:3">
-            <div class="ws-artist-mini"><div class="ws-fact-k">#2</div><div class="ws-fact-v" style="font-size:15px">${h(a2?.[0] || '—')}</div><div class="ws-fact-s">${a2 ? a2[1] + ' escuchas' : ''}</div></div>
-            <div class="ws-artist-mini"><div class="ws-fact-k">#3</div><div class="ws-fact-v" style="font-size:15px">${h(a3?.[0] || '—')}</div><div class="ws-fact-s">${a3 ? a3[1] + ' escuchas' : ''}</div></div>
+          ${(a2 || a3) ? `<div class="ws-artist-23">
+            <div class="ws-artist-mini ws-from-left" style="--i:3"><div class="ws-fact-k">#2</div><div class="ws-fact-v" style="font-size:15px">${h(a2?.[0] || '—')}</div><div class="ws-fact-s">${a2 ? a2[1] + ' escuchas' : ''}</div></div>
+            <div class="ws-artist-mini ws-from-right" style="--i:4"><div class="ws-fact-k">#3</div><div class="ws-fact-v" style="font-size:15px">${h(a3?.[0] || '—')}</div><div class="ws-fact-s">${a3 ? a3[1] + ' escuchas' : ''}</div></div>
           </div>` : ''}
         </div>
-        <div class="ws-age-card ws-stagger" style="--i:4">
-          <div class="ws-age-num">${d.musicalAge !== null ? d.musicalAge : '—'}</div>
+        <div class="ws-age-card ws-stagger" style="--i:5">
+          <div class="ws-age-num" ${d.musicalAge !== null ? `data-countup="${d.musicalAge}" data-dec="0" data-delay="360"` : ''}>${d.musicalAge !== null ? '0' : '—'}</div>
           <div style="flex:1;min-width:0">
             <div class="ws-fact-k">Edad musical</div>
             <div class="ws-fact-s" style="color:var(--text);margin-top:3px">${agePhrase}</div>
             ${decBar ? `<div class="ws-decades">${decBar}</div><div class="ws-fact-s">${decEntries.map(([k, c]) => `${k} (${c})`).join(' · ')}</div>` : ''}
           </div>
         </div>
-      </div>`
+      </div>`,
+    onEnter: runWrappedCountups
   });
 
   // 8. En Estéreo (solo si >= 2 usuarios)
@@ -6262,7 +6355,7 @@ function buildWrappedSlides(d) {
     const { u1, u2, affinityPct, sharedTopVinyl } = d.duo;
     slides.push({
       id: 'duo',
-      duration: 7200,
+      duration: 14400,
       musicQuery: sharedTopVinyl ? { artist: sharedTopVinyl.artist, album: sharedTopVinyl.album } : (top1 ? { artist: top1.artist, album: top1.album } : null),
       bgImg: './IMG/wrapped/wrapped-archetype-duo.webp',
       bgCss: 'radial-gradient(circle at 50% 45%, rgba(127,170,220,.14), #0a0a0a 72%)',
@@ -6280,44 +6373,45 @@ function buildWrappedSlides(d) {
               <div class="ws-duo-u2" style="width:${u2.pct}%"></div>
             </div>
           </div>
-          <div class="ws-duo-affinity ws-stagger" style="--i:3">
+          <div class="ws-duo-affinity ws-sheen ws-stagger" style="--i:3">
             <div>
               <div class="ws-fact-k" style="color:var(--accent2)">Afinidad en la estantería</div>
               <div class="ws-fact-s">${d.duo.commonCount} ${d.duo.commonCount === 1 ? 'disco compartido' : 'discos compartidos'} este año</div>
             </div>
-            <div style="font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent);line-height:1">${affinityPct}%</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent);line-height:1" data-countup="${affinityPct}" data-dec="0" data-suffix="%" data-delay="240">0%</div>
           </div>
           ${sharedTopVinyl ? `<div class="ws-fact-box ws-stagger" style="--i:4">
             <div class="ws-fact-k">Vuestro disco puente</div>
             <div class="ws-fact-v" style="font-size:17px">${h(sharedTopVinyl.album)}</div>
             <div class="ws-fact-s">${h(sharedTopVinyl.artist)} · ${h(u1.name)} (${sharedTopVinyl.u1Count}) & ${h(u2.name)} (${sharedTopVinyl.u2Count})</div>
           </div>` : ''}
-          <div class="ws-facts-grid ws-stagger" style="--i:5">
-            <div class="ws-fact-box">
+          <div class="ws-facts-grid">
+            <div class="ws-fact-box ws-from-left" style="--i:5">
               <div class="ws-fact-k">Sello de ${h(u1.name)}</div>
               <div class="ws-fact-v" style="font-size:14px">${h(u1.exclusive?.album || '—')}</div>
               <div class="ws-fact-s">${u1.exclusive ? u1.exclusive.count + ' escuchas' : ''}</div>
             </div>
-            <div class="ws-fact-box">
+            <div class="ws-fact-box ws-from-right" style="--i:5">
               <div class="ws-fact-k">Sello de ${h(u2.name)}</div>
               <div class="ws-fact-v" style="font-size:14px">${h(u2.exclusive?.album || '—')}</div>
               <div class="ws-fact-s">${u2.exclusive ? u2.exclusive.count + ' escuchas' : ''}</div>
             </div>
           </div>
-        </div>`
+        </div>`,
+      onEnter: runWrappedCountups
     });
   }
 
   // 9. Arquetipo de coleccionista
   slides.push({
     id: 'archetype',
-    duration: 7000,
+    duration: 14000,
     musicQuery: top3 ? { artist: top3.artist, album: top3.album } : null,
     bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.2), #09090d 72%)',
     render: () => `
       <div class="ws-slide" style="align-items:center;text-align:center">
         <div class="ws-arch-tag ws-stagger" style="--i:0">${h(d.archetype.tag)}</div>
-        <div class="ws-arch-frame ws-stagger" style="--i:1">
+        <div class="ws-arch-frame">
           <img src="${h(d.archetype.img)}" alt="${h(d.archetype.title)}">
         </div>
         <div class="ws-display ws-stagger" style="--i:2">${h(d.archetype.title)}</div>
@@ -6335,13 +6429,13 @@ function buildWrappedSlides(d) {
 
   slides.push({
     id: 'poster',
-    duration: 14000,
+    duration: 28000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(circle at 50% 25%, rgba(201,169,110,.16), #08080a 72%)',
     render: () => `
       <div class="ws-slide">
         <div class="ws-kicker ws-stagger" style="--i:0">Lámina de colección</div>
-        <div class="ws-poster-card ws-stagger" style="--i:1">
+        <div class="ws-poster-card ws-sheen ws-stagger" style="--i:1">
           <div class="ws-poster-hdr">
             <div>
               <div style="font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)">VINILOS · WRAPPED</div>
@@ -6380,29 +6474,71 @@ function buildWrappedSlides(d) {
 
 function runWrappedCountups() {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('#wstoryStage [data-countup]').forEach(el => {
+  document.querySelectorAll('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) [data-countup]').forEach(el => {
     const target = parseFloat(el.dataset.countup) || 0;
     const dec = parseInt(el.dataset.dec || '0', 10);
     const prefix = el.dataset.prefix || '';
-    if (reduced) { el.textContent = prefix + (dec ? target.toFixed(dec) : Math.round(target)); return; }
-    const start = performance.now();
-    const dur = 950;
+    const suffix = el.dataset.suffix || '';
+    const delay = parseInt(el.dataset.delay || '0', 10);
+    const fmt = v => prefix + (dec ? v.toFixed(dec) : Math.round(v)) + suffix;
+    if (reduced) { el.textContent = fmt(target); return; }
+    const start = performance.now() + delay;
+    const dur = 1500;
     function step(ts) {
       if (!_wsState.open) return;
+      if (ts < start) { requestAnimationFrame(step); return; }
       const t = Math.min(1, (ts - start) / dur);
-      const ease = 1 - Math.pow(1 - t, 3);
-      const val = target * ease;
-      el.textContent = prefix + (dec ? val.toFixed(dec) : Math.round(val));
+      const ease = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      el.textContent = fmt(target * ease);
       if (t < 1) requestAnimationFrame(step);
-      else el.textContent = prefix + (dec ? target.toFixed(dec) : Math.round(target));
+      else el.textContent = fmt(target);
     }
     requestAnimationFrame(step);
   });
 }
 
+function initWrappedTopAlbumSparks() {
+  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
+  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsTopAlbumCanvas');
+  if (!cv) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  const wrap = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = wrap.offsetWidth || 320;
+  const H = wrap.offsetHeight || 420;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const motes = Array.from({ length: 18 }, (_, i) => ({
+    x: ((Math.sin(i * 19.3) * 43758.5) % 1 + 1) % 1 * W,
+    y: ((Math.cos(i * 7.7) * 23421.3) % 1 + 1) % 1 * H,
+    r: 1.1 + (i % 3) * 0.7,
+    vy: 0.18 + (i % 4) * 0.08,
+    phase: i * 0.85,
+  }));
+  function loop(t) {
+    if (!_wsState.open || !document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsTopAlbumCanvas')) { _wsSparkRaf = null; return; }
+    ctx.clearRect(0, 0, W, H);
+    motes.forEach(m => {
+      m.y -= m.vy;
+      if (m.y < -6) m.y = H + 6;
+      const dx = Math.sin(t * 0.0012 + m.phase) * 0.35;
+      const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(t * 0.0022 + m.phase));
+      ctx.fillStyle = `rgba(232,213,176,${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(m.x + dx * 12, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    _wsSparkRaf = requestAnimationFrame(loop);
+  }
+  _wsSparkRaf = requestAnimationFrame(loop);
+}
+
 function initWrappedNightStars() {
   if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
-  const cv = document.getElementById('wsNocheCanvas');
+  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsNocheCanvas');
   if (!cv) return;
   const wrap = cv.parentElement;
   const dpr = window.devicePixelRatio || 1;
@@ -6677,22 +6813,42 @@ function _renderWrappedProgressBar() {
     </button>`).join('');
 }
 
-function _renderWrappedSlide() {
+function _renderWrappedSlide(dir = 0) {
   const slide = _wsState.slides[_wsState.idx];
   if (!slide) return;
   if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
 
   const bg = document.getElementById('wstoryBg');
   if (bg) {
     bg.style.background = slide.bgCss || '#0a0a0a';
-    bg.innerHTML = slide.bgImg
-      ? `<img class="wstory-bg-img kenburns" src="${h(slide.bgImg)}" alt="" aria-hidden="true">`
-      : '';
+    bg.innerHTML = (slide.bgImg
+      ? `<div class="wstory-bg-media"><img class="wstory-bg-img kenburns" src="${h(slide.bgImg)}" alt="" aria-hidden="true"></div>`
+      : '') + '<div class="wstory-orb wstory-orb-a" aria-hidden="true"></div><div class="wstory-orb wstory-orb-b" aria-hidden="true"></div>';
   }
   const stage = document.getElementById('wstoryStage');
   if (stage) {
-    stage.innerHTML = slide.render();
-    stage.scrollTop = 0;
+    stage.querySelectorAll('.ws-pane-exit').forEach(el => el.remove());
+    const prevPane = stage.querySelector('.ws-slide-pane');
+    if (prevPane && dir !== 0) {
+      prevPane.classList.remove('ws-enter-fade', 'ws-enter-fwd', 'ws-enter-bwd', 'ws-enter-iris');
+      prevPane.classList.add('ws-pane-exit', dir > 0 ? 'ws-exit-fwd' : 'ws-exit-bwd');
+      prevPane.setAttribute('aria-hidden', 'true');
+      setTimeout(() => { if (prevPane.parentNode) prevPane.remove(); }, 410);
+    } else if (prevPane) {
+      prevPane.remove();
+    }
+
+    const pane = document.createElement('div');
+    const irisSlides = ['top-album', 'archetype', 'poster'];
+    const enterCls = dir === 0
+      ? 'ws-enter-fade'
+      : (dir > 0 && irisSlides.includes(slide.id))
+        ? 'ws-enter-iris'
+        : dir > 0 ? 'ws-enter-fwd' : 'ws-enter-bwd';
+    pane.className = `ws-slide-pane ${enterCls}`;
+    pane.innerHTML = slide.render();
+    stage.appendChild(pane);
   }
   const cnt = document.getElementById('wstoryCounter');
   if (cnt) cnt.textContent = `${_wsState.idx + 1} / ${_wsState.slides.length}`;
@@ -6703,7 +6859,7 @@ function _renderWrappedSlide() {
       : 'Toca para avanzar · Mantén para pausar';
   }
 
-  _wsState.durationMs = slide.duration || 6500;
+  _wsState.durationMs = slide.duration || 13000;
   _wsState.elapsed = 0;
   _wsState.lastTs = performance.now();
   _renderWrappedProgressBar();
@@ -6727,7 +6883,7 @@ function _tickWrappedStory(ts) {
     if (fill) fill.style.transform = `scaleX(${prog.toFixed(4)})`;
     if (_wsState.elapsed >= _wsState.durationMs) {
       if (_wsState.idx < _wsState.slides.length - 1) {
-        goWrappedSlide(_wsState.idx + 1, false);
+        goWrappedSlide(_wsState.idx + 1);
       } else {
         setWrappedPaused(true);
       }
@@ -6740,8 +6896,9 @@ function goWrappedSlide(nextIdx) {
   if (!_wsState.open) return;
   const clamped = Math.max(0, Math.min(_wsState.slides.length - 1, nextIdx));
   if (clamped === _wsState.idx && _wsState.elapsed === 0) return;
+  const dir = clamped > _wsState.idx ? 1 : clamped < _wsState.idx ? -1 : 0;
   _wsState.idx = clamped;
-  _renderWrappedSlide();
+  _renderWrappedSlide(dir);
 }
 
 function setWrappedPaused(paused) {
@@ -6890,6 +7047,7 @@ function cleanupWrappedStory() {
   _wsState.holdPaused = false;
   if (_wsState.rafId) { cancelAnimationFrame(_wsState.rafId); _wsState.rafId = null; }
   if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
   stopWrappedAudio();
 }
 
