@@ -174,6 +174,49 @@ header{padding:16px 18px 10px;flex-shrink:0;border-bottom:1px solid var(--border
 .empty .big{font-size:44px;margin-bottom:14px;}
 .empty p{font-size:12px;line-height:1.8;}
 
+/* ── CAPSULA DE PREVIEW EN COLECCIÓN ── */
+.col-prev-anchor{position:relative;flex-shrink:0;z-index:12;}
+#colPreviewBar{margin:0 12px 8px;border-radius:12px;background:rgba(20,18,14,.96);border:1px solid rgba(201,169,110,.36);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.48);contain:layout style;}
+#colPreviewBar[hidden]{display:none;}
+.col-prev-row{display:flex;align-items:center;gap:9px;padding:7px 9px;}
+.col-prev-disc-wrap{position:relative;width:36px;height:36px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.col-prev-disc{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(201,169,110,.55);background:conic-gradient(from 0deg,#0d0d0d 0,#1a1a1a 30deg,#0d0d0d 60deg,#1a1a1a 90deg,#0d0d0d 120deg,#1a1a1a 150deg,#0d0d0d 180deg,#1a1a1a 210deg,#0d0d0d 240deg,#1a1a1a 270deg,#0d0d0d 300deg,#1a1a1a 330deg,#0d0d0d 360deg);overflow:hidden;position:relative;}
+#colPreviewBar.is-playing .col-prev-disc{animation:spin 3.2s linear infinite;will-change:transform;}
+.col-prev-disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.col-prev-hole{position:absolute;width:8px;height:8px;border-radius:50%;background:#0a0a0a;border:1px solid rgba(201,169,110,.6);z-index:2;pointer-events:none;}
+.col-prev-meta{flex:1;min-width:0;background:none;border:none;padding:0;text-align:left;color:inherit;font-family:inherit;cursor:pointer;}
+.col-prev-top{display:flex;align-items:center;gap:6px;min-width:0;}
+.col-prev-eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px;flex-shrink:0;}
+#colPreviewBar:not(.is-playing) .col-prev-eq{display:none;}
+.col-prev-eq span{width:2px;height:100%;border-radius:1px;background:var(--accent);transform:scaleY(.3);transform-origin:bottom;}
+#colPreviewBar.is-playing .col-prev-eq span{animation:wsEq .75s ease-in-out infinite alternate;}
+#colPreviewBar.is-playing .col-prev-eq span:nth-child(2){animation-delay:.18s;}
+#colPreviewBar.is-playing .col-prev-eq span:nth-child(3){animation-delay:.34s;}
+.col-prev-title{font-family:'DM Serif Display',serif;font-size:13.5px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
+.col-prev-sub{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.col-prev-ctrls{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.col-prev-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,169,110,.34);background:#1b1813;color:var(--accent);font-size:11px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s ease,border-color .15s ease;}
+.col-prev-btn:active{transform:scale(.9);}
+.col-prev-btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-size:11px;font-weight:700;}
+.col-prev-btn.active{border-color:var(--accent);background:rgba(201,169,110,.22);}
+.col-prev-prog{height:2.5px;background:rgba(232,213,176,.12);width:100%;overflow:hidden;}
+.col-prev-prog-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transform:scaleX(0);transform-origin:left;}
+#colPreviewDrawer{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);z-index:35;background:#14120e;border:1px solid rgba(201,169,110,.44);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.72);overflow:hidden;contain:layout style;}
+#colPreviewDrawer[hidden]{display:none;}
+.col-prev-drawer-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(232,213,176,.12);}
+.col-prev-drawer-ttl{font-family:'DM Serif Display',serif;font-size:14px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.col-prev-drawer-sub{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.col-prev-drawer-close{width:26px;height:26px;border-radius:50%;border:1px solid rgba(232,213,176,.22);background:#1c1914;color:var(--accent);font-size:11px;cursor:pointer;flex-shrink:0;}
+.col-prev-drawer-list{max-height:210px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a241c transparent;}
+.col-prev-track-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:none;border:none;border-bottom:1px solid rgba(232,213,176,.07);color:var(--text);font-family:'DM Mono',monospace;font-size:11px;text-align:left;cursor:pointer;}
+.col-prev-track-row:last-child{border-bottom:none;}
+.col-prev-track-row.is-active{background:rgba(201,169,110,.14);color:var(--accent);}
+.col-prev-track-row.is-disabled{opacity:.48;}
+.col-prev-track-num{color:var(--muted);font-size:9.5px;min-width:20px;flex-shrink:0;}
+.col-prev-track-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.col-prev-track-badge{font-size:10px;color:var(--accent2);flex-shrink:0;}
+.col-prev-drawer-state{padding:14px 12px;text-align:center;font-size:10.5px;color:var(--muted);}
+
 /* ── BOTTOM BAR ── */
 .bbar{padding:12px 18px calc(16px + env(safe-area-inset-bottom,10px));border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;background:var(--bg);position:relative;z-index:10;}
 .btn{flex:1;padding:13px 10px;border-radius:var(--radius);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;}
@@ -3373,6 +3416,41 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
       <div class="wb-album" id="wbAlbum"></div>
       <div class="wb-artist" id="wbArtist"></div>
     </div>
+    <div class="col-prev-anchor" id="colPreviewAnchor">
+      <div id="colPreviewDrawer" hidden aria-label="Canciones del álbum">
+        <div class="col-prev-drawer-hd">
+          <div style="min-width:0;flex:1">
+            <div class="col-prev-drawer-ttl" id="colPrevDrawerTitle"></div>
+            <div class="col-prev-drawer-sub" id="colPrevDrawerSub"></div>
+          </div>
+          <button type="button" class="col-prev-drawer-close" onclick="closeColPreviewDrawer()" aria-label="Cerrar pistas">✕</button>
+        </div>
+        <div class="col-prev-drawer-list" id="colPrevDrawerList"></div>
+      </div>
+      <div id="colPreviewBar" hidden>
+        <div class="col-prev-row">
+          <div class="col-prev-disc-wrap">
+            <div class="col-prev-disc">
+              <img id="colPrevCover" src="" alt="" decoding="async" style="display:none" onerror="this.style.display='none'">
+            </div>
+            <div class="col-prev-hole"></div>
+          </div>
+          <button type="button" class="col-prev-meta" onclick="toggleColPreviewDrawer()">
+            <div class="col-prev-top">
+              <span class="col-prev-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="col-prev-title" id="colPrevTitle"></span>
+            </div>
+            <div class="col-prev-sub" id="colPrevSub"></div>
+          </button>
+          <div class="col-prev-ctrls">
+            <button type="button" class="col-prev-btn primary" id="colPrevPlayBtn" onclick="toggleColPreviewPlay()" aria-label="Reproducir o pausar preview">▶</button>
+            <button type="button" class="col-prev-btn" id="colPrevNextBtn" onclick="nextColPreviewTrack()" aria-label="Siguiente pista">⏭</button>
+            <button type="button" class="col-prev-btn" id="colPrevListBtn" onclick="toggleColPreviewDrawer()" aria-label="Ver canciones del álbum" aria-expanded="false">☰</button>
+          </div>
+        </div>
+        <div class="col-prev-prog"><div class="col-prev-prog-fill" id="colPrevProgFill"></div></div>
+      </div>
+    </div>
     <div class="bbar" id="bbar">
       <button class="btn btn-rand" id="randBtn" onclick="startPickerApp()" style="flex:1;gap:7px" disabled><svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14">
   <path d="M1 3 H5 L11 11 H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -4257,6 +4335,7 @@ function _releaseWrappedSubtabs(exceptStab){
 function showMainTab(tab) {
   killActiveLoops();
   if(tab!=='log' && typeof _teardownLog==='function') _teardownLog();
+  if(tab!=='col' && typeof stopColPreview==='function') stopColPreview(true);
   if(tab!=='wrapped') _releaseWrappedSubtabs(null);
   currentTab = tab;
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -4334,6 +4413,7 @@ function setColView(view){
     }
     renderCollection();
   }
+  if(typeof syncColPreviewWithSelection==='function') syncColPreviewWithSelection();
 }
 
 /* ── ESTANTERÍA ─────────────────────────────────────────────── */
@@ -4940,6 +5020,7 @@ function precacheCardRects(){
 
 function startPickerApp(){
   if(!DB.vinyls.length) return;
+  if(typeof stopColPreview==='function') stopColPreview(true);
   // En estantería ya hay cuadrícula: sólo iluminamos uno a uno, sin pasar a lista
   // ni hacer el desfile de recolocación.
   if(colView()==='shelf'){ startPickerShelf(); return; }
@@ -5041,6 +5122,7 @@ function rerollRandom(){
    directamente sobre las .unit de la cuadrícula: no cambia de vista, no recoloca
    nada, no toca el fondo. Sólo apaga y va iluminando hasta el ganador. */
 function startPickerShelf(){
+  if(typeof stopColPreview==='function') stopColPreview(true);
   const grid=document.getElementById('shelfGrid');
   if(!grid) return;
   const vinyls=sortedVinyls();
@@ -5418,6 +5500,28 @@ function selectV(id){
   });
 }
 
+const _colPrev = {
+  vinylId: null,
+  artist: '',
+  album: '',
+  cover: '',
+  key: '',
+  tracks: [],
+  fullTracks: null,
+  order: [],
+  cursor: 0,
+  currentTrack: null,
+  currentUrl: '',
+  playing: false,
+  loading: false,
+  drawerOpen: false,
+  seq: 0,
+  endingFade: false,
+  fadeRaf: null,
+  bound: false,
+};
+let _colPrevAudioEl = null;
+
 function updateBbar(){
   const addBtn=document.getElementById('addBtn');
   const editBtn=document.getElementById('editBtn');
@@ -5440,12 +5544,14 @@ function updateBbar(){
     randBtn.style.display='flex';
     randBtn.style.flex='1';
   }
+  if(typeof syncColPreviewWithSelection==='function') syncColPreviewWithSelection();
 }
 
 // ════════════════════════════════════════════════════════════
 //  ADD VINYL
 // ════════════════════════════════════════════════════════════
 function openAddVinyl(){
+  if(typeof stopColPreview==='function') stopColPreview(true);
   addGenres=[];
   ['inArtist','inAlbum','inEdition','inPressing','inCover','inYoutube','inGenreInput','inCountryNew'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('inYear').value='';
@@ -5886,6 +5992,7 @@ let editGenres = [];
 
 function openEditVinyl(){
   if(!selV) return;
+  if(typeof stopColPreview==='function') stopColPreview(true);
   const v = selV;
   document.getElementById('edArtist').value = v.artist||'';
   document.getElementById('edAlbum').value = v.album||'';
@@ -6198,6 +6305,7 @@ let _playV=null;
 function openPlayModal(v){
   v=v||selV;
   if(!v) return;
+  if(typeof stopColPreview==='function') stopColPreview(true);
   _playV=v;
   document.getElementById('confAlbum').textContent=v.album;
   const confEd=document.getElementById('confEdition');
@@ -16421,6 +16529,7 @@ function openWrappedStory(year) {
 
   _bindWrappedEventsOnce();
   cleanupWrappedStory();
+  if (typeof stopColPreview === 'function') stopColPreview(true);
   if (typeof killActiveLoops === 'function') killActiveLoops();
   if (typeof _releaseWrappedSubtabs === 'function') _releaseWrappedSubtabs(null);
   document.body.classList.add('ws-modal-open');
@@ -16517,6 +16626,484 @@ function cleanupWrappedStory() {
   if (wasModalOpen && typeof currentTab !== 'undefined' && currentTab === 'wrapped' && typeof showSubTab === 'function') {
     showSubTab(currentSubTab, false);
   }
+}
+
+// ── CÁPSULA DE PREVIEW EN COLECCIÓN (PROPUESTA A) ─────────────
+function _ensureColPrevAudioEl() {
+  if (typeof stopWrappedAudio === 'function' && _wsState?.open === false && _wsAudioEl && !_wsAudioEl.paused) {
+    stopWrappedAudio();
+  }
+  if (!_colPrevAudioEl) {
+    _colPrevAudioEl = new Audio();
+    _colPrevAudioEl.preload = 'auto';
+    _colPrevAudioEl.crossOrigin = 'anonymous';
+  }
+  _colPrevAudioEl.loop = false;
+
+  if (!_colPrevAudioEl._colBound) {
+    _colPrevAudioEl._colBound = true;
+
+    _colPrevAudioEl.addEventListener('timeupdate', () => {
+      const el = _colPrevAudioEl;
+      if (!el || !_colPrev.vinylId || !_colPrev.currentUrl) return;
+      if (el.getAttribute('src') === _WS_SILENT_WAV) return;
+      const fill = document.getElementById('colPrevProgFill');
+      if (fill && el.duration > 0 && !isNaN(el.duration)) {
+        const p = Math.max(0, Math.min(1, el.currentTime / el.duration));
+        fill.style.transform = `scaleX(${p.toFixed(3)})`;
+      }
+      if (_colPrev.playing && el.duration > 3 && !isNaN(el.duration) && (el.duration - el.currentTime) <= 1.1 && !_colPrev.endingFade) {
+        _colPrev.endingFade = true;
+        _colPrevFadeTo(0, 950);
+      }
+    });
+
+    _colPrevAudioEl.addEventListener('ended', () => {
+      const el = _colPrevAudioEl;
+      if (!el || !_colPrev.vinylId || !_colPrev.currentUrl || el.getAttribute('src') === _WS_SILENT_WAV) return;
+      nextColPreviewTrack(true);
+    });
+
+    _colPrevAudioEl.addEventListener('pause', () => {
+      const el = _colPrevAudioEl;
+      if (!el || el.getAttribute('src') === _WS_SILENT_WAV) return;
+      if (_colPrev.playing && !el.ended) {
+        _colPrev.playing = false;
+        _updateColPreviewUI();
+      }
+    });
+  }
+  return _colPrevAudioEl;
+}
+
+function _colPrevFadeTo(targetVol, durationMs) {
+  if (_colPrev.fadeRaf) { cancelAnimationFrame(_colPrev.fadeRaf); _colPrev.fadeRaf = null; }
+  const el = _colPrevAudioEl;
+  if (!el) return Promise.resolve();
+  const startVol = el.volume;
+  if (durationMs <= 0 || Math.abs(targetVol - startVol) < 0.01) {
+    el.volume = targetVol;
+    return Promise.resolve();
+  }
+  return new Promise(resolve => {
+    const startT = performance.now();
+    function step(ts) {
+      const t = Math.min(1, (ts - startT) / durationMs);
+      el.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+      if (t < 1 && _colPrev.vinylId) _colPrev.fadeRaf = requestAnimationFrame(step);
+      else { _colPrev.fadeRaf = null; resolve(); }
+    }
+    _colPrev.fadeRaf = requestAnimationFrame(step);
+  });
+}
+
+function _refitShelfForPreview(wasHidden) {
+  const bar = document.getElementById('colPreviewBar');
+  const nowHidden = bar ? bar.hidden : true;
+  if (wasHidden !== nowHidden && typeof colView === 'function' && colView() === 'shelf' && currentTab === 'col' && typeof fitShelfGrid === 'function') {
+    fitShelfGrid();
+  }
+}
+
+function _bindColPrevEventsOnce() {
+  if (_colPrev.bound) return;
+  _colPrev.bound = true;
+
+  const list = document.getElementById('colPrevDrawerList');
+  if (list) {
+    list.addEventListener('click', e => {
+      const row = e.target.closest('.col-prev-track-row');
+      if (!row) return;
+      e.stopPropagation();
+      const idx = parseInt(row.dataset.tidx, 10);
+      if (!isNaN(idx)) playColPreviewDrawerRow(idx);
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!_colPrev.drawerOpen) return;
+    if (e.target && e.target.closest('#colPreviewAnchor')) return;
+    closeColPreviewDrawer();
+  });
+}
+
+function _updateColPreviewUI(statusOverride) {
+  const bar = document.getElementById('colPreviewBar');
+  const titleEl = document.getElementById('colPrevTitle');
+  const subEl = document.getElementById('colPrevSub');
+  const playBtn = document.getElementById('colPrevPlayBtn');
+  const listBtn = document.getElementById('colPrevListBtn');
+  const coverEl = document.getElementById('colPrevCover');
+  if (!bar || !titleEl || !subEl) return;
+
+  if (!_colPrev.vinylId) {
+    bar.hidden = true;
+    bar.classList.remove('is-playing');
+    return;
+  }
+
+  bar.classList.toggle('is-playing', !!_colPrev.playing);
+  const trName = _colPrev.currentTrack?.trackName || '';
+  titleEl.textContent = trName ? `${_colPrev.album} · ${trName}` : _colPrev.album;
+
+  if (statusOverride) {
+    subEl.textContent = statusOverride;
+  } else if (_colPrev.loading) {
+    subEl.textContent = `${_colPrev.artist} · Buscando preview…`;
+  } else if (_colPrev.currentTrack) {
+    const pos = _colPrev.tracks.length > 1 ? ` · ${(_colPrev.cursor % _colPrev.tracks.length) + 1}/${_colPrev.tracks.length}` : '';
+    const stateTxt = _colPrev.playing ? 'Sonando' : 'En pausa';
+    subEl.textContent = `${_colPrev.artist}${pos} · ${stateTxt}`;
+  } else {
+    subEl.textContent = `${_colPrev.artist} · Toca ▶ para escuchar`;
+  }
+
+  if (playBtn) {
+    playBtn.textContent = _colPrev.loading ? '…' : (_colPrev.playing ? '⏸' : '▶');
+    playBtn.disabled = !!_colPrev.loading;
+  }
+  if (listBtn) {
+    listBtn.classList.toggle('active', !!_colPrev.drawerOpen);
+    listBtn.setAttribute('aria-expanded', _colPrev.drawerOpen ? 'true' : 'false');
+  }
+  if (coverEl) {
+    if (_colPrev.cover) {
+      if (coverEl.getAttribute('src') !== _colPrev.cover) coverEl.src = _colPrev.cover;
+      coverEl.style.display = 'block';
+    } else {
+      coverEl.removeAttribute('src');
+      coverEl.style.display = 'none';
+    }
+  }
+}
+
+function closeColPreviewDrawer() {
+  _colPrev.drawerOpen = false;
+  const drawer = document.getElementById('colPreviewDrawer');
+  if (drawer) drawer.hidden = true;
+  _updateColPreviewUI();
+}
+
+function _renderColPreviewDrawer(isLoading) {
+  const drawer = document.getElementById('colPreviewDrawer');
+  const ttl = document.getElementById('colPrevDrawerTitle');
+  const sub = document.getElementById('colPrevDrawerSub');
+  const list = document.getElementById('colPrevDrawerList');
+  if (!drawer || !list) return;
+
+  if (ttl) ttl.textContent = _colPrev.album || 'Pistas';
+  if (sub) sub.textContent = _colPrev.artist ? `${_colPrev.artist} · Previews de 30 s` : 'Previews de 30 s';
+
+  if (isLoading) {
+    list.innerHTML = '<div class="col-prev-drawer-state">Cargando canciones del disco…</div>';
+    return;
+  }
+
+  const rows = Array.isArray(_colPrev.fullTracks) && _colPrev.fullTracks.length
+    ? _colPrev.fullTracks
+    : _colPrev.tracks.map((t, i) => ({
+        name: t.trackName,
+        artistName: t.artistName,
+        previewUrl: t.url,
+        durationMs: t.durationMs || 0,
+        position: String(i + 1),
+      }));
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="col-prev-drawer-state">No hay pistas disponibles para este álbum.</div>';
+    return;
+  }
+
+  list.innerHTML = rows.map((tr, i) => {
+    const title = String(tr.name || tr.trackName || `Pista ${i + 1}`);
+    const url = tr.previewUrl || tr.url || '';
+    const isActive = (!!url && url === _colPrev.currentUrl) ||
+      (!url && _colPrev.currentTrack && _normCompact(_colPrev.currentTrack.trackName) === _normCompact(title));
+    const num = tr.position || String(i + 1);
+    const badge = tr._unavailable ? '—' : (isActive && _colPrev.playing ? '♪' : (url ? '▶' : '♪'));
+    return `<button type="button" class="col-prev-track-row${isActive ? ' is-active' : ''}${tr._unavailable ? ' is-disabled' : ''}" data-tidx="${i}">
+      <span class="col-prev-track-num">${h(num)}</span>
+      <span class="col-prev-track-name">${h(title)}</span>
+      <span class="col-prev-track-badge">${badge}</span>
+    </button>`;
+  }).join('');
+}
+
+async function toggleColPreviewDrawer() {
+  if (!_colPrev.vinylId) return;
+  _bindColPrevEventsOnce();
+  if (_colPrev.drawerOpen) {
+    closeColPreviewDrawer();
+    return;
+  }
+  _colPrev.drawerOpen = true;
+  const drawer = document.getElementById('colPreviewDrawer');
+  if (drawer) drawer.hidden = false;
+  _updateColPreviewUI();
+
+  if (Array.isArray(_colPrev.fullTracks)) {
+    _renderColPreviewDrawer(false);
+    return;
+  }
+
+  _renderColPreviewDrawer(true);
+  const seq = _colPrev.seq;
+  const artist = _colPrev.artist;
+  const album = _colPrev.album;
+  const raw = await fetchItunesAlbumTracks(artist, album);
+  if (seq !== _colPrev.seq || !_colPrev.vinylId || !_colPrev.drawerOpen) return;
+
+  _colPrev.fullTracks = Array.isArray(raw) ? raw : [];
+  if (!_colPrev.tracks.length && _colPrev.fullTracks.length) {
+    const playable = _dedupeQueueTracks(
+      _colPrev.fullTracks.filter(t => t && t.previewUrl).map((t, i) => _mapItunesTrackToQueueItem(t, artist, album, i))
+    );
+    if (playable.length) {
+      _colPrev.tracks = playable;
+      _colPrev.order = _shuffleQueueIndices(playable.length, -1);
+      _colPrev.cursor = 0;
+    }
+  }
+  _renderColPreviewDrawer(false);
+}
+
+async function _playColPreviewItem(trackItem, seq) {
+  if (!trackItem || !trackItem.url || seq !== _colPrev.seq || !_colPrev.vinylId) return;
+  const el = _ensureColPrevAudioEl();
+
+  if (_colPrev.currentUrl && !el.paused && el.getAttribute('src') !== _WS_SILENT_WAV && el.getAttribute('src') !== trackItem.url) {
+    _colPrev.endingFade = true;
+    await _colPrevFadeTo(0, 140);
+    if (seq !== _colPrev.seq || !_colPrev.vinylId) return;
+  }
+
+  _colPrev.endingFade = false;
+  _colPrev.loading = false;
+  _colPrev.currentTrack = trackItem;
+  _colPrev.currentUrl = trackItem.url;
+  const fill = document.getElementById('colPrevProgFill');
+  if (fill) fill.style.transform = 'scaleX(0)';
+
+  if (el.getAttribute('src') !== trackItem.url) {
+    el.src = trackItem.url;
+  }
+  el.muted = false;
+  el.volume = 0;
+  try { await el.play(); } catch (_) {}
+  if (seq !== _colPrev.seq || !_colPrev.vinylId) return;
+
+  _colPrev.playing = !el.paused;
+  _updateColPreviewUI();
+  if (_colPrev.drawerOpen) _renderColPreviewDrawer(false);
+  if (_colPrev.playing) _colPrevFadeTo(0.78, 380);
+}
+
+async function playColPreviewDrawerRow(idx) {
+  const rows = Array.isArray(_colPrev.fullTracks) ? _colPrev.fullTracks : null;
+  const row = rows ? rows[idx] : null;
+  if (!row || !_colPrev.vinylId) return;
+
+  const title = String(row.name || row.trackName || '').trim();
+  const trackArtist = String(row.artistName || _colPrev.artist || '').trim();
+  const el = _ensureColPrevAudioEl();
+  if (!el.getAttribute('src')) {
+    el.src = _WS_SILENT_WAV;
+    try { el.play().catch(() => {}); } catch (_) {}
+  }
+
+  let url = row.previewUrl || row.url || '';
+  if (!url && title) {
+    const seq = _colPrev.seq;
+    _colPrev.loading = true;
+    _updateColPreviewUI(`Buscando "${title}"…`);
+    let hit = null;
+    try { hit = await fetchItunesTrackPreview(trackArtist || _colPrev.artist, title, _colPrev.album); } catch (_) {}
+    if (seq !== _colPrev.seq || !_colPrev.vinylId) return;
+    _colPrev.loading = false;
+    if (hit && hit.url) {
+      url = hit.url;
+      row.previewUrl = url;
+      const cacheKey = `${_normMusic(_colPrev.artist)}::${_normMusic(_colPrev.album)}`;
+      const cached = _wsTracklistCache.get(cacheKey);
+      if (Array.isArray(cached)) {
+        const match = cached.find(t => _normCompact(t.name) === _normCompact(title));
+        if (match) match.previewUrl = url;
+      }
+    } else {
+      row._unavailable = true;
+      _updateColPreviewUI(`Sin preview para "${title}"`);
+      if (_colPrev.drawerOpen) _renderColPreviewDrawer(false);
+      return;
+    }
+  }
+
+  if (!url) return;
+  const item = {
+    url,
+    trackName: title,
+    artistName: trackArtist || _colPrev.artist,
+    collectionName: _colPrev.album,
+    durationMs: row.durationMs || 0,
+    num: idx + 1,
+    position: row.position || String(idx + 1),
+  };
+
+  let qIdx = _colPrev.tracks.findIndex(t => t.url === url);
+  if (qIdx < 0) {
+    _colPrev.tracks.push(item);
+    qIdx = _colPrev.tracks.length - 1;
+    _colPrev.order.push(qIdx);
+  }
+  const oIdx = _colPrev.order.indexOf(qIdx);
+  if (oIdx >= 0) _colPrev.cursor = oIdx;
+
+  await _playColPreviewItem(item, _colPrev.seq);
+}
+
+async function toggleColPreviewPlay() {
+  if (!_colPrev.vinylId || _colPrev.loading) return;
+  _bindColPrevEventsOnce();
+  const el = _ensureColPrevAudioEl();
+
+  if (_colPrev.playing) {
+    _colPrev.seq++;
+    try { el.pause(); } catch (_) {}
+    _colPrev.playing = false;
+    _updateColPreviewUI();
+    if (_colPrev.drawerOpen) _renderColPreviewDrawer(false);
+    return;
+  }
+
+  if (_colPrev.currentUrl && el.getAttribute('src') === _colPrev.currentUrl) {
+    _colPrev.endingFade = false;
+    el.volume = 0;
+    try { await el.play(); } catch (_) {}
+    _colPrev.playing = !el.paused;
+    _updateColPreviewUI();
+    if (_colPrev.drawerOpen) _renderColPreviewDrawer(false);
+    if (_colPrev.playing) _colPrevFadeTo(0.78, 320);
+    return;
+  }
+
+  if (!el.getAttribute('src')) {
+    el.src = _WS_SILENT_WAV;
+    try { el.play().catch(() => {}); } catch (_) {}
+  }
+
+  const seq = ++_colPrev.seq;
+  _colPrev.loading = true;
+  _updateColPreviewUI('Buscando preview…');
+
+  const { tracks } = await _fetchAlbumQueueTracks(_colPrev.artist, _colPrev.album);
+  if (seq !== _colPrev.seq || !selV || selV.id !== _colPrev.vinylId) return;
+
+  _colPrev.loading = false;
+  if (!tracks.length) {
+    _updateColPreviewUI('Sin preview disponible en iTunes');
+    return;
+  }
+
+  _colPrev.tracks = tracks;
+  _colPrev.order = _shuffleQueueIndices(tracks.length, -1);
+  _colPrev.cursor = 0;
+  const first = tracks[_colPrev.order[0]];
+  await _playColPreviewItem(first, seq);
+}
+
+async function nextColPreviewTrack(fromEnded = false) {
+  if (!_colPrev.vinylId || _colPrev.loading) return;
+  if (!_colPrev.tracks.length) {
+    if (!fromEnded) toggleColPreviewPlay();
+    return;
+  }
+  const len = _colPrev.tracks.length;
+  let nextCursor = _colPrev.cursor + 1;
+  if (nextCursor >= _colPrev.order.length) {
+    const lastIdx = _colPrev.order[_colPrev.order.length - 1] ?? -1;
+    _colPrev.order = _shuffleQueueIndices(len, len > 1 ? lastIdx : -1);
+    nextCursor = 0;
+  }
+  _colPrev.cursor = nextCursor;
+  const item = _colPrev.tracks[_colPrev.order[nextCursor]];
+  await _playColPreviewItem(item, _colPrev.seq);
+}
+
+function stopColPreview(hideBar = true) {
+  const bar = document.getElementById('colPreviewBar');
+  const wasHidden = bar ? bar.hidden : true;
+  _colPrev.seq++;
+  if (_colPrev.fadeRaf) { cancelAnimationFrame(_colPrev.fadeRaf); _colPrev.fadeRaf = null; }
+  _colPrev.playing = false;
+  _colPrev.loading = false;
+  _colPrev.endingFade = false;
+  _colPrev.drawerOpen = false;
+
+  const drawer = document.getElementById('colPreviewDrawer');
+  if (drawer) drawer.hidden = true;
+  const fill = document.getElementById('colPrevProgFill');
+  if (fill) fill.style.transform = 'scaleX(0)';
+
+  if (_colPrevAudioEl) {
+    try {
+      _colPrevAudioEl.pause();
+      _colPrevAudioEl.removeAttribute('src');
+      _colPrevAudioEl.load();
+    } catch (_) {}
+  }
+
+  if (hideBar) {
+    _colPrev.vinylId = null;
+    _colPrev.artist = '';
+    _colPrev.album = '';
+    _colPrev.cover = '';
+    _colPrev.key = '';
+    _colPrev.tracks = [];
+    _colPrev.fullTracks = null;
+    _colPrev.order = [];
+    _colPrev.cursor = 0;
+    _colPrev.currentTrack = null;
+    _colPrev.currentUrl = '';
+    if (bar) {
+      bar.hidden = true;
+      bar.classList.remove('is-playing');
+    }
+    _refitShelfForPreview(wasHidden);
+  } else {
+    _updateColPreviewUI();
+  }
+}
+
+function syncColPreviewWithSelection() {
+  const bar = document.getElementById('colPreviewBar');
+  if (!bar) return;
+  if (!selV || currentTab !== 'col' || document.body.classList.contains('ws-modal-open')) {
+    stopColPreview(true);
+    return;
+  }
+  const wasHidden = bar.hidden;
+  if (_colPrev.vinylId === selV.id && !wasHidden) {
+    _colPrev.artist = selV.artist || '';
+    _colPrev.album = selV.album || '';
+    _colPrev.cover = selV.cover || '';
+    _updateColPreviewUI();
+    return;
+  }
+  stopColPreview(false);
+  _bindColPrevEventsOnce();
+  _colPrev.vinylId = selV.id;
+  _colPrev.artist = selV.artist || '';
+  _colPrev.album = selV.album || '';
+  _colPrev.cover = selV.cover || '';
+  _colPrev.key = `${_normMusic(_colPrev.artist)}::${_normMusic(_colPrev.album)}`;
+  _colPrev.tracks = [];
+  _colPrev.fullTracks = null;
+  _colPrev.order = [];
+  _colPrev.cursor = 0;
+  _colPrev.currentTrack = null;
+  _colPrev.currentUrl = '';
+  bar.hidden = false;
+  _updateColPreviewUI();
+  _refitShelfForPreview(wasHidden);
 }
 
 </script>
