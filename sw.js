@@ -1,6 +1,15 @@
 // Service Worker — Vinilos PWA
-const APP_VERSION = '15.3';
+const APP_VERSION = '15.4';
 const CACHE = 'vinilos-v' + APP_VERSION;
+const MEDIA_CACHE = 'vinilos-media-v1';
+const MEDIA_MAX_ENTRIES = 90;
+const MEDIA_IMAGE_HOSTS = new Set([
+  'upload.wikimedia.org',
+  'en.wikipedia.org',
+  'thumb.wikimedia.org',
+  'raw.githubusercontent.com',
+  'i.discogs.com'
+]);
 const PRECACHE = [
   './manifest.json',
   './IMG/wrapped/wrapped-cover-bg.webp',
@@ -8,6 +17,22 @@ const PRECACHE = [
   './IMG/wrapped/wrapped-archetype-ritual.webp',
   './IMG/wrapped/wrapped-archetype-duo.webp'
 ];
+
+function isCacheableMedia(req, url) {
+  if (req.method !== 'GET') return false;
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return true;
+  if (req.destination === 'image' && (MEDIA_IMAGE_HOSTS.has(url.hostname) || url.hostname.endsWith('.mzstatic.com'))) return true;
+  return false;
+}
+
+async function trimMediaCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length > MEDIA_MAX_ENTRIES) {
+      await Promise.all(keys.slice(0, keys.length - MEDIA_MAX_ENTRIES).map(k => cache.delete(k)));
+    }
+  } catch (_) {}
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
@@ -17,14 +42,29 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE && k !== MEDIA_CACHE).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (!isCacheableMedia(e.request, url)) return;
+    e.respondWith(
+      caches.open(MEDIA_CACHE).then(async cache => {
+        const cached = await cache.match(e.request);
+        if (cached) return cached;
+        const res = await fetch(e.request);
+        if (res && (res.ok || res.type === 'opaque')) {
+          cache.put(e.request, res.clone()).then(() => trimMediaCache(cache)).catch(() => {});
+        }
+        return res;
+      })
+    );
+    return;
+  }
   const isHTML = e.request.mode === 'navigate' ||
                  url.pathname.endsWith('.html') ||
                  url.pathname === '/' ||
