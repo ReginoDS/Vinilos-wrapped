@@ -6971,6 +6971,15 @@ function _normMusic(s) {
     .trim();
 }
 
+function _normMusicFull(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function _scoreItunesCandidate(item, nArtist, nAlbum) {
   if (!item || !item.previewUrl) return -1;
   const ia = _normMusic(item.artistName);
@@ -9394,27 +9403,50 @@ function buildWrappedSlide4TimeOfDay(d, top1) {
 
 const _wsTracklistCache = new Map();
 const _wsTracklistInflight = new Map();
+const _wsArtistIdCache = new Map();
 
-function _scoreItunesAlbumCandidate(item, nArtist, nAlbum) {
+function _scoreItunesAlbumCandidate(item, nArtist, nAlbum, nFullAlbum) {
   if (!item || !item.collectionId) return -1;
+  const rawC = String(item.collectionName || '').toLowerCase();
   const ia = _normMusic(item.artistName);
   const ic = _normMusic(item.collectionName);
-  let score = 0;
+  const icFull = _normMusicFull(item.collectionName);
+  const fullTarget = nFullAlbum || nAlbum;
+
+  let artistSc = 0;
   if (nArtist) {
-    if (ia === nArtist) score += 60;
-    else if (ia.includes(nArtist) || nArtist.includes(ia)) score += 45;
+    if (ia === nArtist) artistSc = 65;
+    else if (ia.includes(nArtist) || nArtist.includes(ia)) artistSc = 45;
   }
+
+  let albumSc = 0;
   if (nAlbum) {
-    if (ic === nAlbum) score += 60;
-    else if (ic.includes(nAlbum) || nAlbum.includes(ic)) score += 40;
+    if (icFull === fullTarget) albumSc = 100;
+    else if (ic === nAlbum) albumSc = 86;
+    else {
+      const stop = new Set(['the','a','an','of','and','in','on','to','for','vol','part']);
+      const tokA = nAlbum.split(' ').filter(w => (w.length > 1 || /\d/.test(w)) && !stop.has(w));
+      const tokC = icFull.split(' ').filter(w => (w.length > 1 || /\d/.test(w)) && !stop.has(w));
+      const setC = new Set(tokC);
+      const hits = tokA.filter(w => setC.has(w)).length;
+      const ratio = tokA.length ? hits / tokA.length : 0;
+      const onlyArtistTok = hits === 1 && tokA.length > 1 && ic === nArtist;
+      if (!onlyArtistTok && ratio >= 0.5) albumSc = Math.round(30 + ratio * 45);
+      else if (!onlyArtistTok && icFull.includes(nAlbum)) albumSc = 52;
+    }
   }
+
+  if (nAlbum && albumSc === 0) return -1;
+
+  let score = artistSc + albumSc;
   const tc = Number(item.trackCount || 0);
-  if (tc >= 5) score += 20;
-  else if (tc > 1) score += 10;
+  if (tc >= 7) score += 20;
+  else if (tc >= 4) score += 10;
   else if (tc === 1) score -= 22;
 
-  if (/\bsingle\b/.test(String(item.collectionName || '').toLowerCase()) && !/\bsingle\b/.test(nAlbum)) score -= 12;
-  if (/\b(karaoke|tribute|cover|instrumental)\b/.test(ic) && !/\b(karaoke|tribute|cover|instrumental)\b/.test(nAlbum)) score -= 40;
+  if (/\b(b[\s-]?sides?|remixes?|remix)\b/.test(rawC) && !/\b(b[\s-]?sides?|remixes?|remix)\b/.test(fullTarget)) score -= 48;
+  if (/\b(single|ep)\b/.test(rawC) && !/\b(single|ep)\b/.test(fullTarget)) score -= 24;
+  if (/\b(live|acoustic|instrumental|karaoke|tribute|cover|commentary|sped up|slowed)\b/.test(rawC) && !/\b(live|acoustic|instrumental|karaoke|tribute|cover)\b/.test(fullTarget)) score -= 40;
   return score;
 }
 
@@ -9431,6 +9463,23 @@ function _mapAndSortItunesTracks(rawTracks) {
     .sort((a, b) => (a.disc - b.disc) || (a.num - b.num));
 }
 
+async function _resolveItunesArtistId(cleanArtist, nArtist) {
+  if (!cleanArtist || !nArtist) return null;
+  if (_wsArtistIdCache.has(nArtist)) return _wsArtistIdCache.get(nArtist);
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanArtist)}&media=music&entity=musicArtist&limit=3&country=ES`);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const list = Array.isArray(j?.results) ? j.results : [];
+    const hit = list.find(a => _normMusic(a.artistName) === nArtist) || list[0];
+    const aid = hit?.artistId || null;
+    _wsArtistIdCache.set(nArtist, aid);
+    return aid;
+  } catch (_) {
+    return null;
+  }
+}
+
 function fetchItunesAlbumTracks(artist, album) {
   const cleanArtist = String(artist || '').trim();
   const cleanAlbum = String(album || '').trim();
@@ -9438,28 +9487,62 @@ function fetchItunesAlbumTracks(artist, album) {
 
   const nArtist = _normMusic(cleanArtist);
   const nAlbum = _normMusic(cleanAlbum);
+  const nFullAlbum = _normMusicFull(cleanAlbum);
   const key = `${nArtist}::${nAlbum}`;
   if (_wsTracklistCache.has(key)) return Promise.resolve(_wsTracklistCache.get(key));
   if (_wsTracklistInflight.has(key)) return _wsTracklistInflight.get(key);
 
+  const pickBest = pool => {
+    let best = null;
+    let bestSc = -1;
+    for (const item of pool) {
+      const sc = _scoreItunesAlbumCandidate(item, nArtist, nAlbum, nFullAlbum);
+      if (sc > bestSc) { bestSc = sc; best = item; }
+    }
+    return { best, bestSc };
+  };
+
   const prom = (async () => {
     try {
       const term = `${cleanArtist} ${cleanAlbum}`.trim();
-      const albumUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=album&limit=8&country=ES`;
+      const albumUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=album&limit=12&country=ES`;
       const albumRes = await fetch(albumUrl);
       if (!albumRes.ok) return null;
       const albumJson = await albumRes.json();
-      const candidates = Array.isArray(albumJson?.results) ? albumJson.results : [];
+      let pool = Array.isArray(albumJson?.results) ? albumJson.results.slice() : [];
+      let { best: bestAlbum, bestSc: bestScore } = pickBest(pool);
 
-      let bestAlbum = null;
-      let bestScore = -1;
-      for (const item of candidates) {
-        const sc = _scoreItunesAlbumCandidate(item, nArtist, nAlbum);
-        if (sc > bestScore) { bestScore = sc; bestAlbum = item; }
+      if (bestScore < 150 && cleanArtist) {
+        const aid = await _resolveItunesArtistId(cleanArtist, nArtist);
+        if (aid) {
+          try {
+            const discogRes = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(aid)}&entity=album&limit=80&country=ES`);
+            if (discogRes.ok) {
+              const discogJson = await discogRes.json();
+              const extra = (Array.isArray(discogJson?.results) ? discogJson.results : [])
+                .filter(x => x && x.wrapperType === 'collection');
+              pool = pool.concat(extra);
+              ({ best: bestAlbum, bestSc: bestScore } = pickBest(pool));
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (bestScore < 50 && cleanAlbum) {
+        try {
+          const altRes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanAlbum)}&media=music&entity=album&limit=12&country=ES`);
+          if (altRes.ok) {
+            const altJson = await altRes.json();
+            if (Array.isArray(altJson?.results)) {
+              pool = pool.concat(altJson.results);
+              ({ best: bestAlbum, bestSc: bestScore } = pickBest(pool));
+            }
+          }
+        } catch (_) {}
       }
 
       let tracks = [];
-      if (bestAlbum && bestAlbum.collectionId && bestScore >= 40) {
+      if (bestAlbum && bestAlbum.collectionId && bestScore >= 50) {
         const lookupUrl = `https://itunes.apple.com/lookup?id=${encodeURIComponent(bestAlbum.collectionId)}&entity=song&country=ES`;
         const lookupRes = await fetch(lookupUrl);
         if (!lookupRes.ok) return null;
@@ -9482,14 +9565,14 @@ function fetchItunesAlbumTracks(artist, album) {
           const artistMatch = nArtist ? (ra === nArtist || ra.includes(nArtist) || nArtist.includes(ra)) : true;
           return albumMatch && artistMatch;
         });
-        const pool = matched.length ? matched : songRows.filter(r => {
+        const poolSongs = matched.length ? matched : songRows.filter(r => {
           if (!r || r.wrapperType !== 'track' || !nAlbum) return false;
           const rc = _normMusic(r.collectionName);
           return rc === nAlbum || rc.includes(nAlbum) || nAlbum.includes(rc);
         });
-        if (pool.length) {
+        if (poolSongs.length) {
           const byCollection = new Map();
-          pool.forEach(r => {
+          poolSongs.forEach(r => {
             const cKey = String(r.collectionId || _normMusic(r.collectionName));
             if (!byCollection.has(cKey)) byCollection.set(cKey, []);
             byCollection.get(cKey).push(r);
