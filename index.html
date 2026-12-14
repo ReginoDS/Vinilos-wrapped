@@ -119,14 +119,15 @@ header{padding:16px 18px 10px;flex-shrink:0;border-bottom:1px solid var(--border
 @keyframes spin{to{transform:rotate(360deg)}}
 .bbar{contain:layout style;}
 .winner-banner{
-  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  background:var(--surface);border:1px solid var(--accent2);border-bottom:none;
-  border-radius:12px 12px 0 0;padding:10px 24px 10px;
-  text-align:center;z-index:5;max-width:480px;width:100%;
-  transition:transform .4s cubic-bezier(.4,0,.2,1);
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(calc(100% + 24px));
+  background:var(--surface);border:1px solid var(--accent2);
+  border-radius:12px;padding:10px 22px;
+  text-align:center;z-index:15;max-width:456px;width:calc(100% - 24px);
+  box-shadow:0 12px 30px rgba(0,0,0,.62);opacity:0;
+  transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .25s ease;
   pointer-events:none;
 }
-.winner-banner.show{transform:translateX(-50%) translateY(calc(-1 * (var(--bbar-h,72px))));}
+.winner-banner.show{opacity:1;transform:translateX(-50%) translateY(calc(-1 * var(--wb-offset, var(--bbar-h, 72px))));}
 .wb-label{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:4px;}
 .wb-album{font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent);}
 .wb-artist{font-size:10px;color:var(--accent2);margin-top:2px;text-transform:uppercase;letter-spacing:1px;}
@@ -5215,6 +5216,7 @@ function _shelfPickerFinish(winIdx,units,vinyls,myRun){
   if(wb){
     document.getElementById('wbArtist').textContent=vinyls[winIdx].artist;
     document.getElementById('wbAlbum').textContent=vinyls[winIdx].album;
+    if(typeof _syncWinnerBannerOffset==='function') _syncWinnerBannerOffset();
     wb.classList.add('show');
   }
   ['randBtn','rerollBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=false;});
@@ -5408,6 +5410,7 @@ function _pickerRestore(winIdx,grid,cards,vinyls,myRun){
     if(wb){
       document.getElementById('wbArtist').textContent=vinyls[savedWinner].artist;
       document.getElementById('wbAlbum').textContent=vinyls[savedWinner].album;
+      if(typeof _syncWinnerBannerOffset==='function') _syncWinnerBannerOffset();
       wb.classList.add('show');
     }
     function hideBanner(){
@@ -16697,6 +16700,16 @@ function _colPrevFadeTo(targetVol, durationMs) {
   });
 }
 
+function _syncWinnerBannerOffset() {
+  const wb = document.getElementById('winnerBanner');
+  if (!wb) return;
+  const bbar = document.getElementById('bbar');
+  const anchor = document.getElementById('colPreviewAnchor');
+  const bbarH = bbar ? bbar.offsetHeight : 72;
+  const prevH = anchor ? anchor.offsetHeight : 0;
+  wb.style.setProperty('--wb-offset', `${bbarH + (prevH > 0 ? prevH + 6 : 0)}px`);
+}
+
 function _refitShelfForPreview(wasHidden) {
   const bar = document.getElementById('colPreviewBar');
   const nowHidden = bar ? bar.hidden : true;
@@ -16837,6 +16850,7 @@ async function toggleColPreviewDrawer() {
     return;
   }
   _colPrev.drawerOpen = true;
+  document.getElementById('winnerBanner')?.classList.remove('show');
   const drawer = document.getElementById('colPreviewDrawer');
   if (drawer) drawer.hidden = false;
   _updateColPreviewUI();
@@ -17068,6 +17082,7 @@ function stopColPreview(hideBar = true) {
       bar.classList.remove('is-playing');
     }
     _refitShelfForPreview(wasHidden);
+    _syncWinnerBannerOffset();
   } else {
     _updateColPreviewUI();
   }
@@ -17104,6 +17119,7 @@ function syncColPreviewWithSelection() {
   bar.hidden = false;
   _updateColPreviewUI();
   _refitShelfForPreview(wasHidden);
+  _syncWinnerBannerOffset();
 }
 
 </script>
