@@ -1,5 +1,5 @@
 // Service Worker — Vinilos PWA
-const APP_VERSION = '13.1';
+const APP_VERSION = '13.2';
 const CACHE = 'vinilos-v' + APP_VERSION;
 const PRECACHE = [
   './manifest.json',
