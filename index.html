@@ -813,7 +813,9 @@ select.finput option{background:var(--s2);}
   .wstory-dialog{width:min(420px,92vw);height:min(820px,92dvh);border-radius:22px;border:1px solid rgba(232,213,176,.22);box-shadow:0 28px 90px rgba(0,0,0,.85);}
 }
 .wstory-shell{position:relative;flex:1;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#0a0a0a;user-select:none;-webkit-user-select:none;touch-action:pan-y;}
-.wstory-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:background .65s ease,opacity .4s ease;}
+.wstory-bg-layer{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#0a0a0a;}
+.wstory-bg-slides{position:absolute;inset:0;}
+.wstory-bg-slide{position:absolute;inset:0;will-change:opacity;}
 .wstory-bg-media{position:absolute;inset:0;}
 .wstory-bg-img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:.55;filter:contrast(1.06) brightness(.75);}
 .wstory-orb{position:absolute;border-radius:50%;filter:blur(44px);opacity:.26;pointer-events:none;}
@@ -828,8 +830,7 @@ select.finput option{background:var(--s2);}
 @keyframes wsOrbA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-34px,42px,0) scale(1.18)}}
 @keyframes wsOrbB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(38px,-36px,0) scale(1.15)}}
 .wstory-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.055;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .6px);background-size:3px 3px;}
-.wstory-platter-fx{position:absolute;left:50%;top:150%;width:min(860px,200vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(0deg);pointer-events:none;z-index:2;opacity:0;transition:opacity .42s ease;border:1.5px solid rgba(232,213,176,.22);background:radial-gradient(circle,transparent 0 28%,rgba(201,169,110,.06) 28.5% 100%),repeating-radial-gradient(circle,rgba(232,213,176,.075) 0 1px,transparent 1px 11px);}
-.wstory-platter-fx.spinning{opacity:.42;}
+.wstory-platter-fx{position:absolute;left:50%;top:155%;width:min(860px,200vw);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) rotate(0deg);pointer-events:none;z-index:2;opacity:0;border:1.5px solid rgba(232,213,176,.22);background:radial-gradient(circle,transparent 0 28%,rgba(201,169,110,.06) 28.5% 100%),repeating-radial-gradient(circle,rgba(232,213,176,.075) 0 1px,transparent 1px 11px);will-change:transform,opacity;}
 .wstory-top{position:relative;z-index:5;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,rgba(10,10,10,.82) 0%,rgba(10,10,10,0) 100%);}
 .wstory-progress{display:flex;gap:4px;width:100%;}
 .wstory-seg{flex:1;height:2.5px;border-radius:2px;background:rgba(240,235,227,.18);overflow:hidden;position:relative;border:none;padding:0;cursor:pointer;transition:background .25s ease;}
@@ -843,21 +844,10 @@ select.finput option{background:var(--s2);}
 .wstory-icon-btn:active{transform:scale(.9);}
 .wstory-close-btn{font-size:13px;}
 .wstory-stage{position:relative;z-index:3;flex:1;overflow:hidden;padding:0;touch-action:pan-y;}
-.ws-slide-pane{position:absolute;inset:0;padding:6px 20px 10px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;transform-origin:50% 150%;touch-action:pan-y;will-change:transform,opacity;}
+.ws-slide-pane{position:absolute;inset:0;padding:6px 20px 10px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;transform-origin:50% 155%;touch-action:pan-y;will-change:transform,opacity;}
 .ws-slide-pane::-webkit-scrollbar{display:none;}
-.ws-pane-exit{pointer-events:none;}
-@media (prefers-reduced-motion:no-preference){
-  .ws-enter-fade{animation:wsFadeIn .45s ease both;}
-  .ws-vinyl-enter-fwd{animation:wsVinylEnterFwd 1.15s cubic-bezier(.16,1,.3,1) both;}
-  .ws-vinyl-enter-bwd{animation:wsVinylEnterBwd 1.15s cubic-bezier(.16,1,.3,1) both;}
-  .ws-vinyl-exit-fwd{animation:wsVinylExitFwd .95s cubic-bezier(.28,0,.18,1) forwards;}
-  .ws-vinyl-exit-bwd{animation:wsVinylExitBwd .95s cubic-bezier(.28,0,.18,1) forwards;}
-}
+.ws-pane-exit,.ws-pane-peek{pointer-events:none;}
 @keyframes wsFadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-@keyframes wsVinylEnterFwd{from{opacity:0;transform:rotate(38deg) scale(.88)}to{opacity:1;transform:rotate(0deg) scale(1)}}
-@keyframes wsVinylEnterBwd{from{opacity:0;transform:rotate(-38deg) scale(.88)}to{opacity:1;transform:rotate(0deg) scale(1)}}
-@keyframes wsVinylExitFwd{from{opacity:var(--ws-start-op,1);transform:rotate(var(--ws-start-rot,0deg)) scale(var(--ws-start-scale,1))}to{opacity:0;transform:rotate(-38deg) scale(.88)}}
-@keyframes wsVinylExitBwd{from{opacity:var(--ws-start-op,1);transform:rotate(var(--ws-start-rot,0deg)) scale(var(--ws-start-scale,1))}to{opacity:0;transform:rotate(38deg) scale(.88)}}
 .wstory-swipe-nudge{position:absolute;right:16px;bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:6;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;background:rgba(17,17,17,.84);border:1px solid rgba(232,213,176,.36);color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.55);}
 .wstory-swipe-nudge[hidden]{display:none;}
 .wstory-nudge-arrow{color:var(--accent2);font-size:12px;line-height:1;display:inline-block;}
@@ -1515,7 +1505,11 @@ select.finput option{background:var(--s2);}
 ══════════════════════════════════════════ -->
 <dialog id="wrappedStoryDialog" class="wstory-dialog" aria-label="Resumen anual de Vinilos">
   <div class="wstory-shell" id="wstoryShell">
-    <div class="wstory-bg-layer" id="wstoryBg"></div>
+    <div class="wstory-bg-layer" id="wstoryBg">
+      <div class="wstory-bg-slides" id="wstoryBgSlides"></div>
+      <div class="wstory-orb wstory-orb-a" aria-hidden="true"></div>
+      <div class="wstory-orb wstory-orb-b" aria-hidden="true"></div>
+    </div>
     <div class="wstory-platter-fx" id="wstoryPlatter" aria-hidden="true"></div>
     <div class="wstory-grain" aria-hidden="true"></div>
     <div class="wstory-top">
@@ -6483,7 +6477,7 @@ function buildWrappedSlides(d) {
 
 function runWrappedCountups() {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) [data-countup]').forEach(el => {
+  document.querySelectorAll('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek) [data-countup]').forEach(el => {
     const target = parseFloat(el.dataset.countup) || 0;
     const dec = parseInt(el.dataset.dec || '0', 10);
     const prefix = el.dataset.prefix || '';
@@ -6508,7 +6502,7 @@ function runWrappedCountups() {
 
 function initWrappedTopAlbumSparks() {
   if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
-  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsTopAlbumCanvas');
+  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek) #wsTopAlbumCanvas');
   if (!cv) return;
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return;
@@ -6528,7 +6522,7 @@ function initWrappedTopAlbumSparks() {
     phase: i * 0.85,
   }));
   function loop(t) {
-    if (!_wsState.open || !document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsTopAlbumCanvas')) { _wsSparkRaf = null; return; }
+    if (!_wsState.open || !document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek) #wsTopAlbumCanvas')) { _wsSparkRaf = null; return; }
     ctx.clearRect(0, 0, W, H);
     motes.forEach(m => {
       m.y -= m.vy;
@@ -6547,7 +6541,7 @@ function initWrappedTopAlbumSparks() {
 
 function initWrappedNightStars() {
   if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
-  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit) #wsNocheCanvas');
+  const cv = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek) #wsNocheCanvas');
   if (!cv) return;
   const wrap = cv.parentElement;
   const dpr = window.devicePixelRatio || 1;
@@ -6812,7 +6806,16 @@ async function exportWrappedPoster(mode) {
   }
 }
 
-// ── MOTOR DEL DIÁLOGO WRAPPED (VINILO CON SWIPE) ──────────────
+// ── MOTOR DEL DIÁLOGO WRAPPED (SCRUBBING 1:1 EN VINILO) ───────
+const WS_MAX_DEG = 38;
+const WS_TRANS_MS = 1050;
+const WS_SNAP_MS = 560;
+let _wsCleanupTimer = null;
+
+function _wsReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
 function _hideWrappedNudge() {
   if (_wsNudgeTimer) { clearTimeout(_wsNudgeTimer); _wsNudgeTimer = null; }
   const n = document.getElementById('wstorySwipeNudge');
@@ -6830,22 +6833,40 @@ function _scheduleWrappedNudge() {
   }, 12000);
 }
 
-function _spinPlatterFx(deg, active, immediate = false) {
+function _setPlatterState(deg, opacity, transCss) {
   const pl = document.getElementById('wstoryPlatter');
   if (!pl) return;
   if (_wsPlatterTimer) { clearTimeout(_wsPlatterTimer); _wsPlatterTimer = null; }
-  pl.classList.toggle('spinning', !!active);
-  pl.style.transition = immediate
-    ? 'opacity .2s ease'
-    : active
-      ? 'transform 1.15s cubic-bezier(.16,1,.3,1),opacity .45s ease'
-      : 'transform 1.05s cubic-bezier(.16,1,.3,1),opacity .6s ease';
-  pl.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`;
-  if (!active) {
-    _wsPlatterTimer = setTimeout(() => {
-      pl.style.transform = 'translate(-50%,-50%) rotate(0deg)';
-    }, 650);
+  pl.style.transition = transCss || 'none';
+  pl.style.transform = `translate(-50%,-50%) rotate(${deg.toFixed(2)}deg)`;
+  pl.style.opacity = String(opacity);
+}
+
+function _createBgSlideEl(slide, isCur) {
+  const el = document.createElement('div');
+  el.className = 'wstory-bg-slide ' + (isCur ? 'cur' : 'peek');
+  el.style.background = slide.bgCss || '#0a0a0a';
+  el.style.opacity = isCur ? '1' : '0';
+  if (slide.bgImg) {
+    el.innerHTML = `<div class="wstory-bg-media"><img class="wstory-bg-img kenburns" src="${h(slide.bgImg)}" alt="" aria-hidden="true"></div>`;
   }
+  return el;
+}
+
+function _createSlidePaneEl(slide, isCur) {
+  const pane = document.createElement('div');
+  pane.className = 'ws-slide-pane' + (isCur ? '' : ' ws-pane-peek');
+  if (!isCur) pane.setAttribute('aria-hidden', 'true');
+  pane.innerHTML = slide.render();
+  return pane;
+}
+
+function _clearTransientPanes() {
+  if (_wsCleanupTimer) { clearTimeout(_wsCleanupTimer); _wsCleanupTimer = null; }
+  const stage = document.getElementById('wstoryStage');
+  if (stage) stage.querySelectorAll('.ws-pane-exit, .ws-pane-peek').forEach(el => el.remove());
+  const bgs = document.getElementById('wstoryBgSlides');
+  if (bgs) bgs.querySelectorAll('.wstory-bg-slide:not(.cur)').forEach(el => el.remove());
 }
 
 function _renderWrappedProgressBar() {
@@ -6857,62 +6878,7 @@ function _renderWrappedProgressBar() {
   }).join('');
 }
 
-function _renderWrappedSlide(dir = 0, dragMeta = null) {
-  const slide = _wsState.slides[_wsState.idx];
-  if (!slide) return;
-  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
-  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
-  _hideWrappedNudge();
-
-  const bg = document.getElementById('wstoryBg');
-  if (bg) {
-    bg.style.background = slide.bgCss || '#0a0a0a';
-    bg.innerHTML = (slide.bgImg
-      ? `<div class="wstory-bg-media"><img class="wstory-bg-img kenburns" src="${h(slide.bgImg)}" alt="" aria-hidden="true"></div>`
-      : '') + '<div class="wstory-orb wstory-orb-a" aria-hidden="true"></div><div class="wstory-orb wstory-orb-b" aria-hidden="true"></div>';
-  }
-
-  const stage = document.getElementById('wstoryStage');
-  if (stage) {
-    stage.querySelectorAll('.ws-pane-exit').forEach(el => el.remove());
-    const prevPane = stage.querySelector('.ws-slide-pane');
-    if (prevPane && dir !== 0) {
-      prevPane.classList.remove('ws-enter-fade', 'ws-vinyl-enter-fwd', 'ws-vinyl-enter-bwd');
-      prevPane.style.transition = '';
-      prevPane.style.transform = '';
-      prevPane.style.opacity = '';
-      if (dragMeta) {
-        prevPane.style.setProperty('--ws-start-rot', dragMeta.rot + 'deg');
-        prevPane.style.setProperty('--ws-start-scale', String(dragMeta.scale));
-        prevPane.style.setProperty('--ws-start-op', String(dragMeta.op));
-      } else {
-        prevPane.style.removeProperty('--ws-start-rot');
-        prevPane.style.removeProperty('--ws-start-scale');
-        prevPane.style.removeProperty('--ws-start-op');
-      }
-      prevPane.classList.add('ws-pane-exit', dir > 0 ? 'ws-vinyl-exit-fwd' : 'ws-vinyl-exit-bwd');
-      prevPane.setAttribute('aria-hidden', 'true');
-      setTimeout(() => { if (prevPane.parentNode) prevPane.remove(); }, 1020);
-    } else if (prevPane) {
-      prevPane.remove();
-    }
-
-    const pane = document.createElement('div');
-    const enterCls = dir === 0
-      ? 'ws-enter-fade'
-      : dir > 0 ? 'ws-vinyl-enter-fwd' : 'ws-vinyl-enter-bwd';
-    pane.className = `ws-slide-pane ${enterCls}`;
-    pane.innerHTML = slide.render();
-    stage.appendChild(pane);
-  }
-
-  if (dir !== 0) {
-    _spinPlatterFx(dir > 0 ? -42 : 42, true);
-    setTimeout(() => { if (_wsState.open) _spinPlatterFx(0, false); }, 720);
-  } else {
-    _spinPlatterFx(0, false);
-  }
-
+function _applySlideChrome(slide) {
   const cnt = document.getElementById('wstoryCounter');
   if (cnt) cnt.textContent = `${_wsState.idx + 1} / ${_wsState.slides.length}`;
   const hint = document.getElementById('wstoryHint');
@@ -6921,10 +6887,8 @@ function _renderWrappedSlide(dir = 0, dragMeta = null) {
       ? 'Desliza → para volver · Guarda tu lámina'
       : 'Desliza ← → para girar el vinilo';
   }
-
   _renderWrappedProgressBar();
   _scheduleWrappedNudge();
-
   if (typeof slide.onEnter === 'function') {
     requestAnimationFrame(() => slide.onEnter());
   }
@@ -6933,13 +6897,134 @@ function _renderWrappedSlide(dir = 0, dragMeta = null) {
   }
 }
 
-function goWrappedSlide(nextIdx, dragMeta = null) {
+function _openInitialWrappedSlide() {
+  const slide = _wsState.slides[_wsState.idx];
+  if (!slide) return;
+  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
+  _clearTransientPanes();
+
+  const bgs = document.getElementById('wstoryBgSlides');
+  if (bgs) {
+    bgs.innerHTML = '';
+    bgs.appendChild(_createBgSlideEl(slide, true));
+  }
+  const stage = document.getElementById('wstoryStage');
+  if (stage) {
+    stage.innerHTML = '';
+    const pane = _createSlidePaneEl(slide, true);
+    if (!_wsReducedMotion()) {
+      pane.style.opacity = '0';
+      pane.style.transform = 'scale(.96)';
+      stage.appendChild(pane);
+      void pane.offsetWidth;
+      pane.style.transition = 'transform .5s cubic-bezier(.16,1,.3,1),opacity .4s ease';
+      pane.style.opacity = '1';
+      pane.style.transform = 'scale(1)';
+    } else {
+      stage.appendChild(pane);
+    }
+  }
+  _setPlatterState(0, 0, 'none');
+  _applySlideChrome(slide);
+}
+
+function _commitWrappedTransition(targetIdx, dir, fromDrag = false) {
+  if (!_wsState.open) return;
+  const clamped = Math.max(0, Math.min(_wsState.slides.length - 1, targetIdx));
+  if (clamped === _wsState.idx) return;
+
+  if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
+  if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
+  _hideWrappedNudge();
+
+  const stage = document.getElementById('wstoryStage');
+  const bgs = document.getElementById('wstoryBgSlides');
+  const nextSlide = _wsState.slides[clamped];
+  const reduced = _wsReducedMotion();
+
+  const curPane = stage?.querySelector('.ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
+  let nextPane = stage?.querySelector('.ws-slide-pane.ws-pane-peek');
+  const curBg = bgs?.querySelector('.wstory-bg-slide.cur');
+  let nextBg = bgs?.querySelector('.wstory-bg-slide.peek');
+
+  if (!fromDrag || !nextPane || !nextBg) {
+    _clearTransientPanes();
+    if (bgs) {
+      nextBg = _createBgSlideEl(nextSlide, false);
+      bgs.appendChild(nextBg);
+    }
+    if (stage) {
+      nextPane = _createSlidePaneEl(nextSlide, false);
+      nextPane.style.transition = 'none';
+      nextPane.style.opacity = '0';
+      nextPane.style.transform = reduced ? 'none' : `rotate(${dir * WS_MAX_DEG}deg) scale(.88)`;
+      stage.appendChild(nextPane);
+    }
+    if (nextPane) void nextPane.offsetWidth;
+    if (nextBg) void nextBg.offsetWidth;
+  }
+
+  _wsState.idx = clamped;
+
+  const paneTrans = reduced
+    ? 'opacity .22s ease'
+    : `transform ${WS_TRANS_MS}ms cubic-bezier(.16,1,.3,1),opacity ${Math.round(WS_TRANS_MS * 0.8)}ms ease`;
+  const bgTrans = reduced
+    ? 'opacity .22s ease'
+    : `opacity ${Math.round(WS_TRANS_MS * 0.9)}ms ease`;
+
+  if (curPane) {
+    curPane.classList.add('ws-pane-exit');
+    curPane.setAttribute('aria-hidden', 'true');
+    curPane.style.transition = paneTrans;
+    curPane.style.transform = reduced ? 'none' : `rotate(${-dir * WS_MAX_DEG}deg) scale(.88)`;
+    curPane.style.opacity = '0';
+  }
+  if (nextPane) {
+    nextPane.classList.remove('ws-pane-peek');
+    nextPane.removeAttribute('aria-hidden');
+    nextPane.style.transition = paneTrans;
+    nextPane.style.transform = 'rotate(0deg) scale(1)';
+    nextPane.style.opacity = '1';
+  }
+  if (curBg) {
+    curBg.classList.remove('cur');
+    curBg.classList.add('exiting');
+    curBg.style.transition = bgTrans;
+    curBg.style.opacity = '0';
+  }
+  if (nextBg) {
+    nextBg.classList.remove('peek');
+    nextBg.classList.add('cur');
+    nextBg.style.transition = bgTrans;
+    nextBg.style.opacity = '1';
+  }
+
+  if (!reduced) {
+    _setPlatterState(-dir * 44, 0.42, `transform ${WS_TRANS_MS}ms cubic-bezier(.16,1,.3,1),opacity .35s ease`);
+    _wsPlatterTimer = setTimeout(() => {
+      if (!_wsState.open) return;
+      _setPlatterState(0, 0, `transform ${WS_TRANS_MS}ms cubic-bezier(.16,1,.3,1),opacity .55s ease`);
+    }, Math.round(WS_TRANS_MS * 0.65));
+  }
+
+  if (_wsCleanupTimer) clearTimeout(_wsCleanupTimer);
+  _wsCleanupTimer = setTimeout(() => {
+    if (curPane && curPane.parentNode) curPane.remove();
+    if (curBg && curBg.parentNode) curBg.remove();
+    _wsCleanupTimer = null;
+  }, reduced ? 260 : WS_TRANS_MS + 60);
+
+  _applySlideChrome(nextSlide);
+}
+
+function goWrappedSlide(nextIdx) {
   if (!_wsState.open) return;
   const clamped = Math.max(0, Math.min(_wsState.slides.length - 1, nextIdx));
   if (clamped === _wsState.idx) return;
   const dir = clamped > _wsState.idx ? 1 : -1;
-  _wsState.idx = clamped;
-  _renderWrappedSlide(dir, dragMeta);
+  _commitWrappedTransition(clamped, dir, false);
 }
 
 function _bindWrappedEventsOnce() {
@@ -6964,17 +7049,55 @@ function _bindWrappedEventsOnce() {
   dlg.addEventListener('close', () => cleanupWrappedStory());
 
   let pDownX = 0, pDownY = 0, pDownTime = 0, activeDrag = false;
-  let lastMeta = { rot: 0, scale: 1, op: 1 };
+  let peekSide = 0, curPane = null, peekPane = null, curBg = null, peekBg = null;
 
-  const activePane = () => document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit)');
+  const dropPeek = () => {
+    if (peekPane && peekPane.parentNode) peekPane.remove();
+    if (peekBg && peekBg.parentNode) peekBg.remove();
+    peekPane = null;
+    peekBg = null;
+    peekSide = 0;
+  };
+
+  const ensurePeek = side => {
+    if (peekSide === side && peekPane) return true;
+    dropPeek();
+    const targetIdx = _wsState.idx + side;
+    if (targetIdx < 0 || targetIdx >= _wsState.slides.length) {
+      peekSide = 0;
+      return false;
+    }
+    const stage = document.getElementById('wstoryStage');
+    const bgs = document.getElementById('wstoryBgSlides');
+    const slide = _wsState.slides[targetIdx];
+    peekSide = side;
+    if (stage) {
+      peekPane = _createSlidePaneEl(slide, false);
+      peekPane.style.transition = 'none';
+      peekPane.style.opacity = '0';
+      stage.appendChild(peekPane);
+    }
+    if (bgs) {
+      peekBg = _createBgSlideEl(slide, false);
+      peekBg.style.transition = 'none';
+      peekBg.style.opacity = '0';
+      bgs.appendChild(peekBg);
+    }
+    return true;
+  };
 
   const onDragStart = (x, y, target) => {
     if (target && target.closest('button, a, select, input')) return;
+    _clearTransientPanes();
     pDownX = x;
     pDownY = y;
     pDownTime = performance.now();
     activeDrag = false;
-    lastMeta = { rot: 0, scale: 1, op: 1 };
+    peekSide = 0;
+    peekPane = null;
+    peekBg = null;
+    curPane = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
+    curBg = document.querySelector('#wstoryBgSlides .wstory-bg-slide.cur');
   };
 
   const onDragMove = (x, y, cancelNative) => {
@@ -6982,7 +7105,7 @@ function _bindWrappedEventsOnce() {
     const dx = x - pDownX;
     const dy = y - pDownY;
     if (!activeDrag) {
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.05) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.05) {
         activeDrag = true;
         _hideWrappedNudge();
       } else {
@@ -6990,29 +7113,75 @@ function _bindWrappedEventsOnce() {
       }
     }
     if (cancelNative) cancelNative();
-    const pane = activePane();
-    if (!pane) return;
-    const atEdge = (dx > 0 && _wsState.idx === 0) || (dx < 0 && _wsState.idx === _wsState.slides.length - 1);
-    const effDx = atEdge ? dx * 0.25 : dx;
-    const rot = Math.max(-26, Math.min(26, effDx * 0.095));
-    const prog = Math.min(1, Math.abs(effDx) / 260);
-    const scale = 1 - prog * 0.07;
-    const op = Math.max(0.42, 1 - prog * 0.48);
-    lastMeta = { rot, scale, op };
-    pane.style.transition = 'none';
-    pane.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-    pane.style.opacity = op.toFixed(3);
-    _spinPlatterFx(rot * 1.35, true, true);
+    if (!curPane) return;
+
+    const side = dx < 0 ? 1 : -1;
+    const W = shell.offsetWidth || 360;
+    const reduced = _wsReducedMotion();
+
+    if (!ensurePeek(side)) {
+      const edgeRot = (dx > 0 ? 1 : -1) * Math.min(10, Math.abs(dx) * 0.035);
+      curPane.style.transition = 'none';
+      curPane.style.transform = reduced ? 'none' : `rotate(${edgeRot.toFixed(2)}deg)`;
+      curPane.style.opacity = '1';
+      if (curBg) { curBg.style.transition = 'none'; curBg.style.opacity = '1'; }
+      if (!reduced) _setPlatterState(edgeRot * 1.1, 0.2, 'none');
+      return;
+    }
+
+    const p = Math.min(1, Math.abs(dx) / (W * 0.85));
+    if (reduced) {
+      curPane.style.transition = 'none';
+      curPane.style.opacity = (1 - p).toFixed(3);
+      if (peekPane) { peekPane.style.transition = 'none'; peekPane.style.opacity = p.toFixed(3); }
+    } else {
+      const curDeg = -side * p * WS_MAX_DEG;
+      const curScale = 1 - p * 0.12;
+      const curOp = Math.max(0.15, 1 - p * 0.85);
+      curPane.style.transition = 'none';
+      curPane.style.transform = `rotate(${curDeg.toFixed(2)}deg) scale(${curScale.toFixed(3)})`;
+      curPane.style.opacity = curOp.toFixed(3);
+
+      const nextDeg = side * (1 - p) * WS_MAX_DEG;
+      const nextScale = 0.88 + p * 0.12;
+      const nextOp = Math.min(1, p * 1.15);
+      if (peekPane) {
+        peekPane.style.transition = 'none';
+        peekPane.style.transform = `rotate(${nextDeg.toFixed(2)}deg) scale(${nextScale.toFixed(3)})`;
+        peekPane.style.opacity = nextOp.toFixed(3);
+      }
+      _setPlatterState(-side * p * 44, Math.min(0.42, 0.1 + p * 0.35), 'none');
+    }
+
+    if (curBg) { curBg.style.transition = 'none'; curBg.style.opacity = (1 - p).toFixed(3); }
+    if (peekBg) { peekBg.style.transition = 'none'; peekBg.style.opacity = p.toFixed(3); }
   };
 
-  const snapBackPane = () => {
-    const pane = activePane();
-    if (pane) {
-      pane.style.transition = 'transform .55s cubic-bezier(.16,1,.3,1),opacity .35s ease';
-      pane.style.transform = 'rotate(0deg) scale(1)';
-      pane.style.opacity = '1';
+  const snapBack = () => {
+    const reduced = _wsReducedMotion();
+    const tPane = reduced ? 'opacity .2s ease' : `transform ${WS_SNAP_MS}ms cubic-bezier(.16,1,.3,1),opacity ${Math.round(WS_SNAP_MS * 0.7)}ms ease`;
+    const tBg = `opacity ${Math.round(WS_SNAP_MS * 0.8)}ms ease`;
+    if (curPane) {
+      curPane.style.transition = tPane;
+      curPane.style.transform = 'rotate(0deg) scale(1)';
+      curPane.style.opacity = '1';
     }
-    _spinPlatterFx(0, false);
+    if (peekPane) {
+      peekPane.style.transition = tPane;
+      peekPane.style.transform = reduced ? 'none' : `rotate(${peekSide * WS_MAX_DEG}deg) scale(.88)`;
+      peekPane.style.opacity = '0';
+    }
+    if (curBg) { curBg.style.transition = tBg; curBg.style.opacity = '1'; }
+    if (peekBg) { peekBg.style.transition = tBg; peekBg.style.opacity = '0'; }
+    _setPlatterState(0, 0, `transform ${WS_SNAP_MS}ms cubic-bezier(.16,1,.3,1),opacity .45s ease`);
+
+    const oldPeekP = peekPane, oldPeekB = peekBg;
+    peekPane = null; peekBg = null; peekSide = 0;
+    _wsCleanupTimer = setTimeout(() => {
+      if (oldPeekP && oldPeekP.parentNode) oldPeekP.remove();
+      if (oldPeekB && oldPeekB.parentNode) oldPeekB.remove();
+      _wsCleanupTimer = null;
+    }, WS_SNAP_MS + 40);
   };
 
   const onDragEnd = (x, y) => {
@@ -7031,19 +7200,24 @@ function _bindWrappedEventsOnce() {
       return;
     }
 
+    const W = shell.offsetWidth || 360;
     const vel = Math.abs(dx) / dt;
-    const triggersSwipe = Math.abs(dx) > 40 || (vel > 0.3 && Math.abs(dx) > 22);
-    if (triggersSwipe && Math.abs(dx) > Math.abs(dy) * 1.05) {
-      const targetIdx = _wsState.idx + (dx < 0 ? 1 : -1);
-      if (targetIdx >= 0 && targetIdx < _wsState.slides.length) {
-        goWrappedSlide(targetIdx, lastMeta);
-        return;
-      }
+    const triggersSwipe = wasDrag && peekSide !== 0 && (Math.abs(dx) > W * 0.22 || (vel > 0.3 && Math.abs(dx) > 26));
+    if (triggersSwipe) {
+      const targetIdx = _wsState.idx + peekSide;
+      const dir = peekSide;
+      peekSide = 0; peekPane = null; peekBg = null; curPane = null; curBg = null;
+      _commitWrappedTransition(targetIdx, dir, true);
+      return;
     }
 
     if (wasDrag) {
-      snapBackPane();
+      snapBack();
+      curPane = null; curBg = null;
       _scheduleWrappedNudge();
+    } else {
+      dropPeek();
+      curPane = null; curBg = null;
     }
   };
 
@@ -7052,12 +7226,15 @@ function _bindWrappedEventsOnce() {
     pDownTime = 0;
     if (activeDrag) {
       activeDrag = false;
-      snapBackPane();
+      snapBack();
+      curPane = null; curBg = null;
       _scheduleWrappedNudge();
+    } else {
+      dropPeek();
+      curPane = null; curBg = null;
     }
   };
 
-  // Native touch listeners cover the whole screen reliably on mobile
   shell.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
@@ -7077,7 +7254,6 @@ function _bindWrappedEventsOnce() {
 
   shell.addEventListener('touchcancel', onDragCancel, { passive: true });
 
-  // Pointer listeners for mouse / trackpad on desktop
   shell.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch') return;
     onDragStart(e.clientX, e.clientY, e.target);
@@ -7133,7 +7309,7 @@ function openWrappedStory(year) {
     const k = `${_normMusic(s.musicQuery.artist)}::${_normMusic(s.musicQuery.album)}`;
     if (!seenQ.has(k)) { seenQ.add(k); fetchItunesPreview(s.musicQuery.artist, s.musicQuery.album); }
   });
-  _renderWrappedSlide(0);
+  _openInitialWrappedSlide();
 }
 
 function closeWrappedStory() {
@@ -7149,8 +7325,9 @@ function closeWrappedStory() {
 function cleanupWrappedStory() {
   _wsState.open = false;
   _hideWrappedNudge();
+  _clearTransientPanes();
   if (_wsPlatterTimer) { clearTimeout(_wsPlatterTimer); _wsPlatterTimer = null; }
-  _spinPlatterFx(0, false);
+  _setPlatterState(0, 0, 'none');
   if (_wsStarsRaf) { cancelAnimationFrame(_wsStarsRaf); _wsStarsRaf = null; }
   if (_wsSparkRaf) { cancelAnimationFrame(_wsSparkRaf); _wsSparkRaf = null; }
   stopWrappedAudio();
