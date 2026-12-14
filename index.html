@@ -915,8 +915,18 @@ select.finput option{background:var(--s2);}
 .ws-intro-badge{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#0a0a0a;background:linear-gradient(135deg,#f0dec0,#c9a96e);padding:5px 12px;border-radius:100px;font-weight:500;}
 
 /* Slide 2 Totals */
+.ws-slide.has-expanded{justify-content:flex-start;padding-top:6px;padding-bottom:16px;}
 .ws-metric-stack{display:flex;flex-direction:column;gap:10px;}
 .ws-metric-card{background:rgba(20,18,15,.78);border:1px solid rgba(232,213,176,.16);border-radius:14px;padding:14px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.ws-metric-card.expandable{flex-direction:column;align-items:stretch;gap:0;cursor:pointer;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease;}
+.ws-metric-card.expandable:hover{border-color:rgba(232,213,176,.32);}
+.ws-metric-card.expandable.expanded{border-color:rgba(201,169,110,.52);background:rgba(24,20,14,.88);box-shadow:0 10px 28px rgba(0,0,0,.45);}
+.ws-metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;}
+.ws-metric-right{display:flex;align-items:center;gap:10px;min-width:0;}
+.ws-metric-chev{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid rgba(232,213,176,.22);background:rgba(255,255,255,.04);color:var(--accent2);font-size:10px;line-height:1;flex-shrink:0;}
+.ws-metric-card.expanded .ws-metric-chev{transform:rotate(180deg);border-color:rgba(232,213,176,.5);color:var(--accent);}
+.ws-metric-body{display:none;margin-top:12px;padding-top:11px;border-top:1px solid rgba(232,213,176,.14);cursor:default;}
+.ws-metric-card.expanded .ws-metric-body{display:block;}
 .ws-metric-num{font-family:'DM Serif Display',serif;font-size:clamp(34px,10vw,46px);color:var(--accent);line-height:1;font-variant-numeric:tabular-nums;}
 .ws-metric-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent2);text-align:right;}
 .ws-metric-sub{font-size:9px;color:rgba(240,235,227,.62);margin-top:2px;text-align:right;}
@@ -924,7 +934,44 @@ select.finput option{background:var(--s2);}
 @media (prefers-reduced-motion:no-preference){
   .ws-pulse-pill{animation:wsDomBreath 3.2s ease-in-out infinite;}
   .ws-pulse-pill.ws-stagger{animation:wsRise .58s var(--ws-spring) calc(var(--i,0) * 95ms) forwards,wsDomBreath 3.2s ease-in-out 900ms infinite;}
+  .ws-metric-chev{transition:transform .24s var(--ws-spring),border-color .2s ease,color .2s ease;}
+  .ws-metric-card.expanded .ws-metric-body{animation:wsExpandReveal .26s var(--ws-spring) both;}
+  .ws-metric-card.expanded .ws-exp-bar-f{animation:wsBarX .55s var(--ws-spring) both;}
 }
+@keyframes wsExpandReveal{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+.ws-expand-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:3px;scrollbar-width:thin;scrollbar-color:rgba(201,169,110,.35) transparent;touch-action:pan-y;overscroll-behavior:contain;}
+.ws-expand-list::-webkit-scrollbar{width:4px;}
+.ws-expand-list::-webkit-scrollbar-track{background:transparent;}
+.ws-expand-list::-webkit-scrollbar-thumb{background:rgba(201,169,110,.35);border-radius:100px;}
+.ws-exp-row{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);}
+.ws-exp-pos{font-family:'DM Serif Display',serif;font-size:13px;color:var(--accent2);width:20px;text-align:center;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.ws-exp-cov{width:28px;height:28px;border-radius:5px;flex-shrink:0;overflow:hidden;background:#1a1714;border:1px solid rgba(232,213,176,.22);display:flex;align-items:center;justify-content:center;}
+.ws-exp-cov img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-exp-cov-fb{font-family:'DM Serif Display',serif;font-size:11px;color:var(--accent);line-height:1;text-transform:uppercase;letter-spacing:.3px;}
+.ws-exp-info{flex:1;min-width:0;}
+.ws-exp-title{font-family:'DM Serif Display',serif;font-size:12.5px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
+.ws-exp-sub{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.ws-exp-bar-t{height:3px;border-radius:100px;background:rgba(255,255,255,.07);margin-top:4px;overflow:hidden;}
+.ws-exp-bar-f{height:100%;border-radius:100px;background:linear-gradient(90deg,#c9a96e,#f0dec0);transform-origin:left center;}
+.ws-exp-val{text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.ws-exp-cnt{font-size:11px;color:var(--accent);font-weight:500;}
+.ws-exp-unit{font-size:8.5px;color:var(--muted);display:block;margin-top:1px;}
+.ws-exp-empty{font-size:11px;color:var(--muted);text-align:center;padding:12px 6px;}
+.ws-origin-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.ws-origin-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);flex-shrink:0;}
+.ws-city-select{flex:1;min-width:0;max-width:210px;background-color:rgba(10,10,10,.82);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c9a96e' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;border:1px solid rgba(232,213,176,.26);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;padding:5px 26px 5px 9px;border-radius:8px;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;transition:border-color .15s ease;}
+.ws-city-select:focus{border-color:var(--accent2);}
+.ws-city-select option{background:#14120f;color:var(--text);}
+.ws-map-phrase{font-size:11px;color:rgba(240,235,227,.88);line-height:1.45;margin-bottom:9px;}
+.ws-map-wrap{height:185px;border-radius:10px;position:relative;overflow:hidden;background-color:#0d0f12;background-image:linear-gradient(rgba(232,213,176,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(232,213,176,.045) 1px,transparent 1px);background-size:24px 24px;border:1px solid rgba(232,213,176,.18);box-shadow:inset 0 0 24px rgba(0,0,0,.55);}
+.ws-map-tiles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.ws-map-tiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;user-select:none;opacity:.88;filter:contrast(1.06) brightness(.94);}
+.ws-map-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+.ws-map-badge{position:absolute;right:7px;bottom:6px;font-size:8px;letter-spacing:.6px;color:rgba(240,235,227,.55);background:rgba(10,10,10,.65);border:1px solid rgba(232,213,176,.14);padding:2px 6px;border-radius:100px;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.ws-map-legend{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.ws-map-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:100px;background:rgba(255,255,255,.045);border:1px solid rgba(232,213,176,.14);font-size:9px;color:rgba(240,235,227,.86);max-width:100%;font-variant-numeric:tabular-nums;}
+.ws-map-chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ws-map-chip-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px;}
 
 /* Slide 3 Rhythm */
 .ws-eq-card{background:rgba(17,17,17,.82);border:1px solid rgba(232,213,176,.15);border-radius:14px;padding:14px 12px 10px;}
@@ -946,6 +993,44 @@ select.finput option{background:var(--s2);}
 .ws-fact-k{font-size:8px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);}
 .ws-fact-v{font-family:'DM Serif Display',serif;font-size:19px;color:var(--accent);margin-top:3px;line-height:1.15;}
 .ws-fact-s{font-size:9px;color:rgba(240,235,227,.68);margin-top:3px;line-height:1.3;}
+.ws-rhythm-slide{gap:10px;}
+.ws-eq-col.playable-bar{cursor:pointer;border-radius:6px;transition:transform .14s ease;}
+.ws-eq-col.playable-bar:active{transform:scale(.95);}
+.ws-eq-col:not(.selected) .ws-eq-bar.peak{background:linear-gradient(180deg,rgba(240,222,192,.72),rgba(201,169,110,.62));box-shadow:0 0 8px rgba(201,169,110,.26);}
+.ws-eq-col.selected .ws-eq-bar{background:linear-gradient(180deg,#fff2d6,#c9a96e);box-shadow:0 0 14px rgba(232,213,176,.55);outline:1px solid rgba(255,242,214,.65);}
+.ws-eq-col.selected .ws-eq-lbl{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent2);}
+.ws-month-detail{margin-top:10px;padding-top:10px;border-top:1px solid rgba(232,213,176,.14);display:flex;flex-direction:column;gap:7px;}
+.ws-md-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.ws-md-month{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent2);}
+.ws-md-count{font-size:10px;color:var(--accent);font-variant-numeric:tabular-nums;}
+.ws-md-album{display:flex;align-items:center;gap:10px;min-width:0;}
+.ws-md-cov{width:38px;height:38px;border-radius:6px;overflow:hidden;flex-shrink:0;background:#1a1714;border:1px solid rgba(232,213,176,.26);display:flex;align-items:center;justify-content:center;}
+.ws-md-cov img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-md-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.ws-md-title{font-family:'DM Serif Display',serif;font-size:14px;color:var(--accent);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-md-artist{font-size:10px;color:rgba(240,235,227,.68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-md-right{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.ws-md-plays{font-size:10px;color:var(--accent2);font-variant-numeric:tabular-nums;background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.28);border-radius:100px;padding:2px 7px;}
+.ws-month-play{background:none;border:none;padding:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0;}
+.ws-month-play:active{transform:scale(.92);}
+.ws-md-empty{font-size:10.5px;color:var(--muted);padding:6px 0 2px;text-align:center;}
+.ws-cov-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:13px;color:var(--accent);letter-spacing:.5px;}
+.ws-facts-grid.ws-rhythm-facts{grid-template-columns:1fr;gap:8px;}
+.ws-streak-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:3px;}
+.ws-streak-top .ws-fact-v{margin-top:0;}
+.ws-streak-dates{font-size:10px;color:var(--accent2);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ws-streak-rec{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);font-size:9.5px;color:rgba(240,235,227,.82);line-height:1.35;}
+.ws-streak-rec strong{color:var(--accent);font-weight:500;}
+.ws-streak-albums{margin-top:2px;color:rgba(240,235,227,.64);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.ws-fl-list{display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.ws-fl-row{display:flex;align-items:center;gap:9px;min-width:0;}
+.ws-fl-cov{width:34px;height:34px;border-radius:5px;overflow:hidden;flex-shrink:0;background:#1a1714;border:1px solid rgba(232,213,176,.22);display:flex;align-items:center;justify-content:center;}
+.ws-fl-cov img{width:100%;height:100%;object-fit:cover;display:block;}
+.ws-fl-cov .ws-cov-fallback{font-size:11px;}
+.ws-fl-meta{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;}
+.ws-fl-tag{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);flex-shrink:0;}
+.ws-fl-album{font-family:'DM Serif Display',serif;font-size:13.5px;color:var(--accent);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-fl-date{font-size:9.5px;color:rgba(240,235,227,.65);flex-shrink:0;font-variant-numeric:tabular-nums;white-space:nowrap;}
 
 /* Slide 4 Time of day */
 .ws-solar-aura{position:absolute;top:4%;right:-35px;width:210px;height:210px;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,213,176,.14),transparent 35%,rgba(224,149,106,.16) 65%,transparent);filter:blur(18px);pointer-events:none;z-index:0;}
@@ -991,6 +1076,25 @@ select.finput option{background:var(--s2);}
 .ws-top-album-artist{font-size:12px;color:var(--accent2);letter-spacing:.6px;}
 .ws-top-album-ed{font-size:10px;color:var(--muted);font-style:italic;}
 .ws-top-album-stats{display:flex;justify-content:center;gap:14px;margin-top:6px;font-size:10px;color:rgba(240,235,227,.82);}
+.ws-sleeve-stage.ws-top-album-trigger,.ws-top-album-box.ws-top-album-trigger{cursor:pointer;}
+.ws-tracklist-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;align-self:center;margin-top:8px;padding:5px 12px;border-radius:100px;font-size:9.5px;letter-spacing:.5px;color:var(--accent);background:rgba(201,169,110,.11);border:1px solid rgba(201,169,110,.32);transition:background .18s ease,border-color .18s ease,transform .14s ease;}
+.ws-top-album-trigger:active .ws-tracklist-pill{transform:scale(.97);}
+.ws-slide.tracks-open{justify-content:flex-start;padding-top:4px;}
+.ws-slide.tracks-open .ws-sleeve-stage{scale:.88;margin:-4px auto -6px;transition:scale .28s var(--ws-spring),margin .28s ease;}
+.ws-slide.tracks-open .ws-tracklist-pill{background:rgba(201,169,110,.2);border-color:rgba(232,213,176,.55);}
+.ws-tracklist-panel{width:100%;background:rgba(17,17,17,.86);border:1px solid rgba(232,213,176,.22);border-radius:12px;padding:8px 10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.ws-tracklist-panel[hidden]{display:none;}
+.ws-tracklist-list{max-height:185px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(201,169,110,.35) transparent;}
+.ws-track-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.025);transition:border-color .16s ease,background .16s ease;}
+.ws-track-row.playable{cursor:pointer;}
+.ws-track-row.playable:hover{border-color:rgba(201,169,110,.4);background:rgba(201,169,110,.07);}
+.ws-track-row.playable.active-preview{border-color:rgba(232,213,176,.8);background:linear-gradient(135deg,rgba(201,169,110,.2),rgba(28,23,15,.92));}
+.ws-track-num{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;width:18px;flex-shrink:0;}
+.ws-track-name{flex:1;min-width:0;font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-track-row.active-preview .ws-track-name{color:var(--accent);}
+.ws-track-dur{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;}
+.ws-track-row .ws-play-badge{width:18px;height:18px;font-size:9px;}
+.ws-tracklist-state{font-size:10.5px;color:rgba(240,235,227,.68);text-align:center;padding:14px 8px;}
 
 /* Slide 6 Top 5 */
 .ws-top5-list{display:flex;flex-direction:column;gap:8px;}
@@ -1011,8 +1115,12 @@ select.finput option{background:var(--s2);}
 /* Slide 7 Artists & Age */
 .ws-podium-lite{display:flex;flex-direction:column;gap:8px;}
 .ws-artist-hero{background:linear-gradient(135deg,rgba(201,169,110,.16),rgba(17,17,17,.88));border:1px solid rgba(201,169,110,.42);border-radius:14px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.ws-artist-23{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.ws-artist-mini{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:9px 11px;}
+.ws-artist-hero-r{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.ws-artist-hero-name{font-family:'DM Serif Display',serif;font-size:23px;color:var(--accent);line-height:1.1;margin-top:2px;overflow-wrap:anywhere;}
+.ws-artist-23{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+.ws-artist-mini{background:rgba(17,17,17,.8);border:1px solid var(--border);border-radius:12px;padding:9px 11px;min-width:0;display:flex;flex-direction:column;}
+.ws-artist-mini-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.ws-artist-mini .ws-fact-v{overflow-wrap:anywhere;}
 .ws-age-card{background:linear-gradient(155deg,rgba(201,169,110,.16) 0%,rgba(17,17,17,.9) 55%,rgba(14,12,10,.94) 100%);border:1px solid rgba(232,213,176,.32);border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:13px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);}
 .ws-age-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
 .ws-age-num-wrap{display:flex;align-items:baseline;gap:7px;}
@@ -1039,7 +1147,7 @@ select.finput option{background:var(--s2);}
   .ws-duo-u1,.ws-duo-u2{transform:scaleX(0);animation:wsBarX .95s var(--ws-spring) .35s forwards;}
 }
 .ws-duo-affinity{display:flex;align-items:center;justify-content:space-between;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.32);border-radius:14px;padding:13px 16px;}
-.ws-duo-disc{background:rgba(17,17,17,.84);border:1px solid rgba(232,213,176,.2);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;position:relative;}
+.ws-duo-disc{background:rgba(17,17,17,.84);border:1px solid rgba(232,213,176,.2);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;}
 .ws-duo-bridge{flex-direction:row;align-items:center;gap:12px;padding:13px 14px;}
 .ws-duo-cov{border-radius:7px;object-fit:cover;background:#1a1714;border:1px solid rgba(232,213,176,.28);box-shadow:0 6px 18px rgba(0,0,0,.55);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'DM Serif Display',serif;color:var(--accent);}
 .ws-duo-cov-lg{width:64px;height:64px;font-size:20px;}
@@ -1047,6 +1155,24 @@ select.finput option{background:var(--s2);}
 .ws-duo-cov img{width:100%;height:100%;object-fit:cover;display:block;}
 .ws-duo-sig-top{display:flex;align-items:center;gap:10px;}
 .ws-duo-title{font-family:'DM Serif Display',serif;color:var(--accent);line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.ws-duo-slide{gap:10px;}
+.ws-duo-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;}
+.ws-duo-sig{padding:10px 10px;gap:6px;}
+.ws-duo-sig .ws-duo-sig-top{gap:7px;align-items:flex-start;}
+.ws-duo-sig .ws-fact-k{letter-spacing:1px;line-height:1.25;overflow-wrap:anywhere;}
+.ws-duo-sig .ws-play-badge{width:18px;height:18px;font-size:9px;margin-top:1px;}
+.ws-duo-artist{font-size:10px;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-duo-extra{margin-top:auto;padding-top:6px;border-top:1px solid rgba(232,213,176,.12);display:flex;flex-direction:column;gap:3px;font-size:9px;line-height:1.3;color:rgba(240,235,227,.74);font-variant-numeric:tabular-nums;}
+.ws-duo-cmp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 5px;overflow-wrap:anywhere;}
+.ws-duo-share{font-size:8px;line-height:1.2;padding:1px 6px;border-radius:100px;background:rgba(232,213,176,.1);border:1px solid rgba(232,213,176,.22);color:var(--accent);white-space:nowrap;}
+.ws-duo-share.is-pure{background:rgba(201,169,110,.18);border-color:rgba(201,169,110,.46);color:var(--accent2);}
+.ws-duo-peak{color:var(--muted);font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-height:700px){
+  .ws-duo-slide{gap:8px;}
+  .ws-duo-split{padding:11px 13px;}
+  .ws-duo-affinity{padding:10px 13px;}
+  .ws-duo-bridge{padding:10px 12px;}
+}
 
 /* Slide 9 Archetype */
 .ws-arch-frame{width:min(230px,60vw);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(232,213,176,.34);box-shadow:0 18px 46px rgba(0,0,0,.78);position:relative;background:#0a0a0a;}
@@ -5629,6 +5755,130 @@ function wrappedHeroBanner(year, plays) {
   </div>`;
 }
 
+function _computeWrappedSlide3Extras(plays, vinylMap, monthlyCounts, sortedDays, MF, MS, formatShortDate) {
+  const monthVinylCounts = Array.from({ length: 12 }, () => new Map());
+  const monthFallbackMeta = Array.from({ length: 12 }, () => new Map());
+  plays.forEach(p => {
+    const mIdx = new Date(p.ts).getMonth();
+    if (mIdx < 0 || mIdx > 11) return;
+    const mc = monthVinylCounts[mIdx];
+    mc.set(p.vinylId, (mc.get(p.vinylId) || 0) + 1);
+    if (!monthFallbackMeta[mIdx].has(p.vinylId)) {
+      monthFallbackMeta[mIdx].set(p.vinylId, { album: p.album || '', artist: p.artist || '' });
+    }
+  });
+
+  const monthlyTops = Array.from({ length: 12 }, (_, i) => {
+    const mc = monthVinylCounts[i];
+    let bestVid = null;
+    let bestCnt = 0;
+    mc.forEach((cnt, vid) => {
+      if (cnt > bestCnt) {
+        bestCnt = cnt;
+        bestVid = vid;
+      }
+    });
+    let topAlbum = null;
+    if (bestVid !== null && bestCnt > 0) {
+      const v = vinylMap.get(bestVid);
+      const fb = monthFallbackMeta[i].get(bestVid);
+      topAlbum = {
+        album: v?.album || fb?.album || '',
+        artist: v?.artist || fb?.artist || '',
+        cover: v?.cover || '',
+        count: bestCnt
+      };
+    }
+    return {
+      idx: i,
+      name: MF[i],
+      shortName: MS[i],
+      count: monthlyCounts[i] || 0,
+      topAlbum
+    };
+  });
+
+  let longestStreak = sortedDays.length ? 1 : 0;
+  let curStreak = longestStreak;
+  let bestStart = sortedDays.length >= 1 ? sortedDays[0] : '';
+  let bestEnd = sortedDays.length >= 1 ? sortedDays[0] : '';
+  let curStart = bestStart;
+  for (let i = 1; i < sortedDays.length; i++) {
+    const prev = new Date(sortedDays[i - 1] + 'T00:00:00');
+    const curr = new Date(sortedDays[i] + 'T00:00:00');
+    const diff = Math.round((curr - prev) / 86400000);
+    if (diff === 1) {
+      curStreak++;
+      if (curStreak > longestStreak) {
+        longestStreak = curStreak;
+        bestStart = curStart;
+        bestEnd = sortedDays[i];
+      }
+    } else {
+      curStreak = 1;
+      curStart = sortedDays[i];
+    }
+  }
+  const startLabel = bestStart ? formatShortDate(bestStart + 'T00:00:00') : '';
+  const endLabel = bestEnd ? formatShortDate(bestEnd + 'T00:00:00') : '';
+  const streakRange = {
+    startLabel,
+    endLabel,
+    label: !bestStart ? '' : (bestStart === bestEnd ? startLabel : `${startLabel} – ${endLabel}`)
+  };
+
+  const dayPlaysMap = new Map();
+  plays.forEach(p => {
+    const dayKey = p.ts.slice(0, 10);
+    if (!dayPlaysMap.has(dayKey)) dayPlaysMap.set(dayKey, []);
+    dayPlaysMap.get(dayKey).push(p);
+  });
+  let bestDayKey = '';
+  let bestDayPlays = [];
+  dayPlaysMap.forEach((arr, key) => {
+    if (arr.length > bestDayPlays.length) {
+      bestDayKey = key;
+      bestDayPlays = arr;
+    }
+  });
+  let bestDay = null;
+  if (bestDayKey && bestDayPlays.length) {
+    const dt = new Date(bestDayKey + 'T00:00:00');
+    const raw = dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const label = raw.charAt(0).toUpperCase() + raw.slice(1);
+    const shortDate = formatShortDate(bestDayKey + 'T00:00:00');
+    const dayAlbumsMap = new Map();
+    bestDayPlays.forEach(p => {
+      const v = vinylMap.get(p.vinylId);
+      const entry = dayAlbumsMap.get(p.vinylId) || {
+        album: v?.album || p.album || '',
+        artist: v?.artist || p.artist || '',
+        count: 0
+      };
+      entry.count++;
+      dayAlbumsMap.set(p.vinylId, entry);
+    });
+    const albums = [...dayAlbumsMap.values()].sort((a, b) => b.count - a.count);
+    bestDay = { label, shortDate, count: bestDayPlays.length, albums };
+  }
+
+  const firstPlay = {
+    album: plays[0].album,
+    artist: plays[0].artist,
+    dateLabel: formatShortDate(plays[0].ts),
+    cover: vinylMap.get(plays[0].vinylId)?.cover || ''
+  };
+  const lastP = plays[plays.length - 1];
+  const lastPlay = {
+    album: lastP.album,
+    artist: lastP.artist,
+    dateLabel: formatShortDate(lastP.ts),
+    cover: vinylMap.get(lastP.vinylId)?.cover || ''
+  };
+
+  return { monthlyTops, longestStreak, streakRange, bestDay, firstPlay, lastPlay };
+}
+
 function computeWrappedYearData(year) {
   const MF = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const MS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -5680,26 +5930,14 @@ function computeWrappedYearData(year) {
   monthlyCounts.forEach((c, i) => { if (c > monthlyCounts[topMonthIdx]) topMonthIdx = i; });
   const topMonth = { idx: topMonthIdx, name: MF[topMonthIdx], shortName: MS[topMonthIdx], count: monthlyCounts[topMonthIdx] };
 
-  // Longest streak in consecutive days
+  // Monthly tops, longest streak + range, bestDay, first & last play
   const sortedDays = [...activeDays].sort();
-  let longestStreak = sortedDays.length ? 1 : 0;
-  let curStreak = longestStreak;
-  for (let i = 1; i < sortedDays.length; i++) {
-    const prev = new Date(sortedDays[i - 1] + 'T00:00:00');
-    const curr = new Date(sortedDays[i] + 'T00:00:00');
-    const diff = Math.round((curr - prev) / 86400000);
-    if (diff === 1) { curStreak++; if (curStreak > longestStreak) longestStreak = curStreak; }
-    else curStreak = 1;
-  }
-
-  // First & last play
   const formatShortDate = ts => {
     const d = new Date(ts);
     return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   };
-  const firstPlay = { album: plays[0].album, artist: plays[0].artist, dateLabel: formatShortDate(plays[0].ts) };
-  const lastP = plays[plays.length - 1];
-  const lastPlay = { album: lastP.album, artist: lastP.artist, dateLabel: formatShortDate(lastP.ts) };
+  const { monthlyTops, longestStreak, streakRange, bestDay, firstPlay, lastPlay } =
+    _computeWrappedSlide3Extras(plays, vinylMap, monthlyCounts, sortedDays, MF, MS, formatShortDate);
 
   // Franjas horarias
   const topInFranja = ps => {
@@ -5747,6 +5985,42 @@ function computeWrappedYearData(year) {
         hours: ((count * dur) / 3600).toFixed(1),
       };
     });
+
+  const allAlbumsOrdered = [...vinylCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([vid, count]) => {
+      const v = vinylMap.get(vid) || {};
+      const dur = v.duration || 2520;
+      const seconds = count * dur;
+      return {
+        id: vid,
+        album: v.album || 'Álbum',
+        artist: v.artist || 'Artista',
+        cover: v.cover || '',
+        color: v.color || null,
+        count,
+        seconds,
+        grooveKm: Number(((count * dur / 2520) * 0.9).toFixed(1)),
+      };
+    });
+
+  const artistSecMap = new Map();
+  plays.forEach(p => {
+    const v = vinylMap.get(p.vinylId);
+    const dur = (v && v.duration) ? v.duration : 2520;
+    const artist = p.artist || (v && v.artist) || 'Artista';
+    const cur = artistSecMap.get(artist) || { artist, sec: 0, plays: 0 };
+    cur.sec += dur;
+    cur.plays += 1;
+    artistSecMap.set(artist, cur);
+  });
+  const artistMinutesOrdered = [...artistSecMap.values()]
+    .sort((a, b) => b.sec - a.sec || b.plays - a.plays)
+    .map(item => ({
+      artist: item.artist,
+      minutes: Math.round(item.sec / 60),
+      plays: item.plays,
+    }));
 
   const topArtists = enrichArtists(plays).slice(0, 5);
   const musicalAge = calcEdadMusical(plays, year);
@@ -5813,8 +6087,41 @@ function computeWrappedYearData(year) {
       const pure = sorted.find(([vid]) => !other.vMap.has(vid));
       const chosen = pure || sorted[0];
       if (!chosen) return null;
-      const v = vinylMap.get(chosen[0]);
-      return v ? { album: v.album, artist: v.artist, cover: v.cover || '', count: chosen[1], pure: !!pure } : null;
+      const vid = chosen[0];
+      const v = vinylMap.get(vid);
+      if (!v) return null;
+
+      const otherCount = other.vMap.get(vid) || 0;
+      const monthCounts = new Array(12).fill(0);
+      me.plays.forEach(p => {
+        if (p.vinylId === vid) {
+          const m = new Date(p.ts).getMonth();
+          if (!Number.isNaN(m) && m >= 0 && m < 12) monthCounts[m]++;
+        }
+      });
+      let bestM = 0;
+      let bestMCnt = -1;
+      for (let m = 0; m < 12; m++) {
+        if (monthCounts[m] > bestMCnt) {
+          bestMCnt = monthCounts[m];
+          bestM = m;
+        }
+      }
+      if (bestMCnt < 0) bestMCnt = 0;
+
+      const sharePct = Math.round((chosen[1] / Math.max(1, chosen[1] + otherCount)) * 100);
+      return {
+        album: v.album,
+        artist: v.artist,
+        cover: v.cover || '',
+        count: chosen[1],
+        pure: !!pure,
+        otherCount,
+        topMonthShort: MS[bestM],
+        topMonthName: MF[bestM],
+        topMonthCount: bestMCnt,
+        sharePct,
+      };
     };
     u1.exclusive = pickExclusive(u1, u2);
     u2.exclusive = pickExclusive(u2, u1);
@@ -5878,15 +6185,19 @@ function computeWrappedYearData(year) {
     totalHours: totalHoursNum.toFixed(1),
     grooveKm: grooveKmNum.toFixed(1),
     monthlyCounts,
+    monthlyTops,
     topMonth,
     longestStreak,
-    bestDay: topDay(plays),
+    streakRange,
+    bestDay,
     firstPlay,
     lastPlay,
     franjas,
     dominantFranja: franjas[dominantKey],
     topAlbums,
+    allAlbumsOrdered,
     topArtists,
+    artistMinutesOrdered,
     musicalAge,
     decades,
     decadeSamples,
@@ -6123,6 +6434,1191 @@ function stopWrappedAudio() {
   }
 }
 
+// ── SLIDE 2: EL AÑO EN CIFRAS + MAPA DE SURCO ────────────────
+const _WS_ORIGIN_PRESETS = [
+  { name: 'Madrid', lat: 40.4168, lon: -3.7038 },
+  { name: 'Barcelona', lat: 41.3874, lon: 2.1686 },
+  { name: 'Valencia', lat: 39.4699, lon: -0.3763 },
+  { name: 'Sevilla', lat: 37.3891, lon: -5.9845 },
+  { name: 'Bilbao', lat: 43.2630, lon: -2.9350 },
+  { name: 'Burgos', lat: 42.3439, lon: -3.6969 },
+  { name: 'Zaragoza', lat: 41.6488, lon: -0.8891 },
+  { name: 'Málaga', lat: 36.7213, lon: -4.4214 },
+  { name: 'A Coruña', lat: 43.3623, lon: -8.4115 },
+  { name: 'Valladolid', lat: 41.6523, lon: -4.7245 },
+  { name: 'Alicante', lat: 38.3452, lon: -0.4907 },
+  { name: 'Murcia', lat: 37.9922, lon: -1.1307 },
+  { name: 'Palma', lat: 39.5696, lon: 2.6502 },
+  { name: 'Lisboa', lat: 38.7223, lon: -9.1393 },
+];
+
+const _WS_DEST_CITIES = [
+  { name: 'Alcalá de Henares', lat: 40.4819, lon: -3.3635 },
+  { name: 'Aranjuez', lat: 40.0311, lon: -3.6025 },
+  { name: 'Toledo', lat: 39.8628, lon: -4.0273 },
+  { name: 'Segovia', lat: 40.9429, lon: -4.1088 },
+  { name: 'Guadalajara', lat: 40.6333, lon: -3.1667 },
+  { name: 'Ávila', lat: 40.6567, lon: -4.6812 },
+  { name: 'Sitges', lat: 41.2372, lon: 1.8059 },
+  { name: 'Tarragona', lat: 41.1189, lon: 1.2445 },
+  { name: 'Girona', lat: 41.9794, lon: 2.8214 },
+  { name: 'Miranda de Ebro', lat: 42.6865, lon: -2.9470 },
+  { name: 'Palencia', lat: 42.0096, lon: -4.5288 },
+  { name: 'Vitoria', lat: 42.8467, lon: -2.6716 },
+  { name: 'Logroño', lat: 42.4627, lon: -2.4450 },
+  { name: 'León', lat: 42.5987, lon: -5.5671 },
+  { name: 'Valladolid', lat: 41.6523, lon: -4.7245 },
+  { name: 'Salamanca', lat: 40.9701, lon: -5.6635 },
+  { name: 'Zaragoza', lat: 41.6488, lon: -0.8891 },
+  { name: 'Valencia', lat: 39.4699, lon: -0.3763 },
+  { name: 'Bilbao', lat: 43.2630, lon: -2.9350 },
+  { name: 'Santander', lat: 43.4623, lon: -3.8099 },
+  { name: 'Oviedo', lat: 43.3614, lon: -5.8593 },
+  { name: 'Sevilla', lat: 37.3891, lon: -5.9845 },
+  { name: 'Córdoba', lat: 37.8882, lon: -4.7794 },
+  { name: 'Granada', lat: 37.1773, lon: -3.5986 },
+  { name: 'Málaga', lat: 36.7213, lon: -4.4214 },
+  { name: 'Alicante', lat: 38.3452, lon: -0.4907 },
+  { name: 'Murcia', lat: 37.9922, lon: -1.1307 },
+  { name: 'Pamplona', lat: 42.8125, lon: -1.6458 },
+  { name: 'San Sebastián', lat: 43.3183, lon: -1.9812 },
+  { name: 'A Coruña', lat: 43.3623, lon: -8.4115 },
+  { name: 'Vigo', lat: 42.2406, lon: -8.7207 },
+  { name: 'Barcelona', lat: 41.3874, lon: 2.1686 },
+  { name: 'Oporto', lat: 41.1579, lon: -8.6291 },
+  { name: 'Lisboa', lat: 38.7223, lon: -9.1393 },
+  { name: 'Burdeos', lat: 44.8378, lon: -0.5792 },
+  { name: 'Toulouse', lat: 43.6047, lon: 1.4442 },
+  { name: 'Marsella', lat: 43.2965, lon: 5.3698 },
+  { name: 'Lyon', lat: 45.7640, lon: 4.8357 },
+  { name: 'París', lat: 48.8566, lon: 2.3522 },
+  { name: 'Niza', lat: 43.7102, lon: 7.2620 },
+  { name: 'Milán', lat: 45.4642, lon: 9.1900 },
+  { name: 'Ginebra', lat: 46.2044, lon: 6.1432 },
+  { name: 'Bruselas', lat: 50.8503, lon: 4.3517 },
+  { name: 'Londres', lat: 51.5072, lon: -0.1276 },
+  { name: 'Roma', lat: 41.9028, lon: 12.4964 },
+  { name: 'Ámsterdam', lat: 52.3676, lon: 4.9041 },
+  { name: 'Múnich', lat: 48.1351, lon: 11.5820 },
+  { name: 'Berlín', lat: 52.5200, lon: 13.4050 },
+  { name: 'Viena', lat: 48.2082, lon: 16.3738 },
+  { name: 'Praga', lat: 50.0755, lon: 14.4378 },
+];
+
+const _WS_MAP_PALETTE = ['#e8d5b0','#e0956a','#7faadc','#52c87a','#d47fa6','#f0c451','#6ec4c4','#b88ce8'];
+const _WS_FALLBACK_ORIGIN = { name: 'Madrid', lat: 40.4168, lon: -3.7038, fromIp: false };
+
+let _wsGeoOriginCache = null;
+let _wsGeoOriginInflight = null;
+const _wsRouteCache = new Map();
+let _wsManualOrigin = null;
+let _wsMapRenderSeq = 0;
+
+function _wsNormCity(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function _wsAlbumInitials(album, artist) {
+  const src = String(album || artist || 'V').trim();
+  const words = src.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return src.slice(0, 2).toUpperCase() || 'V';
+}
+
+function _wsFormatKmEs(km) {
+  return (Number(km) || 0).toFixed(1).replace('.', ',');
+}
+
+function _wsColorLuminance(hex) {
+  if (!hex || typeof hex !== 'string') return 0;
+  let c = hex.trim();
+  if (/^#[0-9a-fA-F]{3}$/.test(c)) {
+    c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  }
+  if (!/^#[0-9a-fA-F]{6}$/.test(c)) return 0;
+  const toLin = n => {
+    const s = n / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const r = toLin(parseInt(c.slice(1, 3), 16));
+  const g = toLin(parseInt(c.slice(3, 5), 16));
+  const b = toLin(parseInt(c.slice(5, 7), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function _wsHaversineKm(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function _wsGeodesicArc(o, d, count = 32) {
+  const rad = Math.PI / 180;
+  const deg = 180 / Math.PI;
+  const lat1 = o.lat * rad, lon1 = o.lon * rad;
+  const lat2 = d.lat * rad, lon2 = d.lon * rad;
+  const p1 = [Math.cos(lat1) * Math.cos(lon1), Math.cos(lat1) * Math.sin(lon1), Math.sin(lat1)];
+  const p2 = [Math.cos(lat2) * Math.cos(lon2), Math.cos(lat2) * Math.sin(lon2), Math.sin(lat2)];
+  const dot = Math.max(-1, Math.min(1, p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2]));
+  const omega = Math.acos(dot);
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    if (omega < 1e-6) {
+      pts.push({ lat: o.lat + (d.lat - o.lat) * t, lon: o.lon + (d.lon - o.lon) * t });
+    } else {
+      const s0 = Math.sin((1 - t) * omega) / Math.sin(omega);
+      const s1 = Math.sin(t * omega) / Math.sin(omega);
+      const x = s0 * p1[0] + s1 * p2[0];
+      const y = s0 * p1[1] + s1 * p2[1];
+      const z = s0 * p1[2] + s1 * p2[2];
+      pts.push({
+        lat: Math.atan2(z, Math.sqrt(x * x + y * y)) * deg,
+        lon: Math.atan2(y, x) * deg,
+      });
+    }
+  }
+  return pts;
+}
+
+function getWrappedGeoOrigin() {
+  if (_wsGeoOriginCache) return Promise.resolve(_wsGeoOriginCache);
+  if (_wsGeoOriginInflight) return _wsGeoOriginInflight;
+
+  _wsGeoOriginInflight = (async () => {
+    const ac = new AbortController();
+    const tid = setTimeout(() => ac.abort(), 3000);
+    try {
+      const res = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: ac.signal });
+      clearTimeout(tid);
+      if (!res.ok) throw new Error('geojs status ' + res.status);
+      const json = await res.json();
+      const lat = parseFloat(json?.latitude);
+      const lon = parseFloat(json?.longitude);
+      const city = String(json?.city || '').trim();
+      if (Number.isFinite(lat) && Number.isFinite(lon) && city) {
+        _wsGeoOriginCache = { name: city, lat, lon, fromIp: true };
+        return _wsGeoOriginCache;
+      }
+    } catch (_) {
+      clearTimeout(tid);
+    } finally {
+      _wsGeoOriginInflight = null;
+    }
+    _wsGeoOriginCache = { ..._WS_FALLBACK_ORIGIN };
+    return _wsGeoOriginCache;
+  })();
+
+  return _wsGeoOriginInflight;
+}
+
+function _getWrappedOriginOptions() {
+  const opts = [];
+  const seen = new Set();
+  if (_wsGeoOriginCache && _wsGeoOriginCache.name) {
+    const key = _wsNormCity(_wsGeoOriginCache.name);
+    seen.add(key);
+    opts.push({
+      name: _wsGeoOriginCache.name,
+      lat: _wsGeoOriginCache.lat,
+      lon: _wsGeoOriginCache.lon,
+      label: _wsGeoOriginCache.fromIp ? `${_wsGeoOriginCache.name} (detectada)` : _wsGeoOriginCache.name,
+    });
+  }
+  for (const c of _WS_ORIGIN_PRESETS) {
+    const key = _wsNormCity(c.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    opts.push({ name: c.name, lat: c.lat, lon: c.lon, label: c.name });
+  }
+  return opts;
+}
+
+function _getCurrentWrappedOrigin() {
+  if (_wsManualOrigin) return _wsManualOrigin;
+  if (_wsGeoOriginCache) return _wsGeoOriginCache;
+  return _WS_FALLBACK_ORIGIN;
+}
+
+function selectWrappedDestCity(origin, targetKm) {
+  const oNorm = _wsNormCity(origin.name);
+  const minHav = targetKm >= 6 ? 4 : 1.5;
+  const candidates = [];
+  for (const c of _WS_DEST_CITIES) {
+    const havKm = _wsHaversineKm(origin.lat, origin.lon, c.lat, c.lon);
+    if (havKm < minHav) continue;
+    if (_wsNormCity(c.name) === oNorm && havKm < 8) continue;
+    const estKm = havKm * 1.18;
+    candidates.push({ ...c, havKm, estKm });
+  }
+  if (!candidates.length) {
+    const fallback = { name: 'Toledo', lat: 39.8628, lon: -4.0273 };
+    const havKm = Math.max(1, _wsHaversineKm(origin.lat, origin.lon, fallback.lat, fallback.lon));
+    return { dest: { ...fallback, havKm, estKm: havKm * 1.18 }, isClosestCity: true };
+  }
+  let closest = candidates[0];
+  let best = candidates[0];
+  let bestDiff = Math.abs(best.estKm - targetKm);
+  for (let i = 1; i < candidates.length; i++) {
+    const cand = candidates[i];
+    if (cand.estKm < closest.estKm) closest = cand;
+    const diff = Math.abs(cand.estKm - targetKm);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = cand;
+    }
+  }
+  return { dest: best, isClosestCity: best.name === closest.name };
+}
+
+function _buildWrappedGroovePhrase(origin, dest, targetKm, isClosestCity) {
+  const kmFmt = _wsFormatKmEs(targetKm);
+  if (targetKm < dest.estKm * 0.7 && isClosestCity) {
+    return `${kmFmt} km: la aguja de tu vinilo ha recorrido casi el camino de ${origin.name} hacia ${dest.name} este año.`;
+  }
+  return `${kmFmt} km: la aguja de tu vinilo ha recorrido tanta distancia como un viaje ${origin.name} – ${dest.name} este año.`;
+}
+
+async function fetchWrappedOsrmRoute(o, d) {
+  const key = `${o.lat.toFixed(4)},${o.lon.toFixed(4)}->${d.lat.toFixed(4)},${d.lon.toFixed(4)}`;
+  if (_wsRouteCache.has(key)) return _wsRouteCache.get(key);
+
+  const url = `https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=simplified&geometries=geojson`;
+  const ac = new AbortController();
+  const tid = setTimeout(() => ac.abort(), 2500);
+  try {
+    const res = await fetch(url, { signal: ac.signal });
+    clearTimeout(tid);
+    if (res.ok) {
+      const json = await res.json();
+      const coords = json?.routes?.[0]?.geometry?.coordinates;
+      if (json?.code === 'Ok' && Array.isArray(coords) && coords.length >= 2) {
+        const pts = coords.map(pt => ({ lat: pt[1], lon: pt[0] }));
+        const out = { pts, isRoad: true };
+        _wsRouteCache.set(key, out);
+        return out;
+      }
+    }
+  } catch (_) {
+    clearTimeout(tid);
+  }
+  const fallback = { pts: _wsGeodesicArc(o, d, 32), isRoad: false };
+  _wsRouteCache.set(key, fallback);
+  return fallback;
+}
+
+function _wsLonToNormX(lon) {
+  return (lon + 180) / 360;
+}
+
+function _wsLatToNormY(lat) {
+  const cl = Math.max(-85.05112878, Math.min(85.05112878, lat));
+  const sin = Math.sin((cl * Math.PI) / 180);
+  return 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+}
+
+function _wsBuildAlbumSegments(d) {
+  const albums = Array.isArray(d?.allAlbumsOrdered) && d.allAlbumsOrdered.length
+    ? d.allAlbumsOrdered
+    : (Array.isArray(d?.topAlbums) ? d.topAlbums.map(al => ({
+        id: al.id,
+        album: al.album,
+        artist: al.artist,
+        color: al.color || null,
+        count: al.count,
+        grooveKm: Number((((al.count * (al.duration || 2520)) / 2520) * 0.9).toFixed(1)),
+      })) : []);
+
+  if (!albums.length) {
+    return [{ label: 'Escuchas del año', km: Number(d?.grooveKm) || 0, color: _WS_MAP_PALETTE[0] }];
+  }
+
+  const usedColors = new Set();
+  const baseList = albums.length <= 7 ? albums : albums.slice(0, 6);
+  baseList.forEach(al => {
+    if (al.color && _wsColorLuminance(al.color) >= 0.2) {
+      usedColors.add(String(al.color).trim().toLowerCase());
+    }
+  });
+
+  let paletteIdx = 0;
+  const pickColor = rawColor => {
+    if (rawColor && _wsColorLuminance(rawColor) >= 0.2) return rawColor;
+    for (let tries = 0; tries < _WS_MAP_PALETTE.length; tries++) {
+      const c = _WS_MAP_PALETTE[(paletteIdx + tries) % _WS_MAP_PALETTE.length];
+      if (!usedColors.has(c.toLowerCase())) {
+        paletteIdx = (paletteIdx + tries + 1) % _WS_MAP_PALETTE.length;
+        usedColors.add(c.toLowerCase());
+        return c;
+      }
+    }
+    const c = _WS_MAP_PALETTE[paletteIdx % _WS_MAP_PALETTE.length];
+    paletteIdx++;
+    return c;
+  };
+
+  if (albums.length <= 7) {
+    return albums.map(al => ({
+      label: al.album,
+      km: Number(al.grooveKm) || 0,
+      color: pickColor(al.color),
+    }));
+  }
+
+  const head = albums.slice(0, 6).map(al => ({
+    label: al.album,
+    km: Number(al.grooveKm) || 0,
+    color: pickColor(al.color),
+  }));
+  const restSec = albums.slice(6).reduce((acc, al) => acc + (al.seconds || (al.count * 2520) || 0), 0);
+  const restKm = restSec > 0
+    ? Number(((restSec / 2520) * 0.9).toFixed(1))
+    : Number(albums.slice(6).reduce((acc, al) => acc + (Number(al.grooveKm) || 0), 0).toFixed(1));
+  head.push({
+    label: 'Otros discos',
+    km: restKm,
+    color: pickColor(null),
+  });
+  return head;
+}
+
+function _wsSlicePolyline(xyPts, segments) {
+  if (!xyPts || xyPts.length < 2) return [];
+  const cum = [0];
+  for (let i = 1; i < xyPts.length; i++) {
+    const dx = xyPts[i].x - xyPts[i - 1].x;
+    const dy = xyPts[i].y - xyPts[i - 1].y;
+    cum.push(cum[i - 1] + Math.hypot(dx, dy));
+  }
+  const totalLen = cum[cum.length - 1];
+  if (totalLen <= 0.001) {
+    return [{ pts: xyPts, color: segments[0]?.color || '#e8d5b0' }];
+  }
+
+  const totalWeight = segments.reduce((acc, s) => acc + Math.max(0.01, s.km || 0), 0) || 1;
+  const pointAtDist = targetD => {
+    if (targetD <= 0) return { x: xyPts[0].x, y: xyPts[0].y };
+    if (targetD >= totalLen) return { x: xyPts[xyPts.length - 1].x, y: xyPts[xyPts.length - 1].y };
+    for (let i = 1; i < cum.length; i++) {
+      if (cum[i] >= targetD) {
+        const segLen = cum[i] - cum[i - 1];
+        const t = segLen > 0 ? (targetD - cum[i - 1]) / segLen : 0;
+        return {
+          x: xyPts[i - 1].x + (xyPts[i].x - xyPts[i - 1].x) * t,
+          y: xyPts[i - 1].y + (xyPts[i].y - xyPts[i - 1].y) * t,
+        };
+      }
+    }
+    return { x: xyPts[xyPts.length - 1].x, y: xyPts[xyPts.length - 1].y };
+  };
+
+  const out = [];
+  let accFrac = 0;
+  segments.forEach((seg, idx) => {
+    const f0 = accFrac;
+    const step = Math.max(0.01, seg.km || 0) / totalWeight;
+    accFrac = idx === segments.length - 1 ? 1 : Math.min(1, accFrac + step);
+    const d0 = f0 * totalLen;
+    const d1 = accFrac * totalLen;
+    if (d1 <= d0 + 0.01) return;
+    const pts = [pointAtDist(d0)];
+    for (let i = 1; i < cum.length - 1; i++) {
+      if (cum[i] > d0 && cum[i] < d1) pts.push({ x: xyPts[i].x, y: xyPts[i].y });
+    }
+    pts.push(pointAtDist(d1));
+    out.push({ pts, color: seg.color });
+  });
+  return out;
+}
+
+function _wsLabelPlacement(pt, otherPt, W, H) {
+  let anchor = pt.x >= otherPt.x ? 'start' : 'end';
+  let dx = anchor === 'start' ? 8 : -8;
+  if (pt.x > W - 78) { anchor = 'end'; dx = -8; }
+  else if (pt.x < 78) { anchor = 'start'; dx = 8; }
+
+  let dy = pt.y <= otherPt.y ? -9 : 14;
+  if (pt.y < 24) dy = 14;
+  else if (pt.y > H - 16) dy = -9;
+  return { anchor, dx, dy };
+}
+
+function _renderGrooveMapView(cardEl, d, origin, dest, isClosestCity, routeResult) {
+  if (!cardEl) return;
+  const wrap = cardEl.querySelector('.ws-map-wrap');
+  const tilesEl = cardEl.querySelector('.ws-map-tiles');
+  const svgEl = cardEl.querySelector('.ws-map-svg');
+  const phraseEl = cardEl.querySelector('.ws-map-phrase');
+  const legendEl = cardEl.querySelector('.ws-map-legend');
+  const badgeEl = cardEl.querySelector('.ws-map-badge');
+  if (!wrap || !tilesEl || !svgEl) return;
+
+  const targetKm = parseFloat(d?.grooveKm) || 0;
+  if (phraseEl) {
+    phraseEl.textContent = _buildWrappedGroovePhrase(origin, dest, targetKm, isClosestCity);
+  }
+
+  const W = wrap.clientWidth || Math.max(240, (cardEl.clientWidth || 320) - 32);
+  const H = wrap.clientHeight || 185;
+  const pts = (routeResult?.pts && routeResult.pts.length >= 2) ? routeResult.pts : _wsGeodesicArc(origin, dest, 32);
+
+  const normPts = pts.map(p => ({ nx: _wsLonToNormX(p.lon), ny: _wsLatToNormY(p.lat) }));
+  let minNX = Infinity, maxNX = -Infinity, minNY = Infinity, maxNY = -Infinity;
+  normPts.forEach(p => {
+    if (p.nx < minNX) minNX = p.nx;
+    if (p.nx > maxNX) maxNX = p.nx;
+    if (p.ny < minNY) minNY = p.ny;
+    if (p.ny > maxNY) maxNY = p.ny;
+  });
+
+  const usableW = W * 0.78;
+  const usableH = H * 0.78;
+  const spanX = Math.max(1e-6, maxNX - minNX);
+  const spanY = Math.max(1e-6, maxNY - minNY);
+  const zMaxX = Math.log2(usableW / (spanX * 256));
+  const zMaxY = Math.log2(usableH / (spanY * 256));
+  const z = Math.max(2, Math.min(15, Math.floor(Math.min(zMaxX, zMaxY))));
+
+  const worldPx = 256 * Math.pow(2, z);
+  const centerNX = (minNX + maxNX) / 2;
+  const centerNY = (minNY + maxNY) / 2;
+  const vpLeft = Math.round(centerNX * worldPx - W / 2);
+  const vpTop = Math.round(centerNY * worldPx - H / 2);
+
+  const nTiles = Math.pow(2, z);
+  const txMin = Math.floor(vpLeft / 256);
+  const txMax = Math.floor((vpLeft + W) / 256);
+  const tyMin = Math.floor(vpTop / 256);
+  const tyMax = Math.floor((vpTop + H) / 256);
+  const tileHtml = [];
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    if (ty < 0 || ty >= nTiles) continue;
+    for (let tx = txMin; tx <= txMax; tx++) {
+      const wx = ((tx % nTiles) + nTiles) % nTiles;
+      const left = tx * 256 - vpLeft;
+      const top = ty * 256 - vpTop;
+      const src = `https://a.basemaps.cartocdn.com/dark_all/${z}/${wx}/${ty}@2x.png`;
+      tileHtml.push(`<img src="${src}" alt="" loading="eager" style="left:${left}px;top:${top}px" onerror="this.style.display='none'">`);
+    }
+  }
+  tilesEl.innerHTML = tileHtml.join('');
+
+  const xyPts = normPts.map(p => ({
+    x: p.nx * worldPx - vpLeft,
+    y: p.ny * worldPx - vpTop,
+  }));
+  const fullPathD = 'M' + xyPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L');
+
+  const segments = _wsBuildAlbumSegments(d);
+  const sliced = _wsSlicePolyline(xyPts, segments);
+  const segPaths = sliced.map(seg => {
+    const dAttr = 'M' + seg.pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L');
+    return `<path d="${dAttr}" fill="none" stroke="${h(seg.color)}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }).join('');
+
+  const pStart = xyPts[0];
+  const pEnd = xyPts[xyPts.length - 1];
+  const lblStart = _wsLabelPlacement(pStart, pEnd, W, H);
+  const lblEnd = _wsLabelPlacement(pEnd, pStart, W, H);
+
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svgEl.innerHTML = `
+    <path d="${fullPathD}" fill="none" stroke="rgba(10,10,10,0.78)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${segPaths}
+    <g>
+      <circle cx="${pStart.x.toFixed(1)}" cy="${pStart.y.toFixed(1)}" r="8" fill="#e8d5b0" fill-opacity="0.18"/>
+      <circle cx="${pStart.x.toFixed(1)}" cy="${pStart.y.toFixed(1)}" r="4.2" fill="#e8d5b0" stroke="#0d0f12" stroke-width="1.5"/>
+      <circle cx="${pEnd.x.toFixed(1)}" cy="${pEnd.y.toFixed(1)}" r="8.5" fill="#c9a96e" fill-opacity="0.24"/>
+      <circle cx="${pEnd.x.toFixed(1)}" cy="${pEnd.y.toFixed(1)}" r="4.5" fill="#fff2d6" stroke="#0d0f12" stroke-width="1.5"/>
+    </g>
+    <g font-family="DM Mono, monospace" font-size="10" font-weight="500">
+      <text x="${(pStart.x + lblStart.dx).toFixed(1)}" y="${(pStart.y + lblStart.dy).toFixed(1)}" text-anchor="${lblStart.anchor}" fill="#e8d5b0" stroke="#0d0f12" stroke-width="3" paint-order="stroke">${h(origin.name)}</text>
+      <text x="${(pEnd.x + lblEnd.dx).toFixed(1)}" y="${(pEnd.y + lblEnd.dy).toFixed(1)}" text-anchor="${lblEnd.anchor}" fill="#fff2d6" stroke="#0d0f12" stroke-width="3" paint-order="stroke">${h(dest.name)}</text>
+    </g>`;
+
+  if (badgeEl) {
+    badgeEl.textContent = routeResult?.isRoad ? 'Ruta por carretera' : 'Arco geodésico';
+  }
+
+  if (legendEl) {
+    legendEl.innerHTML = segments.map(seg => `
+      <span class="ws-map-chip">
+        <span class="ws-map-chip-dot" style="background:${h(seg.color)}"></span>
+        <span class="ws-map-chip-txt">${h(seg.label)} · ${_wsFormatKmEs(seg.km)} km</span>
+      </span>`).join('');
+  }
+}
+
+function _populateOriginSelect(cardEl) {
+  const sel = cardEl?.querySelector('.ws-city-select');
+  if (!sel) return;
+  const cur = _getCurrentWrappedOrigin();
+  const curNorm = _wsNormCity(cur.name);
+  const opts = _getWrappedOriginOptions();
+  sel.innerHTML = opts.map(o => {
+    const selected = _wsNormCity(o.name) === curNorm ? ' selected' : '';
+    return `<option value="${h(o.name)}"${selected}>${h(o.label)}</option>`;
+  }).join('');
+}
+
+async function _initWrappedGrooveCard(cardEl) {
+  const d = _wsState?.data;
+  if (!cardEl || !d) return;
+  const seq = ++_wsMapRenderSeq;
+  const targetKm = parseFloat(d.grooveKm) || 0;
+
+  _populateOriginSelect(cardEl);
+  let origin = _getCurrentWrappedOrigin();
+  let match = selectWrappedDestCity(origin, targetKm);
+
+  const cachedKey = `${origin.lat.toFixed(4)},${origin.lon.toFixed(4)}->${match.dest.lat.toFixed(4)},${match.dest.lon.toFixed(4)}`;
+  const initialRoute = _wsRouteCache.get(cachedKey) || { pts: _wsGeodesicArc(origin, match.dest, 32), isRoad: false };
+  _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, initialRoute);
+
+  if (!_wsManualOrigin && !_wsGeoOriginCache) {
+    const geo = await getWrappedGeoOrigin();
+    if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
+    _populateOriginSelect(cardEl);
+    if (!_wsManualOrigin && _wsNormCity(geo.name) !== _wsNormCity(origin.name)) {
+      origin = geo;
+      match = selectWrappedDestCity(origin, targetKm);
+      const nextKey = `${origin.lat.toFixed(4)},${origin.lon.toFixed(4)}->${match.dest.lat.toFixed(4)},${match.dest.lon.toFixed(4)}`;
+      const nextInitial = _wsRouteCache.get(nextKey) || { pts: _wsGeodesicArc(origin, match.dest, 32), isRoad: false };
+      _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, nextInitial);
+    }
+  }
+
+  const route = await fetchWrappedOsrmRoute(origin, match.dest);
+  if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
+  _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, route);
+}
+
+function onWrappedOriginCityChange(cityName, selectEl) {
+  if (!_wsState.open) return;
+  const opts = _getWrappedOriginOptions();
+  const found = opts.find(o => o.name === cityName) || _WS_ORIGIN_PRESETS.find(o => o.name === cityName);
+  if (!found) return;
+  _wsManualOrigin = { name: found.name, lat: found.lat, lon: found.lon, fromIp: false };
+  const cardEl = selectEl ? selectEl.closest('.ws-metric-card') : document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek) .ws-metric-card[data-card-idx="2"]');
+  if (cardEl && cardEl.classList.contains('expanded')) {
+    _initWrappedGrooveCard(cardEl);
+  }
+}
+
+function toggleWrappedMetricCard(idx, cardEl, ev) {
+  if (!_wsState.open || performance.now() < _wsSuppressClickUntil) return;
+  if (!cardEl) return;
+  const target = ev?.target;
+  if (target && target.closest('.ws-metric-body, .ws-expand-list, .ws-map-wrap, .ws-map-legend, select')) return;
+  const slideEl = cardEl.closest('.ws-slide');
+  if (!slideEl) return;
+
+  const isAlreadyExpanded = cardEl.classList.contains('expanded');
+  const cards = slideEl.querySelectorAll('.ws-metric-card.expandable');
+  cards.forEach(c => {
+    c.classList.remove('expanded');
+    c.setAttribute('aria-expanded', 'false');
+    const body = c.querySelector('.ws-metric-body');
+    if (body) body.hidden = true;
+  });
+
+  if (isAlreadyExpanded) {
+    slideEl.classList.remove('has-expanded');
+    return;
+  }
+
+  cardEl.classList.add('expanded');
+  cardEl.setAttribute('aria-expanded', 'true');
+  const body = cardEl.querySelector('.ws-metric-body');
+  if (body) body.hidden = false;
+  slideEl.classList.add('has-expanded');
+
+  if (idx === 2) {
+    _initWrappedGrooveCard(cardEl);
+  }
+  requestAnimationFrame(() => {
+    if (cardEl.scrollIntoView) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+}
+
+function _renderSlide2AlbumsBody(d) {
+  const albums = Array.isArray(d?.allAlbumsOrdered) && d.allAlbumsOrdered.length
+    ? d.allAlbumsOrdered
+    : (Array.isArray(d?.topAlbums) ? d.topAlbums : []);
+  if (!albums.length) {
+    return '<div class="ws-exp-empty">Sin álbumes registrados este año.</div>';
+  }
+  const maxCnt = Math.max(1, albums[0].count || 1);
+  const rows = albums.map((al, i) => {
+    const pos = String(i + 1).padStart(2, '0');
+    const pct = Math.max(6, Math.round(((al.count || 0) / maxCnt) * 100));
+    const ini = _wsAlbumInitials(al.album, al.artist);
+    const covHtml = al.cover
+      ? `<img src="${h(al.cover)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="ws-exp-cov-fb" style="display:none">${h(ini)}</span>`
+      : `<span class="ws-exp-cov-fb">${h(ini)}</span>`;
+    return `
+      <div class="ws-exp-row">
+        <div class="ws-exp-pos">${pos}</div>
+        <div class="ws-exp-cov">${covHtml}</div>
+        <div class="ws-exp-info">
+          <div class="ws-exp-title">${h(al.album)}</div>
+          <div class="ws-exp-sub">${h(al.artist)}</div>
+          <div class="ws-exp-bar-t"><div class="ws-exp-bar-f" style="width:${pct}%"></div></div>
+        </div>
+        <div class="ws-exp-val">
+          <span class="ws-exp-cnt">${al.count}</span>
+          <span class="ws-exp-unit">${al.count === 1 ? 'escucha' : 'escuchas'}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `<div class="ws-expand-list" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()">${rows}</div>`;
+}
+
+function _renderSlide2ArtistsBody(d) {
+  const artists = Array.isArray(d?.artistMinutesOrdered) && d.artistMinutesOrdered.length
+    ? d.artistMinutesOrdered
+    : [];
+  if (!artists.length) {
+    return '<div class="ws-exp-empty">Sin artistas registrados este año.</div>';
+  }
+  const maxMin = Math.max(1, artists[0].minutes || 1);
+  const rows = artists.map((a, i) => {
+    const pos = String(i + 1).padStart(2, '0');
+    const pct = Math.max(6, Math.round(((a.minutes || 0) / maxMin) * 100));
+    return `
+      <div class="ws-exp-row">
+        <div class="ws-exp-pos">${pos}</div>
+        <div class="ws-exp-info">
+          <div class="ws-exp-title">${h(a.artist)}</div>
+          <div class="ws-exp-bar-t"><div class="ws-exp-bar-f" style="width:${pct}%"></div></div>
+        </div>
+        <div class="ws-exp-val">
+          <span class="ws-exp-cnt">${a.minutes} min</span>
+          <span class="ws-exp-unit">${a.plays} ${a.plays === 1 ? 'escucha' : 'escuchas'}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `<div class="ws-expand-list" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()">${rows}</div>`;
+}
+
+function _renderSlide2GrooveBody(d) {
+  const origin = _getCurrentWrappedOrigin();
+  const opts = _getWrappedOriginOptions();
+  const curNorm = _wsNormCity(origin.name);
+  const optionsHtml = opts.map(o => {
+    const sel = _wsNormCity(o.name) === curNorm ? ' selected' : '';
+    return `<option value="${h(o.name)}"${sel}>${h(o.label)}</option>`;
+  }).join('');
+
+  return `
+    <div class="ws-origin-row" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
+      <span class="ws-origin-lbl">Desde</span>
+      <select class="ws-city-select" aria-label="Ciudad de origen" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()" onchange="event.stopPropagation();onWrappedOriginCityChange(this.value, this)">
+        ${optionsHtml}
+      </select>
+    </div>
+    <div class="ws-map-phrase">Calculando trayecto de ${_wsFormatKmEs(d?.grooveKm)} km…</div>
+    <div class="ws-map-wrap" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()">
+      <div class="ws-map-tiles"></div>
+      <svg class="ws-map-svg" aria-hidden="true"></svg>
+      <span class="ws-map-badge">Cargando ruta…</span>
+    </div>
+    <div class="ws-map-legend" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()"></div>`;
+}
+
+function renderWrappedSlide2Totals(d) {
+  const hrsPrefix = d.hasEstimatedDuration ? '~' : '';
+  return `
+    <div class="ws-slide">
+      <div class="ws-kicker ws-stagger" style="--i:0">La aguja en movimiento</div>
+      <div class="ws-display ws-stagger" style="--i:1">El año en cifras</div>
+      <div class="ws-metric-stack">
+        <div class="ws-metric-card expandable ws-sheen ws-stagger" data-card-idx="0" aria-expanded="false" style="--i:2" onclick="event.stopPropagation();toggleWrappedMetricCard(0, this, event)">
+          <div class="ws-metric-head">
+            <div class="ws-metric-num" data-countup="${d.totalPlays}" data-dec="0" data-delay="0">0</div>
+            <div class="ws-metric-right">
+              <div>
+                <div class="ws-metric-lbl">Escuchas totales</div>
+                <div class="ws-metric-sub">${d.uniqueArtists} artistas distintos</div>
+              </div>
+              <span class="ws-metric-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="ws-metric-body" hidden onclick="event.stopPropagation()">
+            ${_renderSlide2AlbumsBody(d)}
+          </div>
+        </div>
+        <div class="ws-metric-card expandable ws-sheen ws-stagger" data-card-idx="1" aria-expanded="false" style="--i:3" onclick="event.stopPropagation();toggleWrappedMetricCard(1, this, event)">
+          <div class="ws-metric-head">
+            <div class="ws-metric-num" data-countup="${d.totalHours}" data-dec="1" data-prefix="${hrsPrefix}" data-delay="220">0</div>
+            <div class="ws-metric-right">
+              <div>
+                <div class="ws-metric-lbl">Horas girando</div>
+                <div class="ws-metric-sub">${d.hasEstimatedDuration ? 'Incluye duración estimada' : 'Tiempo real medido'}</div>
+              </div>
+              <span class="ws-metric-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="ws-metric-body" hidden onclick="event.stopPropagation()">
+            ${_renderSlide2ArtistsBody(d)}
+          </div>
+        </div>
+        <div class="ws-metric-card expandable ws-sheen ws-stagger" data-card-idx="2" aria-expanded="false" style="--i:4" onclick="event.stopPropagation();toggleWrappedMetricCard(2, this, event)">
+          <div class="ws-metric-head">
+            <div class="ws-metric-num" data-countup="${d.grooveKm}" data-dec="1" data-delay="440">0</div>
+            <div class="ws-metric-right">
+              <div>
+                <div class="ws-metric-lbl">Km de surco</div>
+                <div class="ws-metric-sub">Recorridos por la aguja</div>
+              </div>
+              <span class="ws-metric-chev" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="ws-metric-body" hidden onclick="event.stopPropagation()">
+            ${_renderSlide2GrooveBody(d)}
+          </div>
+        </div>
+      </div>
+      <div class="ws-pill-note ws-pulse-pill ws-stagger" style="--i:5">Sonó el ${d.collectionPct}% de tu estantería (${d.uniqueVinyls} de ${d.collectionTotal} discos)</div>
+    </div>`;
+}
+
+// ── SLIDE 3 & 5: DETALLE MENSUAL + TRACKLIST ITUNES ───────────
+function _wsInitials(text) {
+  return String(text || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+}
+
+function _wsJsArg(s) {
+  return h(String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r|\n/g, ' '));
+}
+
+function _wsCoverImgHtml(cover, title, wrapCls) {
+  const ini = _wsInitials(title);
+  return `<div class="${wrapCls}">` +
+    (cover
+      ? `<img src="${h(cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="ws-cov-fallback" style="display:none">${h(ini)}</span>`
+      : `<span class="ws-cov-fallback">${h(ini)}</span>`) +
+    `</div>`;
+}
+
+function renderWrappedMonthDetailHtml(m) {
+  if (!m) return '';
+  const playsWord = m.count === 1 ? 'escucha' : 'escuchas';
+  const head = `<div class="ws-md-head">
+    <span class="ws-md-month">${h(m.name)}</span>
+    <span class="ws-md-count">${m.count} ${playsWord}</span>
+  </div>`;
+  if (!m.count || !m.topAlbum) {
+    return `${head}<div class="ws-md-empty">Sin escuchas en ${h(m.name)}</div>`;
+  }
+  const ta = m.topAlbum;
+  const playBtn = `<button type="button" class="ws-month-play playable" aria-label="Escuchar avance de ${h(ta.album)}" onclick="event.stopPropagation();playWrappedPreviewFor('${_wsJsArg(ta.artist)}','${_wsJsArg(ta.album)}',this)">
+    <span class="ws-play-badge" aria-hidden="true">♪</span>
+  </button>`;
+  return `${head}
+    <div class="ws-md-album">
+      ${_wsCoverImgHtml(ta.cover, ta.album, 'ws-md-cov')}
+      <div class="ws-md-info">
+        <div class="ws-md-title">${h(ta.album)}</div>
+        <div class="ws-md-artist">${h(ta.artist)}</div>
+      </div>
+      <div class="ws-md-right">
+        <span class="ws-md-plays">${ta.count}×</span>
+        ${playBtn}
+      </div>
+    </div>`;
+}
+
+function selectWrappedMonth(idx, colEl) {
+  if (!_wsState.open || performance.now() < _wsSuppressClickUntil) return;
+  const m = _wsState.data?.monthlyTops?.[idx];
+  if (!m) return;
+  const pane = colEl?.closest('.ws-slide-pane')
+    || document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
+  if (!pane) return;
+
+  const cols = pane.querySelectorAll('.ws-eq-col');
+  cols.forEach((c, i) => c.classList.toggle('selected', colEl ? c === colEl : i === idx));
+
+  const detail = pane.querySelector('#wsMonthDetail');
+  if (detail) detail.innerHTML = renderWrappedMonthDetailHtml(m);
+}
+
+function buildWrappedSlide3Rhythm(d, top2) {
+  const MS = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+  const maxM = Math.max(1, ...d.monthlyCounts);
+  const barsHtml = d.monthlyCounts.map((cnt, i) => {
+    const pct = cnt ? Math.max(10, Math.round((cnt / maxM) * 100)) : 4;
+    const isPeak = i === d.topMonth.idx && cnt > 0;
+    return `<div class="ws-eq-col playable-bar ${isPeak ? 'selected' : ''}" onclick="event.stopPropagation();selectWrappedMonth(${i}, this)">
+      <div class="ws-eq-bar-wrap"><div class="ws-eq-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%;--m:${i}"></div></div>
+      <div class="ws-eq-lbl ${isPeak ? 'peak' : ''}">${MS[i]}</div>
+    </div>`;
+  }).join('');
+
+  const initialMonth = d.monthlyTops?.[d.topMonth.idx] || {
+    idx: d.topMonth.idx,
+    name: d.topMonth.name,
+    shortName: d.topMonth.shortName,
+    count: d.topMonth.count,
+    topAlbum: null
+  };
+
+  const streakDatesHtml = d.streakRange?.label
+    ? `<span class="ws-streak-dates">${h(d.streakRange.label)}</span>`
+    : '';
+  const bestDayAlbumsText = d.bestDay?.albums?.length
+    ? d.bestDay.albums.map(a => a.count > 1 ? `${a.album} ×${a.count}` : a.album).join(', ')
+    : '';
+  const recordHtml = d.bestDay
+    ? `<div class="ws-streak-rec">
+        <div><strong>Récord: ${d.bestDay.count}</strong> (${h(d.bestDay.shortDate || d.bestDay.label)})</div>
+        ${bestDayAlbumsText ? `<div class="ws-streak-albums">${h(bestDayAlbumsText)}</div>` : ''}
+      </div>`
+    : `<div class="ws-streak-rec">Constancia pura</div>`;
+
+  return {
+    id: 'rhythm',
+    duration: 14000,
+    musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
+    bgCss: 'radial-gradient(120% 90% at 15% 85%, rgba(201,169,110,.18) 0%, #0a0a0a 64%)',
+    render: () => `
+      <div class="ws-slide ws-rhythm-slide">
+        <div class="ws-kicker ws-stagger" style="--i:0">El pulso del calendario</div>
+        <div class="ws-display ws-stagger" style="--i:1">${h(d.topMonth.name)} fue tu mes cumbre</div>
+        <div class="ws-eq-card ws-stagger" style="--i:2">
+          <div class="ws-eq-bars">${barsHtml}</div>
+          <div id="wsMonthDetail" class="ws-month-detail">${renderWrappedMonthDetailHtml(initialMonth)}</div>
+        </div>
+        <div class="ws-facts-grid ws-rhythm-facts">
+          <div class="ws-fact-box ws-from-left" style="--i:3">
+            <div class="ws-fact-k">Racha máxima</div>
+            <div class="ws-streak-top">
+              <div class="ws-fact-v">${d.longestStreak} ${d.longestStreak === 1 ? 'día' : 'días'}</div>
+              ${streakDatesHtml}
+            </div>
+            ${recordHtml}
+          </div>
+          <div class="ws-fact-box ws-from-right" style="--i:4">
+            <div class="ws-fact-k">Primer & último</div>
+            <div class="ws-fl-list">
+              <div class="ws-fl-row">
+                ${_wsCoverImgHtml(d.firstPlay.cover, d.firstPlay.album, 'ws-fl-cov')}
+                <div class="ws-fl-meta">
+                  <span class="ws-fl-tag">1.º</span>
+                  <span class="ws-fl-album">${h(d.firstPlay.album)}</span>
+                </div>
+                <div class="ws-fl-date">${h(d.firstPlay.dateLabel)}</div>
+              </div>
+              <div class="ws-fl-row">
+                ${_wsCoverImgHtml(d.lastPlay.cover, d.lastPlay.album, 'ws-fl-cov')}
+                <div class="ws-fl-meta">
+                  <span class="ws-fl-tag">Último</span>
+                  <span class="ws-fl-album">${h(d.lastPlay.album)}</span>
+                </div>
+                <div class="ws-fl-date">${h(d.lastPlay.dateLabel)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`
+  };
+}
+
+const _wsTracklistCache = new Map();
+const _wsTracklistInflight = new Map();
+
+function _scoreItunesAlbumCandidate(item, nArtist, nAlbum) {
+  if (!item || !item.collectionId) return -1;
+  const ia = _normMusic(item.artistName);
+  const ic = _normMusic(item.collectionName);
+  let score = 0;
+  if (nArtist) {
+    if (ia === nArtist) score += 60;
+    else if (ia.includes(nArtist) || nArtist.includes(ia)) score += 45;
+  }
+  if (nAlbum) {
+    if (ic === nAlbum) score += 60;
+    else if (ic.includes(nAlbum) || nAlbum.includes(ic)) score += 40;
+  }
+  const tc = Number(item.trackCount || 0);
+  if (tc >= 5) score += 20;
+  else if (tc > 1) score += 10;
+  else if (tc === 1) score -= 22;
+
+  if (/\bsingle\b/.test(String(item.collectionName || '').toLowerCase()) && !/\bsingle\b/.test(nAlbum)) score -= 12;
+  if (/\b(karaoke|tribute|cover|instrumental)\b/.test(ic) && !/\b(karaoke|tribute|cover|instrumental)\b/.test(nAlbum)) score -= 40;
+  return score;
+}
+
+function _mapAndSortItunesTracks(rawTracks) {
+  return rawTracks
+    .filter(r => r && r.wrapperType === 'track' && r.trackName)
+    .map((r, idx) => ({
+      num: Number(r.trackNumber) || (idx + 1),
+      disc: Number(r.discNumber) || 1,
+      name: String(r.trackName || '').trim(),
+      durationMs: Number(r.trackTimeMillis) || 0,
+      previewUrl: String(r.previewUrl || '').trim()
+    }))
+    .sort((a, b) => (a.disc - b.disc) || (a.num - b.num));
+}
+
+function fetchItunesAlbumTracks(artist, album) {
+  const cleanArtist = String(artist || '').trim();
+  const cleanAlbum = String(album || '').trim();
+  if (!cleanArtist && !cleanAlbum) return Promise.resolve([]);
+
+  const nArtist = _normMusic(cleanArtist);
+  const nAlbum = _normMusic(cleanAlbum);
+  const key = `${nArtist}::${nAlbum}`;
+  if (_wsTracklistCache.has(key)) return Promise.resolve(_wsTracklistCache.get(key));
+  if (_wsTracklistInflight.has(key)) return _wsTracklistInflight.get(key);
+
+  const prom = (async () => {
+    try {
+      const term = `${cleanArtist} ${cleanAlbum}`.trim();
+      const albumUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=album&limit=8&country=ES`;
+      const albumRes = await fetch(albumUrl);
+      if (!albumRes.ok) return null;
+      const albumJson = await albumRes.json();
+      const candidates = Array.isArray(albumJson?.results) ? albumJson.results : [];
+
+      let bestAlbum = null;
+      let bestScore = -1;
+      for (const item of candidates) {
+        const sc = _scoreItunesAlbumCandidate(item, nArtist, nAlbum);
+        if (sc > bestScore) { bestScore = sc; bestAlbum = item; }
+      }
+
+      let tracks = [];
+      if (bestAlbum && bestAlbum.collectionId && bestScore >= 40) {
+        const lookupUrl = `https://itunes.apple.com/lookup?id=${encodeURIComponent(bestAlbum.collectionId)}&entity=song&country=ES`;
+        const lookupRes = await fetch(lookupUrl);
+        if (!lookupRes.ok) return null;
+        const lookupJson = await lookupRes.json();
+        const rows = Array.isArray(lookupJson?.results) ? lookupJson.results : [];
+        tracks = _mapAndSortItunesTracks(rows);
+      }
+
+      if (!tracks.length) {
+        const songUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=25&country=ES`;
+        const songRes = await fetch(songUrl);
+        if (!songRes.ok) return null;
+        const songJson = await songRes.json();
+        const songRows = Array.isArray(songJson?.results) ? songJson.results : [];
+        const matched = songRows.filter(r => {
+          if (!r || r.wrapperType !== 'track') return false;
+          const rc = _normMusic(r.collectionName);
+          const ra = _normMusic(r.artistName);
+          const albumMatch = nAlbum ? (rc === nAlbum || rc.includes(nAlbum) || nAlbum.includes(rc)) : true;
+          const artistMatch = nArtist ? (ra === nArtist || ra.includes(nArtist) || nArtist.includes(ra)) : true;
+          return albumMatch && artistMatch;
+        });
+        const pool = matched.length ? matched : songRows.filter(r => {
+          if (!r || r.wrapperType !== 'track' || !nAlbum) return false;
+          const rc = _normMusic(r.collectionName);
+          return rc === nAlbum || rc.includes(nAlbum) || nAlbum.includes(rc);
+        });
+        if (pool.length) {
+          const byCollection = new Map();
+          pool.forEach(r => {
+            const cKey = String(r.collectionId || _normMusic(r.collectionName));
+            if (!byCollection.has(cKey)) byCollection.set(cKey, []);
+            byCollection.get(cKey).push(r);
+          });
+          let bestGroup = [];
+          byCollection.forEach(grp => {
+            if (grp.length > bestGroup.length) bestGroup = grp;
+          });
+          tracks = _mapAndSortItunesTracks(bestGroup);
+        }
+      }
+
+      _wsTracklistCache.set(key, tracks);
+      return tracks;
+    } catch (_) {
+      return null;
+    } finally {
+      _wsTracklistInflight.delete(key);
+    }
+  })();
+
+  _wsTracklistInflight.set(key, prom);
+  return prom;
+}
+
+function _fmtWrappedTrackDuration(ms) {
+  const totalSec = Math.round((Number(ms) || 0) / 1000);
+  if (totalSec <= 0) return '';
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function _renderWrappedTracklistHtml(tracks, artist) {
+  if (tracks === null) {
+    return '<div class="ws-tracklist-state">No se pudieron cargar las pistas (sin conexión)</div>';
+  }
+  if (!tracks.length) {
+    return '<div class="ws-tracklist-state">No se encontraron pistas para este disco</div>';
+  }
+  const rowsHtml = tracks.map(t => {
+    const numStr = String(t.num).padStart(2, '0');
+    const durStr = _fmtWrappedTrackDuration(t.durationMs);
+    const hasPreview = !!t.previewUrl;
+    const isActive = hasPreview && t.previewUrl === _wsCurrentUrl;
+    const cls = ['ws-track-row', hasPreview ? 'playable' : '', isActive ? 'active-preview' : ''].filter(Boolean).join(' ');
+    const clickAttr = hasPreview
+      ? ` onclick="event.stopPropagation();playWrappedDirectTrack('${_wsJsArg(t.previewUrl)}','${_wsJsArg(t.name)}','${_wsJsArg(artist)}',this)"`
+      : '';
+    return `<div class="${cls}"${clickAttr}>
+      <span class="ws-track-num">${numStr}</span>
+      <span class="ws-track-name">${h(t.name)}</span>
+      ${durStr ? `<span class="ws-track-dur">${h(durStr)}</span>` : ''}
+      ${hasPreview ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
+    </div>`;
+  }).join('');
+  return `<div class="ws-tracklist-list">${rowsHtml}</div>`;
+}
+
+async function toggleWrappedTopAlbumTracks(triggerEl) {
+  if (!_wsState.open || performance.now() < _wsSuppressClickUntil) return;
+  const pane = triggerEl?.closest('.ws-slide-pane')
+    || document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
+  if (!pane) return;
+  const panel = pane.querySelector('#wsTopAlbumTracks');
+  const slide = pane.querySelector('.ws-slide');
+  const pill = pane.querySelector('.ws-tracklist-pill');
+  if (!panel) return;
+
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  if (slide) slide.classList.toggle('tracks-open', opening);
+  if (pill) {
+    pill.textContent = opening ? 'Ocultar pistas ▴' : '♪ Toca para ver las pistas ▾';
+    pill.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  }
+  if (!opening || panel.dataset.loaded === '1' || panel.dataset.loading === '1') return;
+
+  const top1 = _wsState.data?.topAlbums?.[0];
+  const artist = panel.dataset.artist || top1?.artist || '';
+  const album = panel.dataset.album || top1?.album || '';
+  panel.dataset.loading = '1';
+  panel.innerHTML = '<div class="ws-tracklist-state">Buscando pistas…</div>';
+
+  const tracks = await fetchItunesAlbumTracks(artist, album);
+  delete panel.dataset.loading;
+  if (!panel.isConnected || !_wsState.open) return;
+
+  if (Array.isArray(tracks)) panel.dataset.loaded = '1';
+  panel.innerHTML = _renderWrappedTracklistHtml(tracks, artist);
+}
+
+async function playWrappedDirectTrack(previewUrl, trackName, artist, rowEl) {
+  if (!_wsState.open || performance.now() < _wsSuppressClickUntil) return;
+  if (!previewUrl) return;
+
+  const pane = rowEl?.closest('.ws-slide-pane')
+    || document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
+  if (pane) {
+    pane.querySelectorAll('.playable.active-preview').forEach(el => el.classList.remove('active-preview'));
+  }
+  if (rowEl) rowEl.classList.add('active-preview');
+
+  const seq = ++_wsAudioSeq;
+  const el = _ensureWrappedAudioEl();
+  const collectionName = pane?.querySelector('#wsTopAlbumTracks')?.dataset.album
+    || _wsState.data?.topAlbums?.[0]?.album
+    || '';
+
+  _wsCurrentTrack = {
+    url: previewUrl,
+    trackName: String(trackName || '').trim(),
+    artistName: String(artist || '').trim(),
+    collectionName
+  };
+  _updateWrappedNowPlayingUI();
+
+  if (previewUrl === _wsCurrentUrl && el.getAttribute('src') === previewUrl) {
+    el.muted = _wsState.muted;
+    if (!_wsState.muted && el.paused) {
+      el.play().catch(() => {});
+    }
+    return;
+  }
+
+  if (_wsCurrentUrl && !el.paused) {
+    await _fadeWrappedAudioTo(0, 140);
+    if (!_wsState.open || seq !== _wsAudioSeq) return;
+  }
+
+  _wsCurrentUrl = previewUrl;
+  el.src = previewUrl;
+  el.muted = _wsState.muted;
+  el.volume = 0;
+  try { await el.play(); } catch (_) {}
+  if (!_wsState.open || seq !== _wsAudioSeq) return;
+  _updateWrappedNowPlayingUI();
+  if (!_wsState.muted) {
+    _fadeWrappedAudioTo(0.75, 320);
+  } else {
+    el.volume = 0.75;
+  }
+}
+
+function buildWrappedSlide5TopAlbum(top1) {
+  const discBg = top1?.color ? discBackground(top1.color) : '';
+  const discStyle = discBg ? `style="background:${discBg}"` : '';
+  const discCls = top1?.translucido ? 'ws-vinyl-disc translucido' : 'ws-vinyl-disc';
+  const initials = _wsInitials(top1?.album || '?');
+  const hasAlbum = !!(top1 && top1.album);
+  const triggerAttrs = hasAlbum
+    ? ' onclick="event.stopPropagation();toggleWrappedTopAlbumTracks(this)"'
+    : '';
+
+  return {
+    id: 'top-album',
+    duration: 15000,
+    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
+    bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.24), #0a0a0a 72%)',
+    render: () => `
+      <div class="ws-slide" style="align-items:center;position:relative">
+        <canvas id="wsTopAlbumCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+          <div class="ws-kicker ws-stagger" style="--i:0">Tu disco número uno</div>
+          <div class="ws-sleeve-stage${hasAlbum ? ' ws-top-album-trigger' : ''} ws-stagger" style="--i:1"${triggerAttrs}>
+            <div class="${discCls}" ${discStyle}><div class="ws-vinyl-sheen"></div><div class="ws-vinyl-label"></div></div>
+            <div class="ws-sleeve-cover">
+              ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ws-sleeve-fallback" style="display:none">${h(initials)}</div>` : `<div class="ws-sleeve-fallback">${h(initials)}</div>`}
+            </div>
+          </div>
+          <div class="ws-top-album-box${hasAlbum ? ' ws-top-album-trigger' : ''}"${triggerAttrs}>
+            <div class="ws-top-album-title ws-stagger" style="--i:2">${h(top1?.album || '—')}</div>
+            <div class="ws-top-album-artist ws-stagger" style="--i:3">${h(top1?.artist || '')}</div>
+            ${top1?.edition ? `<div class="ws-top-album-ed ws-stagger" style="--i:3">${h(top1.edition)}</div>` : ''}
+            <div class="ws-top-album-stats ws-stagger" style="--i:4">
+              <span><strong>${top1?.count || 0}</strong> escuchas (${top1?.pct || 0}%)</span>
+              <span>·</span>
+              <span><strong>${top1?.hours || '0.0'}</strong> h</span>
+            </div>
+            ${hasAlbum ? '<div class="ws-tracklist-pill ws-stagger" style="--i:5" role="button" aria-expanded="false">♪ Toca para ver las pistas ▾</div>' : ''}
+          </div>
+          ${hasAlbum ? `<div id="wsTopAlbumTracks" class="ws-tracklist-panel" data-artist="${h(top1.artist)}" data-album="${h(top1.album)}" hidden></div>` : ''}
+        </div>
+      </div>`,
+    onEnter: initWrappedTopAlbumSparks
+  };
+}
+
 // ── DIAPOSITIVAS DE WRAPPED STORIES ──────────────────────────
 function buildWrappedSlides(d) {
   const slides = [];
@@ -6151,82 +7647,17 @@ function buildWrappedSlides(d) {
   });
 
   // 2. Totales
-  const hrsPrefix = d.hasEstimatedDuration ? '~' : '';
   slides.push({
     id: 'totals',
     duration: 13000,
     musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
     bgCss: 'radial-gradient(110% 90% at 85% 12%, rgba(201,169,110,.22) 0%, #0a0a0a 65%)',
-    render: () => `
-      <div class="ws-slide">
-        <div class="ws-kicker ws-stagger" style="--i:0">La aguja en movimiento</div>
-        <div class="ws-display ws-stagger" style="--i:1">El año en cifras</div>
-        <div class="ws-metric-stack">
-          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:2">
-            <div class="ws-metric-num" data-countup="${d.totalPlays}" data-dec="0" data-delay="0">0</div>
-            <div>
-              <div class="ws-metric-lbl">Escuchas totales</div>
-              <div class="ws-metric-sub">${d.uniqueArtists} artistas distintos</div>
-            </div>
-          </div>
-          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:3">
-            <div class="ws-metric-num" data-countup="${d.totalHours}" data-dec="1" data-prefix="${hrsPrefix}" data-delay="220">0</div>
-            <div>
-              <div class="ws-metric-lbl">Horas girando</div>
-              <div class="ws-metric-sub">${d.hasEstimatedDuration ? 'Incluye duración estimada' : 'Tiempo real medido'}</div>
-            </div>
-          </div>
-          <div class="ws-metric-card ws-sheen ws-stagger" style="--i:4">
-            <div class="ws-metric-num" data-countup="${d.grooveKm}" data-dec="1" data-delay="440">0</div>
-            <div>
-              <div class="ws-metric-lbl">Km de surco</div>
-              <div class="ws-metric-sub">Recorridos por la aguja</div>
-            </div>
-          </div>
-        </div>
-        <div class="ws-pill-note ws-pulse-pill ws-stagger" style="--i:5">Sonó el ${d.collectionPct}% de tu estantería (${d.uniqueVinyls} de ${d.collectionTotal} discos)</div>
-      </div>`,
+    render: () => renderWrappedSlide2Totals(d),
     onEnter: runWrappedCountups
   });
 
   // 3. Ritmo del año
-  const MS = ['E','F','M','A','M','J','J','A','S','O','N','D'];
-  const maxM = Math.max(1, ...d.monthlyCounts);
-  const barsHtml = d.monthlyCounts.map((cnt, i) => {
-    const pct = cnt ? Math.max(10, Math.round((cnt / maxM) * 100)) : 4;
-    const isPeak = i === d.topMonth.idx && cnt > 0;
-    return `<div class="ws-eq-col">
-      <div class="ws-eq-bar-wrap"><div class="ws-eq-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%;--m:${i}"></div></div>
-      <div class="ws-eq-lbl ${isPeak ? 'peak' : ''}">${MS[i]}</div>
-    </div>`;
-  }).join('');
-
-  slides.push({
-    id: 'rhythm',
-    duration: 14000,
-    musicQuery: top2 ? { artist: top2.artist, album: top2.album } : null,
-    bgCss: 'radial-gradient(120% 90% at 15% 85%, rgba(201,169,110,.18) 0%, #0a0a0a 64%)',
-    render: () => `
-      <div class="ws-slide">
-        <div class="ws-kicker ws-stagger" style="--i:0">El pulso del calendario</div>
-        <div class="ws-display ws-stagger" style="--i:1">${h(d.topMonth.name)} fue tu mes cumbre</div>
-        <div class="ws-eq-card ws-stagger" style="--i:2">
-          <div class="ws-eq-bars">${barsHtml}</div>
-        </div>
-        <div class="ws-facts-grid">
-          <div class="ws-fact-box ws-from-left" style="--i:3">
-            <div class="ws-fact-k">Racha máxima</div>
-            <div class="ws-fact-v">${d.longestStreak} ${d.longestStreak === 1 ? 'día' : 'días'}</div>
-            <div class="ws-fact-s">${d.bestDay ? `Récord: ${d.bestDay.count} en un día` : 'Constancia pura'}</div>
-          </div>
-          <div class="ws-fact-box ws-from-right" style="--i:4">
-            <div class="ws-fact-k">Primer & último</div>
-            <div class="ws-fact-v" style="font-size:14px">${h(d.firstPlay.album)}</div>
-            <div class="ws-fact-s">${h(d.firstPlay.dateLabel)} → ${h(d.lastPlay.album)} (${h(d.lastPlay.dateLabel)})</div>
-          </div>
-        </div>
-      </div>`
-  });
+  slides.push(buildWrappedSlide3Rhythm(d, top2));
 
   // 4. Tu hora del día
   const dom = d.dominantFranja;
@@ -6274,39 +7705,8 @@ function buildWrappedSlides(d) {
   // 5. Álbum del año (funda + disco deslizándose con color y translucidez reales)
   const discBg = top1?.color ? discBackground(top1.color) : '';
   const discStyle = discBg ? `style="background:${discBg}"` : '';
-  const discCls = top1?.translucido ? 'ws-vinyl-disc translucido' : 'ws-vinyl-disc';
-  const initials = String(top1?.album || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
-
-  slides.push({
-    id: 'top-album',
-    duration: 15000,
-    musicQuery: top1 ? { artist: top1.artist, album: top1.album } : null,
-    bgCss: 'radial-gradient(circle at 50% 35%, rgba(201,169,110,.24), #0a0a0a 72%)',
-    render: () => `
-      <div class="ws-slide" style="align-items:center;position:relative">
-        <canvas id="wsTopAlbumCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
-        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
-          <div class="ws-kicker ws-stagger" style="--i:0">Tu disco número uno</div>
-          <div class="ws-sleeve-stage ws-stagger" style="--i:1">
-            <div class="${discCls}" ${discStyle}><div class="ws-vinyl-sheen"></div><div class="ws-vinyl-label"></div></div>
-            <div class="ws-sleeve-cover">
-              ${top1?.cover ? `<img src="${h(top1.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="ws-sleeve-fallback" style="display:none">${h(initials)}</div>` : `<div class="ws-sleeve-fallback">${h(initials)}</div>`}
-            </div>
-          </div>
-          <div class="ws-top-album-box">
-            <div class="ws-top-album-title ws-stagger" style="--i:2">${h(top1?.album || '—')}</div>
-            <div class="ws-top-album-artist ws-stagger" style="--i:3">${h(top1?.artist || '')}</div>
-            ${top1?.edition ? `<div class="ws-top-album-ed ws-stagger" style="--i:3">${h(top1.edition)}</div>` : ''}
-            <div class="ws-top-album-stats ws-stagger" style="--i:4">
-              <span><strong>${top1?.count || 0}</strong> escuchas (${top1?.pct || 0}%)</span>
-              <span>·</span>
-              <span><strong>${top1?.hours || '0.0'}</strong> h</span>
-            </div>
-          </div>
-        </div>
-      </div>`,
-    onEnter: initWrappedTopAlbumSparks
-  });
+  const initials = _wsInitials(top1?.album || '?');
+  slides.push(buildWrappedSlide5TopAlbum(top1));
 
   // 6. Top 5 Álbumes
   const maxAl = Math.max(1, d.topAlbums[0]?.count || 1);
@@ -6359,30 +7759,62 @@ function buildWrappedSlides(d) {
         ? 'Equilibrio dorado entre clásicos atemporales y sonido moderno.'
         : 'Pulso contemporáneo con la mirada puesta en las últimas décadas.';
 
-  const topArtistAlbum = d.topAlbums.find(x => x.artist === a1[0]);
+  const findArtistTopAlbum = (pool, artistName) => (artistName && artistName !== '—')
+    ? ((pool || []).find(x => x.artist === artistName)?.album || '')
+    : '';
+  const topArtistAlbumName = findArtistTopAlbum(d.allAlbumsOrdered || d.topAlbums, a1[0]);
+
   slides.push({
     id: 'artists-age',
     duration: 14000,
-    musicQuery: a1[0] && a1[0] !== '—' ? { artist: a1[0], album: topArtistAlbum?.album || '' } : null,
+    musicQuery: a1[0] && a1[0] !== '—' ? { artist: a1[0], album: topArtistAlbumName } : null,
     bgCss: 'radial-gradient(110% 90% at 90% 85%, rgba(201,169,110,.17), #0a0a0a 68%)',
-    render: () => `
+    render: () => {
+      const albumPool = d.allAlbumsOrdered || d.topAlbums || [];
+      const a1Album = findArtistTopAlbum(albumPool, a1[0]);
+      const a2Album = a2 ? findArtistTopAlbum(albumPool, a2[0]) : '';
+      const a3Album = a3 ? findArtistTopAlbum(albumPool, a3[0]) : '';
+      const hasA1 = !!(a1[0] && a1[0] !== '—');
+      const a1Click = hasA1
+        ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${_wsJsArg(a1[0])}','${_wsJsArg(a1Album)}',this)"`
+        : '';
+
+      const renderMiniArtist = (item, rank, albumName, animCls, idx) => {
+        const hasArt = !!(item && item[0] && item[0] !== '—');
+        const clickAttr = hasArt
+          ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${_wsJsArg(item[0])}','${_wsJsArg(albumName)}',this)"`
+          : '';
+        return `<div class="ws-artist-mini ${hasArt ? 'playable ' : ''}${animCls}" style="--i:${idx}"${clickAttr}>
+          <div class="ws-artist-mini-top">
+            <div class="ws-fact-k">#${rank}</div>
+            ${hasArt ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
+          </div>
+          <div class="ws-fact-v" style="font-size:15px">${h(item?.[0] || '—')}</div>
+          <div class="ws-fact-s">${item ? item[1] + ' escuchas' : ''}</div>
+        </div>`;
+      };
+
+      return `
       <div class="ws-slide">
         <div class="ws-kicker ws-stagger" style="--i:0">Voces & épocas</div>
         <div class="ws-display ws-stagger" style="--i:1">Tus artistas</div>
         <div class="ws-podium-lite">
-          <div class="ws-artist-hero ws-sheen ws-stagger" style="--i:2">
-            <div>
+          <div class="ws-artist-hero ${hasA1 ? 'playable active-preview ' : ''}ws-sheen ws-stagger" style="--i:2"${a1Click}>
+            <div style="min-width:0;flex:1">
               <div class="ws-fact-k">#1 del año</div>
-              <div style="font-family:'DM Serif Display',serif;font-size:23px;color:var(--accent);line-height:1.1;margin-top:2px">${h(a1[0])}</div>
+              <div class="ws-artist-hero-name">${h(a1[0])}</div>
             </div>
-            <div style="text-align:right">
-              <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent2);line-height:1" data-countup="${a1[1]}" data-dec="0" data-delay="180">0</div>
-              <div class="ws-fact-k">escuchas</div>
+            <div class="ws-artist-hero-r">
+              <div style="text-align:right">
+                <div style="font-family:'DM Serif Display',serif;font-size:26px;color:var(--accent2);line-height:1" data-countup="${a1[1]}" data-dec="0" data-delay="180">0</div>
+                <div class="ws-fact-k">escuchas</div>
+              </div>
+              ${hasA1 ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
             </div>
           </div>
           ${(a2 || a3) ? `<div class="ws-artist-23">
-            <div class="ws-artist-mini ws-from-left" style="--i:3"><div class="ws-fact-k">#2</div><div class="ws-fact-v" style="font-size:15px">${h(a2?.[0] || '—')}</div><div class="ws-fact-s">${a2 ? a2[1] + ' escuchas' : ''}</div></div>
-            <div class="ws-artist-mini ws-from-right" style="--i:4"><div class="ws-fact-k">#3</div><div class="ws-fact-v" style="font-size:15px">${h(a3?.[0] || '—')}</div><div class="ws-fact-s">${a3 ? a3[1] + ' escuchas' : ''}</div></div>
+            ${renderMiniArtist(a2, 2, a2Album, 'ws-from-left', 3)}
+            ${renderMiniArtist(a3, 3, a3Album, 'ws-from-right', 4)}
           </div>` : ''}
         </div>
         <div class="ws-age-card ws-sheen ws-stagger" style="--i:5">
@@ -6401,7 +7833,8 @@ function buildWrappedSlides(d) {
           <div class="ws-age-phrase">${agePhrase}</div>
           ${decBar ? `<div class="ws-decades">${decBar}</div><div class="ws-dec-grid">${decChips}</div>` : ''}
         </div>
-      </div>`,
+      </div>`;
+    },
     onEnter: runWrappedCountups
   });
 
@@ -6412,9 +7845,42 @@ function buildWrappedSlides(d) {
       const ini = String(item?.album || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
       return `<div class="ws-duo-cov ${sizeCls}">${item?.cover ? `<img src="${h(item.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none">${h(ini)}</span>` : `<span>${h(ini)}</span>`}</div>`;
     };
-    const u1Click = u1.exclusive ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${h(u1.exclusive.artist).replace(/'/g, '&#39;')}','${h(u1.exclusive.album).replace(/'/g, '&#39;')}',this)"` : '';
-    const u2Click = u2.exclusive ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${h(u2.exclusive.artist).replace(/'/g, '&#39;')}','${h(u2.exclusive.album).replace(/'/g, '&#39;')}',this)"` : '';
-    const bridgeClick = sharedTopVinyl ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${h(sharedTopVinyl.artist).replace(/'/g, '&#39;')}','${h(sharedTopVinyl.album).replace(/'/g, '&#39;')}',this)"` : '';
+    const bridgeClick = sharedTopVinyl
+      ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${_wsJsArg(sharedTopVinyl.artist)}','${_wsJsArg(sharedTopVinyl.album)}',this)"`
+      : '';
+
+    const renderDuoSig = (uMe, uOther, animCls) => {
+      const ex = uMe.exclusive;
+      const clickAttr = ex
+        ? ` onclick="event.stopPropagation();playWrappedPreviewFor('${_wsJsArg(ex.artist)}','${_wsJsArg(ex.album)}',this)"`
+        : '';
+      const otherCnt = ex && typeof ex.otherCount === 'number' ? ex.otherCount : 0;
+      const sharePct = ex
+        ? (typeof ex.sharePct === 'number' ? ex.sharePct : Math.round((ex.count / Math.max(1, ex.count + otherCnt)) * 100))
+        : 0;
+      const shareText = ex ? (ex.pure ? '100% suyo' : `${sharePct}% suyo`) : '';
+      const topMonthShort = ex?.topMonthShort || '';
+      const topMonthCount = ex && typeof ex.topMonthCount === 'number' ? ex.topMonthCount : 0;
+      return `<div class="ws-duo-disc ws-duo-sig ${ex ? 'playable ' : ''}${animCls}" style="--i:5"${clickAttr}>
+        <div class="ws-duo-sig-top">
+          ${duoCovHtml(ex, 'ws-duo-cov-sm')}
+          <div style="flex:1;min-width:0">
+            <div class="ws-fact-k">Sello de ${h(uMe.name)}</div>
+            <div class="ws-fact-s" style="font-size:10px;margin-top:3px">${ex ? ex.count + ' escuchas' : '—'}</div>
+          </div>
+          ${ex ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
+        </div>
+        <div class="ws-duo-title" style="font-size:15px">${h(ex?.album || '—')}</div>
+        ${ex?.artist ? `<div class="ws-fact-s ws-duo-artist">${h(ex.artist)}</div>` : ''}
+        ${ex ? `<div class="ws-duo-extra">
+          <div class="ws-duo-cmp">
+            <span>${ex.count}× ${h(uMe.name)} · ${otherCnt}× ${h(uOther.name)}</span>
+            <span class="ws-duo-share${ex.pure ? ' is-pure' : ''}">${h(shareText)}</span>
+          </div>
+          ${topMonthShort ? `<div class="ws-duo-peak">Mes top: ${h(topMonthShort)} (${topMonthCount}×)</div>` : ''}
+        </div>` : ''}
+      </div>`;
+    };
 
     slides.push({
       id: 'duo',
@@ -6423,7 +7889,7 @@ function buildWrappedSlides(d) {
       bgImg: './IMG/wrapped/wrapped-archetype-duo.webp',
       bgCss: 'radial-gradient(circle at 50% 45%, rgba(127,170,220,.14), #0a0a0a 72%)',
       render: () => `
-        <div class="ws-slide">
+        <div class="ws-slide ws-duo-slide">
           <div class="ws-kicker ws-stagger" style="--i:0">A cuatro manos</div>
           <div class="ws-display ws-stagger" style="--i:1">En estéreo</div>
           <div class="ws-duo-split ws-stagger" style="--i:2">
@@ -6452,31 +7918,9 @@ function buildWrappedSlides(d) {
             </div>
             <span class="ws-play-badge" aria-hidden="true">♪</span>
           </div>` : ''}
-          <div class="ws-facts-grid" style="gap:10px">
-            <div class="ws-duo-disc ${u1.exclusive ? 'playable ' : ''}ws-from-left" style="--i:5"${u1Click}>
-              <div class="ws-duo-sig-top">
-                ${duoCovHtml(u1.exclusive, 'ws-duo-cov-sm')}
-                <div style="flex:1;min-width:0">
-                  <div class="ws-fact-k">Sello de ${h(u1.name)}</div>
-                  <div class="ws-fact-s" style="font-size:10px;margin-top:3px">${u1.exclusive ? u1.exclusive.count + ' escuchas' : '—'}</div>
-                </div>
-                ${u1.exclusive ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
-              </div>
-              <div class="ws-duo-title" style="font-size:15.5px">${h(u1.exclusive?.album || '—')}</div>
-              ${u1.exclusive?.artist ? `<div class="ws-fact-s" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(u1.exclusive.artist)}</div>` : ''}
-            </div>
-            <div class="ws-duo-disc ${u2.exclusive ? 'playable ' : ''}ws-from-right" style="--i:5"${u2Click}>
-              <div class="ws-duo-sig-top">
-                ${duoCovHtml(u2.exclusive, 'ws-duo-cov-sm')}
-                <div style="flex:1;min-width:0">
-                  <div class="ws-fact-k">Sello de ${h(u2.name)}</div>
-                  <div class="ws-fact-s" style="font-size:10px;margin-top:3px">${u2.exclusive ? u2.exclusive.count + ' escuchas' : '—'}</div>
-                </div>
-                ${u2.exclusive ? '<span class="ws-play-badge" aria-hidden="true">♪</span>' : ''}
-              </div>
-              <div class="ws-duo-title" style="font-size:15.5px">${h(u2.exclusive?.album || '—')}</div>
-              ${u2.exclusive?.artist ? `<div class="ws-fact-s" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(u2.exclusive.artist)}</div>` : ''}
-            </div>
+          <div class="ws-facts-grid ws-duo-grid">
+            ${renderDuoSig(u1, u2, 'ws-from-left')}
+            ${renderDuoSig(u2, u1, 'ws-from-right')}
           </div>
         </div>`,
       onEnter: runWrappedCountups
@@ -7296,6 +8740,7 @@ function _bindWrappedEventsOnce() {
   dlg.addEventListener('close', () => cleanupWrappedStory());
 
   let pDownX = 0, pDownY = 0, pDownTime = 0, activeDrag = false;
+  let pStartScrollTop = 0, pInScrollable = false;
   let peekSide = 0, curPane = null, peekPane = null, curBg = null, peekBg = null;
 
   const dropPeek = () => {
@@ -7345,6 +8790,8 @@ function _bindWrappedEventsOnce() {
     peekBg = null;
     curPane = document.querySelector('#wstoryStage .ws-slide-pane:not(.ws-pane-exit):not(.ws-pane-peek)');
     curBg = document.querySelector('#wstoryBgSlides .wstory-bg-slide.cur');
+    pStartScrollTop = curPane ? curPane.scrollTop : 0;
+    pInScrollable = !!(target && target.closest('.ws-expand-list, .ws-tracklist-list'));
   };
 
   const onDragMove = (x, y, cancelNative) => {
@@ -7442,7 +8889,7 @@ function _bindWrappedEventsOnce() {
 
     if (wasDrag) _wsSuppressClickUntil = performance.now() + 260;
 
-    if (!wasDrag && dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+    if (!wasDrag && !pInScrollable && pStartScrollTop <= 2 && (!curPane || curPane.scrollTop <= 2) && dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.3) {
       closeWrappedStory();
       return;
     }
@@ -7571,6 +9018,7 @@ function closeWrappedStory() {
 
 function cleanupWrappedStory() {
   _wsState.open = false;
+  _wsMapRenderSeq++;
   _hideWrappedNudge();
   _clearTransientPanes();
   if (_wsPlatterTimer) { clearTimeout(_wsPlatterTimer); _wsPlatterTimer = null; }
