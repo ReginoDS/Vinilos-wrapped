@@ -2546,15 +2546,35 @@ select.finput option{background:var(--s2);}
 .ws-poster-map-box {
   position: relative;
   width: 100%;
-  height: 172px;
+  aspect-ratio: 320 / 172;
   border-radius: 11px;
   overflow: hidden;
   border: 1px solid rgba(232, 213, 176, .24);
-  background: #0c0e13;
+  background: #0b0d12;
   margin: 4px 0 7px;
 }
 
+.ws-poster-map-tiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ws-poster-map-tiles img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  filter: invert(93%) hue-rotate(180deg) brightness(80%) contrast(108%) saturate(42%);
+  opacity: .92;
+  user-select: none;
+  pointer-events: none;
+}
+
 .ws-poster-map-svg {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: block;
@@ -2564,6 +2584,7 @@ select.finput option{background:var(--s2);}
   position: absolute;
   left: 7px;
   top: 7px;
+  z-index: 2;
   padding: 2px 7px;
   border-radius: 100px;
   background: rgba(10, 12, 16, .84);
@@ -2727,13 +2748,21 @@ select.finput option{background:var(--s2);}
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(232, 213, 176, .2);
-  background: #0c0e13;
+  background: #0b0d12;
   margin-bottom: 6px;
 }
 
-.ws-poster-trilogy-map svg {
+.ws-poster-trilogy-map-canvas {
+  position: relative;
   width: 100%;
-  height: 82px;
+  aspect-ratio: 320 / 88;
+  overflow: hidden;
+  background: #0b0d12;
+}
+
+.ws-poster-trilogy-map-canvas svg {
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
@@ -9140,6 +9169,7 @@ let _wsGeoOriginInflight = null;
 const _wsRouteCache = new Map();
 const _wsRevGeoCache = new Map();
 const _wsDestRingCache = new Map();
+const _wsRoadTableCache = new Map();
 let _wsManualOrigin = null;
 let _wsUseIpOrigin = false;
 let _wsMapRenderSeq = 0;
@@ -9169,6 +9199,7 @@ let _wsMapView = {
   origin: null,
   dest: null,
   isRoad: false,
+  routeDistanceKm: 0,
   userMoved: false,
   lastW: 0,
   lastH: 0,
@@ -9355,6 +9386,61 @@ function _wsDestMinHavKm(targetKm) {
   return t >= 25 ? Math.max(8, t * 0.25) : Math.max(4, t * 0.25);
 }
 
+function _wsSelectBestByMetric(candidates, targetKm, kmKey) {
+  if (!candidates || !candidates.length) return null;
+  const getKm = c => Number(c?.[kmKey]) || 0;
+  const strictTol = kmKey === 'roadKm' ? 0.12 : 0.15;
+  const wideTol = kmKey === 'roadKm' ? 0.22 : 0.28;
+  const safeTarget = Math.max(1, Number(targetKm) || 1);
+
+  const ringStrict = candidates.filter(c => {
+    const km = getKm(c);
+    return km >= (1 - strictTol) * safeTarget && km <= (1 + strictTol) * safeTarget;
+  });
+  if (ringStrict.length) {
+    let winner = ringStrict[0];
+    for (let i = 1; i < ringStrict.length; i++) {
+      const cand = ringStrict[i];
+      const popDiff = (cand.pop || 0) - (winner.pop || 0);
+      if (popDiff > 0 || (popDiff === 0 && Math.abs(getKm(cand) - safeTarget) < Math.abs(getKm(winner) - safeTarget))) {
+        winner = cand;
+      }
+    }
+    return winner;
+  }
+
+  const ringWide = candidates.filter(c => {
+    const km = getKm(c);
+    return km >= (1 - wideTol) * safeTarget && km <= (1 + wideTol) * safeTarget;
+  });
+  if (ringWide.length) {
+    const scoreWide = c => Math.log10(Math.max(10000, c.pop || 10000)) - (Math.abs(getKm(c) - safeTarget) / safeTarget) * 12;
+    let winner = ringWide[0];
+    let bestScore = scoreWide(winner);
+    for (let i = 1; i < ringWide.length; i++) {
+      const cand = ringWide[i];
+      const sc = scoreWide(cand);
+      if (sc > bestScore || (sc === bestScore && Math.abs(getKm(cand) - safeTarget) < Math.abs(getKm(winner) - safeTarget))) {
+        bestScore = sc;
+        winner = cand;
+      }
+    }
+    return winner;
+  }
+
+  let best = candidates[0];
+  let bestDiff = Math.abs(getKm(best) - safeTarget);
+  for (let i = 1; i < candidates.length; i++) {
+    const cand = candidates[i];
+    const diff = Math.abs(getKm(cand) - safeTarget);
+    if (diff < bestDiff || (diff === bestDiff && (cand.pop || 0) > (best.pop || 0))) {
+      bestDiff = diff;
+      best = cand;
+    }
+  }
+  return best;
+}
+
 function selectWrappedDestCity(origin, targetKm) {
   const oNorm = _wsNormCity(origin?.name);
   const minHav = _wsDestMinHavKm(targetKm);
@@ -9377,55 +9463,125 @@ function selectWrappedDestCity(origin, targetKm) {
     if (candidates[i].estKm < closest.estKm) closest = candidates[i];
   }
 
-  const pickLargestPop = list => {
-    let winner = list[0];
-    for (let i = 1; i < list.length; i++) {
-      const cand = list[i];
-      const popDiff = (cand.pop || 0) - (winner.pop || 0);
-      if (popDiff > 0 || (popDiff === 0 && Math.abs(cand.estKm - targetKm) < Math.abs(winner.estKm - targetKm))) {
-        winner = cand;
-      }
-    }
-    return winner;
-  };
-
-  const ringPrimary = candidates.filter(c => c.estKm >= 0.62 * targetKm && c.estKm <= 1.38 * targetKm);
-  if (ringPrimary.length) {
-    const best = pickLargestPop(ringPrimary);
-    return { dest: best, isClosestCity: best.name === closest.name };
-  }
-
-  const ringSecondary = candidates.filter(c => c.estKm >= 0.42 * targetKm && c.estKm <= 1.75 * targetKm);
-  if (ringSecondary.length) {
-    const best = pickLargestPop(ringSecondary);
-    return { dest: best, isClosestCity: best.name === closest.name };
-  }
-
-  let best = candidates[0];
-  let bestDiff = Math.abs(best.estKm - targetKm);
-  for (let i = 1; i < candidates.length; i++) {
-    const cand = candidates[i];
-    const diff = Math.abs(cand.estKm - targetKm);
-    if (diff < bestDiff || (diff === bestDiff && (cand.pop || 0) > (best.pop || 0))) {
-      bestDiff = diff;
-      best = cand;
-    }
-  }
+  const best = _wsSelectBestByMetric(candidates, targetKm, 'estKm');
   return { dest: best, isClosestCity: best.name === closest.name };
 }
 
-async function findWrappedDestCityLive(origin, targetKm) {
+function _wsCollectLocalDestCandidates(origin, targetKm, maxCount = 12) {
+  const oNorm = _wsNormCity(origin?.name);
+  const minHav = _wsDestMinHavKm(targetKm);
+  const safeTarget = Math.max(1, Number(targetKm) || 1);
+  const all = [];
+  for (const c of _WS_DEST_CITIES) {
+    if (_wsNormCity(c.name) === oNorm) continue;
+    const havKm = _wsHaversineKm(origin.lat, origin.lon, c.lat, c.lon);
+    if (havKm < minHav) continue;
+    all.push({ ...c, havKm, estKm: havKm * 1.22 });
+  }
+  const inBand = all.filter(c => c.estKm >= 0.55 * safeTarget && c.estKm <= 1.55 * safeTarget)
+    .sort((a, b) => Math.abs(a.estKm - safeTarget) - Math.abs(b.estKm - safeTarget));
+  if (inBand.length >= maxCount) return inBand.slice(0, maxCount);
+
+  const used = new Set(inBand.map(c => _wsNormCity(c.name)));
+  const rest = all.filter(c => !used.has(_wsNormCity(c.name)))
+    .sort((a, b) => Math.abs(a.estKm - safeTarget) - Math.abs(b.estKm - safeTarget));
+  return inBand.concat(rest).slice(0, maxCount);
+}
+
+async function _wsFetchRoadTableKm(origin, candidates) {
+  if (!origin || !Array.isArray(candidates) || !candidates.length) return null;
+  const coords = [origin, ...candidates].map(p => `${Number(p.lon).toFixed(4)},${Number(p.lat).toFixed(4)}`).join(';');
+  const url = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=distance`;
+  const ac = new AbortController();
+  const tid = setTimeout(() => ac.abort(), 3000);
+  try {
+    const res = await fetch(url, { signal: ac.signal });
+    clearTimeout(tid);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const row = json?.distances?.[0];
+    if (json?.code !== 'Ok' || !Array.isArray(row) || row.length < candidates.length + 1) return null;
+    return candidates.map((c, idx) => {
+      const meters = row[idx + 1];
+      if (!Number.isFinite(meters) || meters <= 0) return null;
+      const roadKm = meters / 1000;
+      if (c.havKm > 20 && roadKm > c.havKm * 2.5) return null;
+      return roadKm;
+    });
+  } catch (_) {
+    clearTimeout(tid);
+    return null;
+  }
+}
+
+async function selectWrappedDestCityByRoad(origin, targetKm, extraCandidates = []) {
   if (!origin || !Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) return null;
+  const safeTarget = Number(targetKm) || 0;
+  if (safeTarget <= 0) return null;
+
+  const extraList = Array.isArray(extraCandidates) ? extraCandidates : [];
+  const cacheKey = `${origin.lat.toFixed(2)},${origin.lon.toFixed(2)}::${Math.round(safeTarget / 5)}::${extraList.length ? 'live:' + extraList.map(c => _wsNormCity(c.name)).slice(0, 4).join(',') : 'local'}`;
+  if (_wsRoadTableCache.has(cacheKey)) return _wsRoadTableCache.get(cacheKey);
+
+  const rawPool = [..._wsCollectLocalDestCandidates(origin, safeTarget, 12), ...extraList];
+  const pool = [];
+  const oNorm = _wsNormCity(origin.name);
+  const minHav = _wsDestMinHavKm(safeTarget);
+
+  for (const cand of rawPool) {
+    if (!cand || !Number.isFinite(cand.lat) || !Number.isFinite(cand.lon)) continue;
+    const cNorm = _wsNormCity(cand.name);
+    if (!cNorm || cNorm === oNorm) continue;
+    const havKm = Number.isFinite(cand.havKm) ? cand.havKm : _wsHaversineKm(origin.lat, origin.lon, cand.lat, cand.lon);
+    if (havKm < minHav) continue;
+
+    const dupIdx = pool.findIndex(p => _wsNormCity(p.name) === cNorm || _wsHaversineKm(p.lat, p.lon, cand.lat, cand.lon) < 15);
+    const enriched = { ...cand, havKm, estKm: cand.estKm || havKm * 1.22 };
+    if (dupIdx >= 0) {
+      if ((enriched.pop || 0) > (pool[dupIdx].pop || 0)) pool[dupIdx] = enriched;
+    } else {
+      pool.push(enriched);
+    }
+    if (pool.length >= 14) break;
+  }
+
+  if (!pool.length) {
+    _wsRoadTableCache.set(cacheKey, null);
+    return null;
+  }
+
+  const roadKms = await _wsFetchRoadTableKm(origin, pool);
+  if (!roadKms) return null;
+
+  const valid = [];
+  for (let i = 0; i < pool.length; i++) {
+    const rKm = roadKms[i];
+    if (!Number.isFinite(rKm) || rKm <= 0) continue;
+    valid.push({ ...pool[i], roadKm: rKm, estKm: rKm, isRoadTable: true });
+  }
+  if (!valid.length) return null;
+
+  let closest = valid[0];
+  for (let i = 1; i < valid.length; i++) {
+    if (valid[i].roadKm < closest.roadKm) closest = valid[i];
+  }
+  const best = _wsSelectBestByMetric(valid, safeTarget, 'roadKm');
+  const result = best ? { dest: best, isClosestCity: best.name === closest.name } : null;
+  _wsRoadTableCache.set(cacheKey, result);
+  return result;
+}
+
+async function findWrappedDestCandidatesLive(origin, targetKm) {
+  if (!origin || !Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) return [];
   const tKm = Number(targetKm) || 0;
-  if (tKm <= 0) return null;
+  if (tKm <= 0) return [];
 
   const cacheKey = `${origin.lat.toFixed(1)},${origin.lon.toFixed(1)},${Math.round(tKm / 10)}`;
   if (_wsDestRingCache.has(cacheKey)) return _wsDestRingCache.get(cacheKey);
 
-  const gcTarget = Math.max(15, tKm / 1.22);
-  const minGc = Math.max(10, Math.round(gcTarget * 0.65));
-  const maxGc = Math.min(2500, Math.max(45, Math.round(gcTarget * 1.35)));
-  if (minGc >= maxGc) return null;
+  const minGc = Math.max(10, Math.round(tKm / 1.48));
+  const maxGc = Math.min(2500, Math.max(45, Math.round(tKm / 0.90)));
+  if (minGc >= maxGc) return [];
 
   const sparql = `SELECT ?place ?placeLabel (MAX(?pop) AS ?population) (SAMPLE(?lat) AS ?lat) (SAMPLE(?lon) AS ?lon) WHERE {
   SERVICE wikibase:around {
@@ -9435,7 +9591,7 @@ async function findWrappedDestCityLive(origin, targetKm) {
     bd:serviceParam wikibase:distance ?dist .
   }
   FILTER(?dist >= ${minGc} && ?dist <= ${maxGc})
-  VALUES ?type { wd:Q515 wd:Q1549591 wd:Q5119 wd:Q1637706 wd:Q494721 }
+  VALUES ?type { wd:Q515 wd:Q1549591 wd:Q5119 wd:Q1637706 wd:Q494721 wd:Q1749269 }
   ?place wdt:P31 ?type .
   ?place wdt:P1082 ?pop .
   FILTER(?pop > 30000)
@@ -9445,7 +9601,7 @@ async function findWrappedDestCityLive(origin, targetKm) {
 }
 GROUP BY ?place ?placeLabel
 ORDER BY DESC(?population)
-LIMIT 10`;
+LIMIT 12`;
 
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
   const ac = new AbortController();
@@ -9456,13 +9612,13 @@ LIMIT 10`;
       signal: ac.signal,
     });
     clearTimeout(tid);
-    if (!res.ok) return null;
+    if (!res.ok) return [];
     const json = await res.json();
     const bindings = Array.isArray(json?.results?.bindings) ? json.results.bindings : [];
     const oNorm = _wsNormCity(origin.name);
     const minHav = _wsDestMinHavKm(tKm);
 
-    let best = null;
+    const out = [];
     for (const row of bindings) {
       const name = String(row?.placeLabel?.value || '').trim();
       if (!name || /^Q\d+$/i.test(name)) continue;
@@ -9475,45 +9631,48 @@ LIMIT 10`;
 
       const havKm = _wsHaversineKm(origin.lat, origin.lon, lat, lon);
       if (havKm < minHav || havKm < minGc * 0.9 || havKm > maxGc * 1.05) continue;
-      const estKm = havKm * 1.22;
+      if (out.some(p => _wsNormCity(p.name) === _wsNormCity(name) || _wsHaversineKm(p.lat, p.lon, lat, lon) < 12)) continue;
 
-      if (!best || pop > best.pop) {
-        best = { name, lat, lon, pop, havKm, estKm };
-      }
+      out.push({ name, lat, lon, pop, havKm, estKm: havKm * 1.22 });
+      if (out.length >= 6) break;
     }
 
-    _wsDestRingCache.set(cacheKey, best);
-    return best;
+    out.sort((a, b) => (b.pop || 0) - (a.pop || 0));
+    _wsDestRingCache.set(cacheKey, out);
+    return out;
   } catch (_) {
     clearTimeout(tid);
-    return null;
+    return [];
   }
+}
+
+async function findWrappedDestCityLive(origin, targetKm) {
+  const list = await findWrappedDestCandidatesLive(origin, targetKm);
+  return list[0] || null;
 }
 
 function _isBetterWrappedDest(liveDest, currentMatch, targetKm) {
   if (!liveDest) return false;
   const cur = currentMatch?.dest;
   if (!cur) return true;
+
+  const liveIsRoad = Number.isFinite(liveDest.roadKm);
+  const curIsRoad = Number.isFinite(cur.roadKm);
+  if (liveIsRoad && !curIsRoad) return true;
+  if (!liveIsRoad && curIsRoad) return false;
+
   if (_wsNormCity(liveDest.name) === _wsNormCity(cur.name)) return false;
   if (_wsHaversineKm(liveDest.lat, liveDest.lon, cur.lat, cur.lon) < 10) return false;
 
-  const inPrimary = km => km >= 0.62 * targetKm && km <= 1.38 * targetKm;
-  const inSecondary = km => km >= 0.42 * targetKm && km <= 1.75 * targetKm;
-
-  const liveInP = inPrimary(liveDest.estKm);
-  const curInP = inPrimary(cur.estKm);
-  if (liveInP && !curInP) return true;
-  if (!liveInP && curInP) return false;
-
-  const liveInS = inSecondary(liveDest.estKm);
-  const curInS = inSecondary(cur.estKm);
-  if (liveInS && !curInS) return true;
-  if (!liveInS && curInS) return false;
-
-  if (liveInP || liveInS) {
-    return (liveDest.pop || 0) > (cur.pop || 0);
-  }
-  return Math.abs(liveDest.estKm - targetKm) < Math.abs(cur.estKm - targetKm);
+  const chosen = _wsSelectBestByMetric(
+    [
+      { ...cur, _tag: 'cur' },
+      { ...liveDest, _tag: 'live' },
+    ],
+    targetKm,
+    (liveIsRoad && curIsRoad) ? 'roadKm' : 'estKm'
+  );
+  return chosen?._tag === 'live';
 }
 
 function _buildWrappedGroovePhrase(origin, dest, targetKm, isClosestCity) {
@@ -9536,10 +9695,12 @@ async function fetchWrappedOsrmRoute(o, d) {
     clearTimeout(tid);
     if (res.ok) {
       const json = await res.json();
-      const coords = json?.routes?.[0]?.geometry?.coordinates;
+      const route0 = json?.routes?.[0];
+      const coords = route0?.geometry?.coordinates;
       if (json?.code === 'Ok' && Array.isArray(coords) && coords.length >= 2) {
         const pts = coords.map(pt => ({ lat: pt[1], lon: pt[0] }));
-        const out = { pts, isRoad: true };
+        const distanceKm = Number(route0?.distance || 0) / 1000;
+        const out = { pts, isRoad: true, distanceKm };
         _wsRouteCache.set(key, out);
         return out;
       }
@@ -9547,7 +9708,7 @@ async function fetchWrappedOsrmRoute(o, d) {
   } catch (_) {
     clearTimeout(tid);
   }
-  const fallback = { pts: _wsGeodesicArc(o, d, 32), isRoad: false };
+  const fallback = { pts: _wsGeodesicArc(o, d, 32), isRoad: false, distanceKm: 0 };
   _wsRouteCache.set(key, fallback);
   return fallback;
 }
@@ -9932,7 +10093,11 @@ function _drawWrappedMapFrame(cardEl) {
     ${hitPaths.join('')}`;
 
   if (badgeEl) {
-    badgeEl.textContent = _wsMapView.isRoad ? 'Ruta por carretera' : 'Arco geodésico';
+    badgeEl.textContent = _wsMapView.isRoad
+      ? (_wsMapView.routeDistanceKm > 0
+          ? `Ruta por carretera · ${Math.round(_wsMapView.routeDistanceKm)} km`
+          : 'Ruta por carretera')
+      : 'Arco geodésico';
     badgeEl.hidden = _wsMapView.activeSegIdx >= 0;
   }
 }
@@ -10310,6 +10475,7 @@ function _renderGrooveMapView(cardEl, d, origin, dest, isClosestCity, routeResul
   _wsMapView.origin = origin;
   _wsMapView.dest = dest;
   _wsMapView.isRoad = !!routeResult?.isRoad;
+  _wsMapView.routeDistanceKm = Number(routeResult?.distanceKm) || 0;
 
   if (opts.resetCamera || !_wsMapView.userMoved) {
     _wsMapView.z = fitZ;
@@ -10362,31 +10528,52 @@ async function _initWrappedGrooveCard(cardEl, opts = {}) {
     }
   }
 
-  const livePromise = findWrappedDestCityLive(origin, targetKm);
+  const roadLocalPromise = selectWrappedDestCityByRoad(origin, targetKm, []);
+  const liveCandsPromise = findWrappedDestCandidatesLive(origin, targetKm);
+
+  const roadLocalMatch = await roadLocalPromise;
+  if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
+  if (roadLocalMatch && roadLocalMatch.dest && _isBetterWrappedDest(roadLocalMatch.dest, match, targetKm)) {
+    match = roadLocalMatch;
+    const roadKey = `${origin.lat.toFixed(4)},${origin.lon.toFixed(4)}->${match.dest.lat.toFixed(4)},${match.dest.lon.toFixed(4)}`;
+    const roadInitial = _wsRouteCache.get(roadKey) || { pts: _wsGeodesicArc(origin, match.dest, 32), isRoad: false };
+    _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, roadInitial);
+  }
+
   const route = await fetchWrappedOsrmRoute(origin, match.dest);
   if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
   _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, route);
 
-  const liveDest = await livePromise;
+  const liveCands = await liveCandsPromise;
   if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
-  if (_isBetterWrappedDest(liveDest, match, targetKm)) {
-    match = { dest: liveDest, isClosestCity: false };
-    if (_wsMapView.activeSegIdx >= 0) {
-      _wsSegGeoSeq++;
-      _wsMapView.activeSegIdx = -1;
-      _wsMapView.activeOtherIdx = -1;
-      const callout = cardEl.querySelector('.ws-map-callout');
-      if (callout) callout.hidden = true;
-      const badgeEl = cardEl.querySelector('.ws-map-badge');
-      if (badgeEl) badgeEl.hidden = false;
-    }
-    const liveKey = `${origin.lat.toFixed(4)},${origin.lon.toFixed(4)}->${liveDest.lat.toFixed(4)},${liveDest.lon.toFixed(4)}`;
-    const liveInitial = _wsRouteCache.get(liveKey) || { pts: _wsGeodesicArc(origin, liveDest, 32), isRoad: false };
-    _renderGrooveMapView(cardEl, d, origin, liveDest, false, liveInitial);
-    if (!liveInitial.isRoad) {
-      const liveRoute = await fetchWrappedOsrmRoute(origin, liveDest);
+  if (Array.isArray(liveCands) && liveCands.length) {
+    const localPool = _wsCollectLocalDestCandidates(origin, targetKm, 12);
+    const hasNovel = liveCands.some(lc => !localPool.some(lp => _wsNormCity(lp.name) === _wsNormCity(lc.name) || _wsHaversineKm(lp.lat, lp.lon, lc.lat, lc.lon) < 15));
+    let liveMatch = null;
+    if (hasNovel) {
+      liveMatch = await selectWrappedDestCityByRoad(origin, targetKm, liveCands);
       if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
-      _renderGrooveMapView(cardEl, d, origin, liveDest, false, liveRoute);
+    }
+    const liveDest = liveMatch?.dest || (hasNovel ? liveCands[0] : null);
+    if (liveDest && _isBetterWrappedDest(liveDest, match, targetKm)) {
+      match = liveMatch || { dest: liveDest, isClosestCity: false };
+      if (_wsMapView.activeSegIdx >= 0) {
+        _wsSegGeoSeq++;
+        _wsMapView.activeSegIdx = -1;
+        _wsMapView.activeOtherIdx = -1;
+        const callout = cardEl.querySelector('.ws-map-callout');
+        if (callout) callout.hidden = true;
+        const badgeEl = cardEl.querySelector('.ws-map-badge');
+        if (badgeEl) badgeEl.hidden = false;
+      }
+      const liveKey = `${origin.lat.toFixed(4)},${origin.lon.toFixed(4)}->${match.dest.lat.toFixed(4)},${match.dest.lon.toFixed(4)}`;
+      const liveInitial = _wsRouteCache.get(liveKey) || { pts: _wsGeodesicArc(origin, match.dest, 32), isRoad: false };
+      _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, liveInitial);
+      if (!liveInitial.isRoad) {
+        const liveRoute = await fetchWrappedOsrmRoute(origin, match.dest);
+        if (!_wsState.open || seq !== _wsMapRenderSeq || !cardEl.classList.contains('expanded')) return;
+        _renderGrooveMapView(cardEl, d, origin, match.dest, match.isClosestCity, liveRoute);
+      }
     }
   }
 }
@@ -13603,6 +13790,7 @@ function _wsGetPosterJourneyData(d) {
   let segments = null;
   let slicedMeta = null;
   let isRoad = false;
+  let distanceKm = 0;
 
   if (typeof _wsMapView !== 'undefined' && _wsMapView?.origin && _wsMapView?.dest && Array.isArray(_wsMapView.routePts) && _wsMapView.routePts.length >= 2) {
     origin = _wsMapView.origin;
@@ -13611,6 +13799,7 @@ function _wsGetPosterJourneyData(d) {
     segments = _wsMapView.segments && _wsMapView.segments.length ? _wsMapView.segments : _wsBuildAlbumSegments(d);
     slicedMeta = _wsMapView.slicedMeta && _wsMapView.slicedMeta.length ? _wsMapView.slicedMeta : _wsSliceGeoPolyline(routePts, segments);
     isRoad = !!_wsMapView.isRoad;
+    distanceKm = Number(_wsMapView.routeDistanceKm) || 0;
   } else {
     origin = typeof _getCurrentWrappedOrigin === 'function'
       ? _getCurrentWrappedOrigin()
@@ -13625,11 +13814,13 @@ function _wsGetPosterJourneyData(d) {
     if (cachedRoute && Array.isArray(cachedRoute.pts) && cachedRoute.pts.length >= 2) {
       routePts = cachedRoute.pts;
       isRoad = !!cachedRoute.isRoad;
+      distanceKm = Number(cachedRoute.distanceKm) || 0;
     } else {
       routePts = typeof _wsGeodesicArc === 'function'
         ? _wsGeodesicArc(origin, dest, 32)
         : [{ lat: origin.lat, lon: origin.lon }, { lat: dest.lat, lon: dest.lon }];
       isRoad = false;
+      distanceKm = 0;
     }
     slicedMeta = typeof _wsSliceGeoPolyline === 'function'
       ? _wsSliceGeoPolyline(routePts, segments)
@@ -13643,36 +13834,124 @@ function _wsGetPosterJourneyData(d) {
     ? _buildWrappedGroovePhrase(origin, dest, targetKm, matchInfo.isClosestCity)
     : `${_wsFormatKmEs(targetKm)} km de ${origin.name} a ${dest.name}.`;
 
-  return { origin, dest, targetKm, routePts, segments, slicedMeta, isRoad, phrase };
+  return { origin, dest, targetKm, routePts, segments, slicedMeta, isRoad, distanceKm, phrase };
 }
 
-function _wsProjectGeoPtsToBox(pts, x0, y0, w, h, padFrac = 0.17) {
+async function _resolvePosterJourneyDataAsync(d) {
+  const base = _wsGetPosterJourneyData(d);
+  if (base.isRoad && base.distanceKm > 0 && base.origin?.name) {
+    return base;
+  }
+
+  const targetKm = parseFloat(d?.grooveKm) || 0;
+  let origin = base.origin;
+  const hasSavedCustom = (typeof _wsUseIpOrigin !== 'undefined' && !_wsUseIpOrigin)
+    && ((typeof _wsManualOrigin !== 'undefined' && _wsManualOrigin) || (typeof _wsLoadCustomOrigin === 'function' && _wsLoadCustomOrigin()));
+  if (!hasSavedCustom && (typeof _wsGeoOriginCache === 'undefined' || !_wsGeoOriginCache) && typeof getWrappedGeoOrigin === 'function') {
+    try {
+      const geo = await getWrappedGeoOrigin();
+      if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lon)) origin = geo;
+    } catch (_) {}
+  }
+
+  let match = typeof selectWrappedDestCity === 'function'
+    ? selectWrappedDestCity(origin, targetKm)
+    : { dest: base.dest, isClosestCity: false };
+
+  if (typeof selectWrappedDestCityByRoad === 'function') {
+    try {
+      const roadMatch = await selectWrappedDestCityByRoad(origin, targetKm, []);
+      if (roadMatch && roadMatch.dest) match = roadMatch;
+    } catch (_) {}
+  }
+
+  const segments = typeof _wsBuildAlbumSegments === 'function' ? _wsBuildAlbumSegments(d) : base.segments;
+  let routeRes = null;
+  if (typeof fetchWrappedOsrmRoute === 'function') {
+    try { routeRes = await fetchWrappedOsrmRoute(origin, match.dest); } catch (_) {}
+  }
+  const routePts = (routeRes?.pts && routeRes.pts.length >= 2)
+    ? routeRes.pts
+    : (typeof _wsGeodesicArc === 'function' ? _wsGeodesicArc(origin, match.dest, 32) : base.routePts);
+  const slicedMeta = typeof _wsSliceGeoPolyline === 'function'
+    ? _wsSliceGeoPolyline(routePts, segments)
+    : [];
+  const phrase = typeof _buildWrappedGroovePhrase === 'function'
+    ? _buildWrappedGroovePhrase(origin, match.dest, targetKm, match.isClosestCity)
+    : `${_wsFormatKmEs(targetKm)} km de ${origin.name} a ${match.dest.name}.`;
+
+  return {
+    origin,
+    dest: match.dest,
+    targetKm,
+    routePts,
+    segments,
+    slicedMeta,
+    isRoad: !!routeRes?.isRoad,
+    distanceKm: Number(routeRes?.distanceKm) || 0,
+    phrase,
+  };
+}
+
+function _wsProjectPosterMapViewport(pts, W, H, padFrac = 0.17) {
   const list = Array.isArray(pts) && pts.length ? pts : [{ lat: 40.4168, lon: -3.7038 }];
-  const normPts = list.map(p => ({
-    nx: _wsLonToNormX(p.lon),
-    ny: _wsLatToNormY(p.lat),
-  }));
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  normPts.forEach(p => {
-    if (p.nx < minX) minX = p.nx;
-    if (p.nx > maxX) maxX = p.nx;
-    if (p.ny < minY) minY = p.ny;
-    if (p.ny > maxY) maxY = p.ny;
+  let minNX = Infinity, maxNX = -Infinity, minNY = Infinity, maxNY = -Infinity;
+  list.forEach(p => {
+    const nx = _wsLonToNormX(p.lon);
+    const ny = _wsLatToNormY(p.lat);
+    if (nx < minNX) minNX = nx;
+    if (nx > maxNX) maxNX = nx;
+    if (ny < minNY) minNY = ny;
+    if (ny > maxNY) maxNY = ny;
   });
-  const spanX = Math.max(1e-5, maxX - minX);
-  const spanY = Math.max(1e-5, maxY - minY);
-  const usableW = Math.max(10, w * (1 - padFrac * 2));
-  const usableH = Math.max(10, h * (1 - padFrac * 2));
-  const scale = Math.min(usableW / spanX, usableH / spanY);
-  const midNX = (minX + maxX) / 2;
-  const midNY = (minY + maxY) / 2;
-  const cx = x0 + w / 2;
-  const cy = y0 + h / 2;
+
+  const usableW = Math.max(10, W * (1 - padFrac * 2));
+  const usableH = Math.max(10, H * (1 - padFrac * 2));
+  const spanX = Math.max(1e-5, maxNX - minNX);
+  const spanY = Math.max(1e-5, maxNY - minNY);
+  const zMaxX = Math.log2(usableW / (spanX * 256));
+  const zMaxY = Math.log2(usableH / (spanY * 256));
+  const fitZ = Math.max(3, Math.min(13, Math.floor(Math.min(zMaxX, zMaxY) * 4) / 4));
+  const worldPx = 256 * Math.pow(2, fitZ);
+  const midNX = (minNX + maxNX) / 2;
+  const midNY = (minNY + maxNY) / 2;
+  const vpLeft = midNX * worldPx - W / 2;
+  const vpTop = midNY * worldPx - H / 2;
+
+  const tileZ = Math.max(3, Math.min(13, Math.round(fitZ)));
+  const nTiles = Math.pow(2, tileZ);
+  const tileSizePx = worldPx / nTiles;
+  const txMin = Math.floor(vpLeft / tileSizePx);
+  const txMax = Math.floor((vpLeft + W) / tileSizePx);
+  const tyMin = Math.floor(vpTop / tileSizePx);
+  const tyMax = Math.floor((vpTop + H) / tileSizePx);
+
+  const tiles = [];
+  const seenKeys = new Set();
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    if (ty < 0 || ty >= nTiles) continue;
+    for (let tx = txMin; tx <= txMax; tx++) {
+      const wx = ((tx % nTiles) + nTiles) % nTiles;
+      const key = `${tileZ}/${wx}/${ty}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      tiles.push({
+        key,
+        url: `https://tile.openstreetmap.org/${tileZ}/${wx}/${ty}.png`,
+        left: tx * tileSizePx - vpLeft,
+        top: ty * tileSizePx - vpTop,
+        size: tileSizePx,
+      });
+      if (tiles.length >= 24) break;
+    }
+    if (tiles.length >= 24) break;
+  }
+
   const toXY = (lon, lat) => ({
-    x: cx + (_wsLonToNormX(lon) - midNX) * scale,
-    y: cy + (_wsLatToNormY(lat) - midNY) * scale,
+    x: _wsLonToNormX(lon) * worldPx - vpLeft,
+    y: _wsLatToNormY(lat) * worldPx - vpTop,
   });
-  return { toXY };
+  return { toXY, tiles, W, H };
 }
 
 function _wsComputeMapLabelBox(pt, otherPt, W, H, text, fontSize) {
@@ -13688,19 +13967,17 @@ function _wsComputeMapLabelBox(pt, otherPt, W, H, text, fontSize) {
   return { anchor, dx, dy };
 }
 
-function _renderPosterJourneySvg(jData, W, H, compact = false) {
+function _renderPosterJourneyMapHtml(jData, W, H, compact = false) {
   const pts = jData.routePts || [];
-  const { toXY } = _wsProjectGeoPtsToBox(pts, 0, 0, W, H, compact ? 0.22 : 0.17);
+  const { toXY, tiles } = _wsProjectPosterMapViewport(pts, W, H, compact ? 0.22 : 0.17);
 
-  // Grid lines
-  const gridStep = compact ? 26 : 32;
-  const gridLines = [];
-  for (let gx = gridStep; gx < W; gx += gridStep) {
-    gridLines.push(`<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="rgba(232,213,176,0.055)" stroke-width="1"/>`);
-  }
-  for (let gy = gridStep; gy < H; gy += gridStep) {
-    gridLines.push(`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="rgba(232,213,176,0.055)" stroke-width="1"/>`);
-  }
+  const tilesHtml = tiles.map(t => {
+    const lPct = ((t.left / W) * 100).toFixed(3);
+    const tPct = ((t.top / H) * 100).toFixed(3);
+    const wPct = (((t.size + 0.8) / W) * 100).toFixed(3);
+    const hPct = (((t.size + 0.8) / H) * 100).toFixed(3);
+    return `<img src="${h(t.url)}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="left:${lPct}%;top:${tPct}%;width:${wPct}%;height:${hPct}%">`;
+  }).join('');
 
   const allXY = pts.map(p => toXY(p.lon, p.lat));
   const fullD = allXY.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -13709,7 +13986,7 @@ function _renderPosterJourneySvg(jData, W, H, compact = false) {
     const sXY = (seg.geoPts || []).map(p => toXY(p.lon, p.lat));
     if (sXY.length < 2) return '';
     const dAttr = sXY.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    return `<path d="${dAttr}" fill="none" stroke="${h(seg.color)}" stroke-width="${compact ? 2.6 : 3.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<path d="${dAttr}" fill="none" stroke="${h(seg.color)}" stroke-width="${compact ? 2.8 : 3.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }).join('');
 
   const p0 = toXY(jData.origin.lon, jData.origin.lat);
@@ -13717,23 +13994,16 @@ function _renderPosterJourneySvg(jData, W, H, compact = false) {
   const lbl0 = _wsComputeMapLabelBox(p0, p1, W, H, jData.origin.name, compact ? 8 : 9.5);
   const lbl1 = _wsComputeMapLabelBox(p1, p0, W, H, jData.dest.name, compact ? 8 : 9.5);
 
-  const labelStyle = `paint-order:stroke;stroke:#0c0e13;stroke-width:3.5px;stroke-linejoin:round;font-family:'DM Mono',monospace;`;
+  const labelStyle = `paint-order:stroke;stroke:#0d0f12;stroke-width:3.5px;stroke-linejoin:round;font-family:'DM Mono',monospace;`;
 
-  return `<svg class="ws-poster-map-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <defs>
-      <radialGradient id="wsMapBgGrad_${compact ? 'c' : 'f'}" cx="50%" cy="50%" r="70%">
-        <stop offset="0%" stop-color="#151923"/>
-        <stop offset="100%" stop-color="#0b0d12"/>
-      </radialGradient>
-    </defs>
-    <rect width="${W}" height="${H}" fill="url(#wsMapBgGrad_${compact ? 'c' : 'f'})"/>
-    <g>${gridLines.join('')}</g>
-    ${fullD ? `<path d="${fullD}" fill="none" stroke="rgba(232,213,176,0.16)" stroke-width="${compact ? 7 : 9}" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-    ${segPaths || (fullD ? `<path d="${fullD}" fill="none" stroke="#e8d5b0" stroke-width="${compact ? 2.6 : 3.4}" stroke-linecap="round"/>` : '')}
-    <circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="${compact ? 7 : 9}" fill="rgba(232,213,176,0.2)"/>
-    <circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="${compact ? 3.5 : 4.5}" fill="#e8d5b0" stroke="#0c0e13" stroke-width="1.5"/>
-    <circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="${compact ? 7 : 9}" fill="rgba(224,149,106,0.26)"/>
-    <circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="${compact ? 3.5 : 4.5}" fill="#fff2d6" stroke="#c9a96e" stroke-width="1.6"/>
+  return `<div class="ws-poster-map-tiles" aria-hidden="true">${tilesHtml}</div>
+  <svg class="ws-poster-map-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    ${fullD ? `<path d="${fullD}" fill="none" stroke="rgba(10,10,10,0.84)" stroke-width="${compact ? 6.5 : 8}" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    ${segPaths || (fullD ? `<path d="${fullD}" fill="none" stroke="#e8d5b0" stroke-width="${compact ? 2.8 : 3.6}" stroke-linecap="round"/>` : '')}
+    <circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="${compact ? 7 : 9}" fill="rgba(232,213,176,0.22)"/>
+    <circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="${compact ? 3.5 : 4.5}" fill="#e8d5b0" stroke="#0d0f12" stroke-width="1.5"/>
+    <circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="${compact ? 7 : 9}" fill="rgba(201,169,110,0.28)"/>
+    <circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="${compact ? 3.5 : 4.5}" fill="#fff2d6" stroke="#0d0f12" stroke-width="1.5"/>
     ${!compact ? `
       <text x="${(p0.x + lbl0.dx).toFixed(1)}" y="${(p0.y + lbl0.dy).toFixed(1)}" text-anchor="${lbl0.anchor}" fill="#e8d5b0" font-size="9.5" style="${labelStyle}">${h(jData.origin.name)}</text>
       <text x="${(p1.x + lbl1.dx).toFixed(1)}" y="${(p1.y + lbl1.dy).toFixed(1)}" text-anchor="${lbl1.anchor}" fill="#fff2d6" font-size="9.5" font-weight="500" style="${labelStyle}">${h(jData.dest.name)}</text>
@@ -13861,17 +14131,21 @@ function _renderPosterCardJourney(d) {
     </div>`
   ).join('');
 
+  const pillTxt = jData.isRoad
+    ? (jData.distanceKm > 0 ? `Ruta por carretera · ${Math.round(jData.distanceKm)} km` : 'Ruta por carretera')
+    : 'Arco geodésico';
+
   return `<div class="ws-poster-card is-journey ws-sheen">
     ${_renderPosterHeaderHtml(d, 'Viaje del surco')}
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
       <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--accent);line-height:1">${_wsFormatKmEs(jData.targetKm)} km</div>
-      <div style="font-size:9px;color:var(--accent2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(jData.origin.name)} → ${h(jData.dest.name)}</div>
+      <div data-poster-route-lbl="journey" style="font-size:9px;color:var(--accent2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(jData.origin.name)} → ${h(jData.dest.name)}</div>
     </div>
-    <div class="ws-poster-map-box" data-poster-map="journey">
-      ${_renderPosterJourneySvg(jData, 320, 172, false)}
-      <span class="ws-poster-map-pill" data-poster-map-pill="journey">${jData.isRoad ? 'Ruta por carretera' : 'Arco geodésico'}</span>
+    <div class="ws-poster-map-box">
+      <div data-poster-map="journey" style="position:absolute;inset:0">${_renderPosterJourneyMapHtml(jData, 320, 172, false)}</div>
+      <span class="ws-poster-map-pill" data-poster-map-pill="journey">${h(pillTxt)}</span>
     </div>
-    <p class="ws-poster-journey-phrase">${h(jData.phrase)}</p>
+    <p class="ws-poster-journey-phrase" data-poster-phrase="journey">${h(jData.phrase)}</p>
     <div>
       <div class="ws-poster-sec-lbl">Álbumes por km de surco</div>
       <div class="ws-poster-km-legend">${legendHtml}</div>
@@ -13916,9 +14190,9 @@ function _renderPosterCardTrilogy(d, top1) {
       </div>
     </div>
     <div class="ws-poster-trilogy-map">
-      <div data-poster-map="trilogy">${_renderPosterJourneySvg(jData, 320, 82, true)}</div>
+      <div class="ws-poster-trilogy-map-canvas" data-poster-map="trilogy">${_renderPosterJourneyMapHtml(jData, 320, 88, true)}</div>
       <div class="ws-poster-trilogy-route">
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(jData.origin.name)} → ${h(jData.dest.name)}</span>
+        <span data-poster-route-lbl="trilogy" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(jData.origin.name)} → ${h(jData.dest.name)}</span>
         <strong style="color:var(--accent);flex-shrink:0">${_wsFormatKmEs(jData.targetKm)} km</strong>
       </div>
     </div>
@@ -14251,28 +14525,26 @@ function buildWrappedSlide10Poster(d, top1) {
       }
 
       const jData = _wsGetPosterJourneyData(d);
-      if (!jData.isRoad && typeof fetchWrappedOsrmRoute === 'function') {
-        fetchWrappedOsrmRoute(jData.origin, jData.dest).then(routeRes => {
-          if (!routeRes || !routeRes.isRoad || !_wsState.open || !pane.isConnected) return;
-          const updated = {
-            ...jData,
-            routePts: routeRes.pts,
-            isRoad: true,
-            slicedMeta: typeof _wsSliceGeoPolyline === 'function'
-              ? _wsSliceGeoPolyline(routeRes.pts, jData.segments)
-              : jData.slicedMeta,
-          };
-          const jBox = pane.querySelector('[data-poster-map="journey"]');
-          if (jBox) {
-            const oldSvg = jBox.querySelector('svg');
-            if (oldSvg) oldSvg.outerHTML = _renderPosterJourneySvg(updated, 320, 172, false);
-            const pill = jBox.querySelector('[data-poster-map-pill="journey"]');
-            if (pill) pill.textContent = 'Ruta por carretera';
+      if (!jData.isRoad || !jData.distanceKm) {
+        _resolvePosterJourneyDataAsync(d).then(resolved => {
+          if (!resolved || !_wsState.open || !pane.isConnected) return;
+          const jMapEl = pane.querySelector('[data-poster-map="journey"]');
+          if (jMapEl) jMapEl.innerHTML = _renderPosterJourneyMapHtml(resolved, 320, 172, false);
+          const jPillEl = pane.querySelector('[data-poster-map-pill="journey"]');
+          if (jPillEl) {
+            jPillEl.textContent = resolved.isRoad
+              ? (resolved.distanceKm > 0 ? `Ruta por carretera · ${Math.round(resolved.distanceKm)} km` : 'Ruta por carretera')
+              : 'Arco geodésico';
           }
-          const tBox = pane.querySelector('[data-poster-map="trilogy"]');
-          if (tBox) {
-            tBox.innerHTML = _renderPosterJourneySvg(updated, 320, 82, true);
-          }
+          const jRouteEl = pane.querySelector('[data-poster-route-lbl="journey"]');
+          if (jRouteEl) jRouteEl.textContent = `${resolved.origin.name} → ${resolved.dest.name}`;
+          const jPhraseEl = pane.querySelector('[data-poster-phrase="journey"]');
+          if (jPhraseEl) jPhraseEl.textContent = resolved.phrase;
+
+          const tMapEl = pane.querySelector('[data-poster-map="trilogy"]');
+          if (tMapEl) tMapEl.innerHTML = _renderPosterJourneyMapHtml(resolved, 320, 88, true);
+          const tRouteEl = pane.querySelector('[data-poster-route-lbl="trilogy"]');
+          if (tRouteEl) tRouteEl.textContent = `${resolved.origin.name} → ${resolved.dest.name}`;
         });
       }
     },
@@ -14581,7 +14853,25 @@ function _drawPosterMetricsRowCanvas(ctx, W, yTop, items) {
   ctx.textAlign = 'left';
 }
 
-function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) {
+async function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) {
+  const pts = jData.routePts || [];
+  const { toXY, tiles } = _wsProjectPosterMapViewport(pts, w, h, compact ? 0.2 : 0.17);
+
+  const loadedTiles = await Promise.all(tiles.map(async t => {
+    try {
+      const img = await new Promise(resolve => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 2600);
+        im.onload = () => { clearTimeout(timer); resolve(im); };
+        im.onerror = () => { clearTimeout(timer); resolve(null); };
+        im.src = t.url;
+      });
+      if (img && _probeCleanImage(img)) return { t, img };
+    } catch (_) {}
+    return null;
+  }));
+
   ctx.save();
   ctx.beginPath();
   _wsCanvasRoundRect(ctx, x, y, w, h, 24);
@@ -14592,26 +14882,37 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
   ctx.fill();
   ctx.clip();
 
-  // Subtle vector grid
-  const step = compact ? 70 : 84;
-  ctx.strokeStyle = 'rgba(232,213,176,0.06)';
-  ctx.lineWidth = 1.5;
-  for (let gx = x + step; gx < x + w; gx += step) {
-    ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
-  }
-  for (let gy = y + step; gy < y + h; gy += step) {
-    ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+  const cleanTiles = loadedTiles.filter(Boolean);
+  if (cleanTiles.length) {
+    ctx.save();
+    ctx.filter = 'invert(93%) hue-rotate(180deg) brightness(80%) contrast(108%) saturate(42%)';
+    ctx.globalAlpha = 0.92;
+    cleanTiles.forEach(({ t, img }) => {
+      ctx.drawImage(img, x + t.left, y + t.top, t.size + 0.8, t.size + 0.8);
+    });
+    ctx.restore();
+  } else {
+    const step = compact ? 70 : 84;
+    ctx.strokeStyle = 'rgba(232,213,176,0.06)';
+    ctx.lineWidth = 1.5;
+    for (let gx = x + step; gx < x + w; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
+    }
+    for (let gy = y + step; gy < y + h; gy += step) {
+      ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+    }
   }
 
-  const pts = jData.routePts || [];
-  const { toXY } = _wsProjectGeoPtsToBox(pts, x, y, w, h, compact ? 0.2 : 0.17);
-  const allXY = pts.map(p => toXY(p.lon, p.lat));
+  const allXY = pts.map(p => {
+    const pt = toXY(p.lon, p.lat);
+    return { x: x + pt.x, y: y + pt.y };
+  });
 
   if (allXY.length >= 2) {
     ctx.save();
     ctx.beginPath();
     allXY.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
-    ctx.strokeStyle = 'rgba(232,213,176,0.16)';
+    ctx.strokeStyle = 'rgba(10,10,10,0.84)';
     ctx.lineWidth = compact ? 18 : 22;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -14622,7 +14923,10 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
   const segs = jData.slicedMeta || [];
   if (segs.length) {
     segs.forEach(seg => {
-      const sXY = (seg.geoPts || []).map(p => toXY(p.lon, p.lat));
+      const sXY = (seg.geoPts || []).map(p => {
+        const pt = toXY(p.lon, p.lat);
+        return { x: x + pt.x, y: y + pt.y };
+      });
       if (sXY.length < 2) return;
       ctx.save();
       ctx.beginPath();
@@ -14645,8 +14949,10 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
     ctx.restore();
   }
 
-  const p0 = toXY(jData.origin.lon, jData.origin.lat);
-  const p1 = toXY(jData.dest.lon, jData.dest.lat);
+  const p0Raw = toXY(jData.origin.lon, jData.origin.lat);
+  const p1Raw = toXY(jData.dest.lon, jData.dest.lat);
+  const p0 = { x: x + p0Raw.x, y: y + p0Raw.y };
+  const p1 = { x: x + p1Raw.x, y: y + p1Raw.y };
 
   const drawPin = (pt, fill, halo) => {
     ctx.save();
@@ -14654,11 +14960,11 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
     ctx.fillStyle = halo; ctx.fill();
     ctx.beginPath(); ctx.arc(pt.x, pt.y, compact ? 9 : 12, 0, Math.PI * 2);
     ctx.fillStyle = fill; ctx.fill();
-    ctx.lineWidth = 3.5; ctx.strokeStyle = '#0c0e13'; ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#0d0f12'; ctx.stroke();
     ctx.restore();
   };
   drawPin(p0, '#e8d5b0', 'rgba(232,213,176,0.24)');
-  drawPin(p1, '#fff2d6', 'rgba(224,149,106,0.3)');
+  drawPin(p1, '#fff2d6', 'rgba(201,169,110,0.32)');
 
   const drawPinLabel = (pt, otherPt, name, color) => {
     const lbl = _wsComputeMapLabelBox(
@@ -14671,7 +14977,7 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
     ctx.textAlign = lbl.anchor;
     ctx.lineJoin = 'round';
     ctx.lineWidth = 8;
-    ctx.strokeStyle = '#0c0e13';
+    ctx.strokeStyle = '#0d0f12';
     const tx = pt.x + lbl.dx * 1.8;
     const ty = pt.y + lbl.dy * 1.8;
     ctx.strokeText(name, tx, ty);
@@ -14684,12 +14990,14 @@ function _drawPosterJourneyMapOnCanvas(ctx, x, y, w, h, jData, compact = false) 
 
   // Badge inside top-left
   ctx.save();
-  const badgeTxt = jData.isRoad ? 'RUTA POR CARRETERA' : 'ARCO GEODÉSICO';
+  const badgeTxt = jData.isRoad
+    ? (jData.distanceKm > 0 ? `RUTA POR CARRETERA · ${Math.round(jData.distanceKm)} KM` : 'RUTA POR CARRETERA')
+    : 'ARCO GEODÉSICO';
   ctx.font = '500 18px "DM Mono", monospace';
   const bw = ctx.measureText(badgeTxt).width + 32;
   ctx.beginPath();
   _wsCanvasRoundRect(ctx, x + 22, y + 22, bw, 38, 19);
-  ctx.fillStyle = 'rgba(10,12,16,0.86)';
+  ctx.fillStyle = 'rgba(10,12,16,0.88)';
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = 'rgba(232,213,176,0.28)';
@@ -14856,22 +15164,7 @@ async function _drawPosterVariantJourney(ctx, W, H, d) {
   _drawPosterBgAndFrame(ctx, W, H, ['#13151b', '#0b0c10', '#14110c']);
   _drawPosterHeaderCanvas(ctx, W, d, 'Viaje del surco');
 
-  let jData = _wsGetPosterJourneyData(d);
-  if (!jData.isRoad && typeof fetchWrappedOsrmRoute === 'function') {
-    try {
-      const roadRes = await fetchWrappedOsrmRoute(jData.origin, jData.dest);
-      if (roadRes && Array.isArray(roadRes.pts) && roadRes.pts.length >= 2) {
-        jData = {
-          ...jData,
-          routePts: roadRes.pts,
-          isRoad: !!roadRes.isRoad,
-          slicedMeta: typeof _wsSliceGeoPolyline === 'function'
-            ? _wsSliceGeoPolyline(roadRes.pts, jData.segments)
-            : jData.slicedMeta,
-        };
-      }
-    } catch (_) {}
-  }
+  const jData = await _resolvePosterJourneyDataAsync(d);
 
   ctx.fillStyle = '#e8d5b0';
   ctx.font = '400 76px "DM Serif Display", serif';
@@ -14883,7 +15176,7 @@ async function _drawPosterVariantJourney(ctx, W, H, d) {
   ctx.fillText(_wsFitCanvasText(ctx, `${jData.origin.name} → ${jData.dest.name}`, 500), W - 96, 362);
   ctx.textAlign = 'left';
 
-  _drawPosterJourneyMapOnCanvas(ctx, 96, 412, W - 192, 600, jData, false);
+  await _drawPosterJourneyMapOnCanvas(ctx, 96, 412, W - 192, 600, jData, false);
 
   // Frase del viaje
   ctx.fillStyle = 'rgba(240,235,227,0.9)';
@@ -14937,26 +15230,12 @@ async function _drawPosterVariantTrilogy(ctx, W, H, d) {
 
   const top1 = d.topAlbums[0];
   const ad = _wsGetPosterArtistData(d);
-  let jData = _wsGetPosterJourneyData(d);
 
-  const [coverImg, artistLoaded, roadRes] = await Promise.all([
+  const [coverImg, artistLoaded, jData] = await Promise.all([
     _loadWrappedCoverForCanvas(top1),
     _loadWrappedArtistPhotoForCanvas(ad.name, ad.fallbackAlbum?.cover),
-    (!jData.isRoad && typeof fetchWrappedOsrmRoute === 'function')
-      ? fetchWrappedOsrmRoute(jData.origin, jData.dest).catch(() => null)
-      : Promise.resolve(null),
+    _resolvePosterJourneyDataAsync(d),
   ]);
-
-  if (roadRes && Array.isArray(roadRes.pts) && roadRes.pts.length >= 2) {
-    jData = {
-      ...jData,
-      routePts: roadRes.pts,
-      isRoad: !!roadRes.isRoad,
-      slicedMeta: typeof _wsSliceGeoPolyline === 'function'
-        ? _wsSliceGeoPolyline(roadRes.pts, jData.segments)
-        : jData.slicedMeta,
-    };
-  }
 
   try {
     // Paneles superiores: Disco #1 (izq) + Artista #1 (der)
@@ -15007,7 +15286,7 @@ async function _drawPosterVariantTrilogy(ctx, W, H, d) {
     ctx.textAlign = 'left';
 
     // Mapa central + barra trayecto
-    _drawPosterJourneyMapOnCanvas(ctx, 96, 706, W - 192, 270, jData, true);
+    await _drawPosterJourneyMapOnCanvas(ctx, 96, 706, W - 192, 270, jData, true);
     ctx.save();
     ctx.beginPath(); _wsCanvasRoundRect(ctx, 96, 984, W - 192, 54, 14);
     ctx.fillStyle = 'rgba(12,14,19,0.92)';
