@@ -245,6 +245,7 @@ header{padding:16px 18px 10px;flex-shrink:0;border-bottom:1px solid var(--border
 .finput:focus{border-color:var(--accent2);}
 select.finput{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
 select.finput option{background:var(--s2);}
+#logEditModal input.finput{color-scheme:dark;}
 .macts{display:flex;gap:10px;margin-top:18px;}
 
 /* ADD-VINYL SEARCH BOX */
@@ -472,10 +473,10 @@ select.finput option{background:var(--s2);}
 /* log-item border now on .log-wrap */
 .log-disc{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;background:conic-gradient(from 0deg,#0d0d0d 0,#1a1a1a 18deg,#0d0d0d 36deg,#1a1a1a 54deg,#0d0d0d 72deg,#1a1a1a 90deg,#0d0d0d 108deg,#1a1a1a 126deg,#0d0d0d 144deg,#1a1a1a 162deg,#0d0d0d 180deg,#1a1a1a 198deg,#0d0d0d 216deg,#1a1a1a 234deg,#0d0d0d 252deg,#1a1a1a 270deg,#0d0d0d 288deg,#1a1a1a 306deg,#0d0d0d 324deg,#1a1a1a 342deg,#0d0d0d 360deg);border:1px solid #222;position:relative;}
 .log-disc img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.log-info{flex:1;min-width:0;}
+.log-info{flex:1;min-width:0;overflow:hidden;}
 .log-album{font-family:'DM Serif Display',serif;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.log-artist{font-size:10px;color:var(--muted);margin-top:1px;}
-.log-time{font-size:9px;color:var(--muted);text-align:right;flex-shrink:0;line-height:1.6;}
+.log-artist{font-size:10px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-time{font-size:9px;color:var(--muted);text-align:right;flex-shrink:0;line-height:1.6;white-space:nowrap;}
 
 /* ── YEAR SELECT ── */
 .year-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border);}
@@ -498,8 +499,8 @@ select.finput option{background:var(--s2);}
 .log-wrap{position:relative;overflow:hidden;border-bottom:1px solid var(--border);content-visibility:auto;contain-intrinsic-size:auto 56px;contain:layout style;}
 .log-wrap:last-child{border-bottom:none;}
 .log-item{display:flex;align-items:center;gap:12px;padding:11px 0;
-  margin-right:0;transition:margin-right .25s cubic-bezier(.4,0,.2,1);
-  background:var(--bg);position:relative;border-bottom:none;}
+  margin-right:0;transition:margin-right .25s cubic-bezier(.4,0,.2,1),padding-right .25s cubic-bezier(.4,0,.2,1);
+  background:var(--bg);position:relative;z-index:1;overflow:hidden;border-bottom:none;}
 .log-del{position:absolute;right:0;top:0;bottom:0;width:64px;
   background:#3a0a0a;display:flex;align-items:center;justify-content:center;
   cursor:pointer;transition:background .15s;}
@@ -510,7 +511,7 @@ select.finput option{background:var(--s2);}
   cursor:pointer;transition:background .15s;}
 .log-edit:hover{background:#10305a;}
 .log-edit svg{width:20px;height:20px;fill:none;stroke:#5292e0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.log-item.swiped{margin-right:128px;}
+.log-item.swiped{margin-right:128px;padding-right:12px;}
 
 /* ── HIMNO CARD ── */
 .himno-circle-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-top:10px;margin-bottom:10px;}
@@ -3245,13 +3246,14 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
 <div class="modal">
   <div class="mhandle"></div>
   <div class="mtitle">Editar escucha</div>
-  <div class="msub">Cambia el álbum, la fecha o la hora</div>
-  <div class="field"><label>Álbum</label><select id="lepVinyl" class="finput"></select></div>
-  <div class="field"><label>Fecha</label><input type="date" id="lepDate" class="finput"></div>
-  <div class="field"><label>Hora</label><input type="time" id="lepTime" class="finput"></div>
+  <div class="msub">Cambia el álbum, quién lo puso, la fecha o la hora</div>
+  <div class="field"><label for="lepVinyl">Álbum</label><select id="lepVinyl" name="vinylId" class="finput"></select></div>
+  <div class="field"><label for="lepUser">Quién lo puso</label><select id="lepUser" name="userId" class="finput"></select></div>
+  <div class="field"><label for="lepDate">Fecha</label><input type="date" id="lepDate" name="date" class="finput"></div>
+  <div class="field"><label for="lepTime">Hora</label><input type="time" id="lepTime" name="time" class="finput"></div>
   <div class="macts">
-    <button class="btn btn-s" onclick="closeModal('logEditModal')" style="flex:.5">Cancelar</button>
-    <button class="btn btn-p" onclick="saveEditPlay()">Guardar</button>
+    <button type="button" class="btn btn-s" onclick="closeModal('logEditModal')" style="flex:.5">Cancelar</button>
+    <button type="button" class="btn btn-p" onclick="saveEditPlay()">Guardar</button>
   </div>
 </div>
 </div>
@@ -3734,12 +3736,13 @@ const DB = {
   // editar = borrar + recrear: mergePlays dedupea por id sin resolver
   // conflictos de contenido, así que una edición in place sería revertida
   // por el otro dispositivo en el siguiente sync
-  editPlay(playId,{vinylId,ts}){
+  editPlay(playId,{vinylId,ts,userId}){
     const old=this.plays.find(p=>p.id===playId);
     if(!old) return false;
+    const nextUserId=userId!==undefined?userId:old.userId;
     this.deletePlay(playId);
     const p=this.plays;
-    p.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),vinylId,ts,userId:old.userId});
+    p.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),vinylId,ts,userId:nextUserId});
     p.sort((x,y)=>x.ts.localeCompare(y.ts));
     this.plays=p;
     return true;
@@ -6187,6 +6190,31 @@ function openEditPlay(playId){
   document.getElementById('lepVinyl').innerHTML=vs.map(v=>
     `<option value="${v.id}"${v.id===p.vinylId?' selected':''}>${h(v.artist)} — ${h(v.album)}</option>`
   ).join('');
+  const userMap=new Map();
+  (DB.users||[]).forEach(u=>{
+    if(u&&u.id!==null&&u.id!==undefined){
+      const key=String(u.id);
+      if(!userMap.has(key)) userMap.set(key,{id:u.id,name:u.name||('Oyente '+u.id)});
+    }
+  });
+  if(userMap.size===0&&USER.id!==null&&USER.name){
+    userMap.set(String(USER.id),{id:USER.id,name:USER.name});
+  }
+  DB.plays.forEach(x=>{
+    if(x.userId!==null&&x.userId!==undefined){
+      const key=String(x.userId);
+      if(!userMap.has(key)) userMap.set(key,{id:x.userId,name:'Oyente '+x.userId});
+    }
+  });
+  const hasUser=p.userId!==null&&p.userId!==undefined;
+  if(hasUser&&!userMap.has(String(p.userId))){
+    userMap.set(String(p.userId),{id:p.userId,name:'Oyente '+p.userId});
+  }
+  const userOpts=[...userMap.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
+  const userHtml=(hasUser?'':'<option value="" selected>Sin asignar</option>')+userOpts.map(u=>
+    `<option value="${h(String(u.id))}"${hasUser&&String(u.id)===String(p.userId)?' selected':''}>${h(u.name)}</option>`
+  ).join('');
+  document.getElementById('lepUser').innerHTML=userHtml;
   const dt=new Date(p.ts),pad=n=>String(n).padStart(2,'0');
   document.getElementById('lepDate').value=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
   document.getElementById('lepTime').value=`${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
@@ -6197,10 +6225,16 @@ function saveEditPlay(){
   const d=document.getElementById('lepDate').value;
   const t=document.getElementById('lepTime').value;
   const vinylId=parseInt(document.getElementById('lepVinyl').value);
+  const rawUser=document.getElementById('lepUser').value;
   if(!d||!t||isNaN(vinylId)) return;
   const dt=new Date(`${d}T${t}:${document.getElementById('lepDate').dataset.secs||'00'}`);
   if(isNaN(dt.getTime())) return;
-  if(!DB.editPlay(_editPlayId,{vinylId,ts:dt.toISOString()})) return;
+  let userId=null;
+  if(rawUser!==''){
+    const matched=(DB.users||[]).find(u=>String(u.id)===rawUser);
+    userId=matched?matched.id:(Number.isFinite(Number(rawUser))?Number(rawUser):rawUser);
+  }
+  if(!DB.editPlay(_editPlayId,{vinylId,ts:dt.toISOString(),userId})) return;
   closeModal('logEditModal');
   renderLog();
   updateCounters();
@@ -6214,14 +6248,17 @@ function _bindLogEventsOnce(){
   const c=document.getElementById('logContent');
   if(!c) return;
   _logBound=true;
-  let activeItem=null, startX=0, startY=0, dx=0, dragging=false, locked=false, suppressClickUntil=0;
+  const LOG_SWIPE_W=128, LOG_SWIPE_PAD=12;
+  let activeItem=null, startX=0, startY=0, startOffset=0, offset=0, dragging=false, locked=false, suppressClickUntil=0;
 
   const onStart=(e,item)=>{
     c.querySelectorAll('.log-item.swiped').forEach(el=>{ if(el!==item) el.classList.remove('swiped'); });
     const touch=e.touches?e.touches[0]:e;
     activeItem=item;
     startX=touch.clientX; startY=touch.clientY;
-    dx=0; dragging=true; locked=false;
+    startOffset=item.classList.contains('swiped')?LOG_SWIPE_W:0;
+    offset=startOffset;
+    dragging=true; locked=false;
     item.style.transition='none';
   };
   const onMove=e=>{
@@ -6238,8 +6275,9 @@ function _bindLogEventsOnce(){
       locked=true;
     }
     if(e.cancelable) e.preventDefault();
-    dx=Math.min(0,Math.max(-144,cx-startX));
-    activeItem.style.marginRight=(-dx)+'px';
+    offset=Math.max(0,Math.min(LOG_SWIPE_W,startOffset-(cx-startX)));
+    activeItem.style.marginRight=offset+'px';
+    activeItem.style.paddingRight=Math.round((offset/LOG_SWIPE_W)*LOG_SWIPE_PAD)+'px';
   };
   const onEnd=()=>{
     if(!dragging||!activeItem) return;
@@ -6247,9 +6285,12 @@ function _bindLogEventsOnce(){
     const wasLocked=locked;
     dragging=false; activeItem=null; locked=false;
     item.style.transition='';
-    if(dx<-64) item.classList.add('swiped');
-    else item.classList.remove('swiped');
+    if(wasLocked){
+      if(offset>LOG_SWIPE_W/2) item.classList.add('swiped');
+      else item.classList.remove('swiped');
+    }
     item.style.marginRight='';
+    item.style.paddingRight='';
     if(wasLocked) suppressClickUntil=performance.now()+200;
   };
 
@@ -6409,7 +6450,7 @@ function openModal(id){
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-['addModal','editModal','playModal','configModal','nfcTagsModal'].forEach(id=>{
+['addModal','editModal','logEditModal','playModal','configModal','nfcTagsModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id);});
 });
 // Al cerrar el modal de registrar escucha (confirmar, cancelar o tap fuera),
