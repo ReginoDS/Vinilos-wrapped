@@ -1,5 +1,5 @@
 // Service Worker — Vinilos PWA
-const APP_VERSION = '15.7';
+const APP_VERSION = '15.8';
 const CACHE = 'vinilos-v' + APP_VERSION;
 const MEDIA_CACHE = 'vinilos-media-v1';
 const MEDIA_MAX_ENTRIES = 90;

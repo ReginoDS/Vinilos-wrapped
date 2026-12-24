@@ -259,6 +259,7 @@ select.finput option{background:var(--s2);}
 .cover-row{display:flex;gap:10px;align-items:flex-start;}
 .cover-row .finput{flex:1;min-width:0;}
 .cover-prev{width:54px;height:54px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,.15);flex:0 0 auto;}
+.disc-prev{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);flex:0 0 auto;box-shadow:0 2px 6px rgba(0,0,0,.55);}
 .ac-wrap{position:relative;}
 .ac-results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#1b1b1f;border:1px solid rgba(255,255,255,.14);border-radius:10px;max-height:320px;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5);}
 .ac-row{display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06);}
@@ -601,6 +602,7 @@ select.finput option{background:var(--s2);}
 #shelfView .unit.nowplaying .sdisc{opacity:0;} /* el disco "está" en el tocadiscos */
 #shelfView .sdisc.translucido{opacity:.35;}
 #shelfView .platterDisc .spin.translucido{opacity:.35;}
+#shelfView .platterDisc .spin.has-disc-img::before{display:none;}
 /* restauración sin transiciones */
 #shelfView.instant *{transition:none!important;}
 
@@ -1430,6 +1432,7 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
 .ws-sleeve-stage{position:relative;width:236px;height:178px;margin:4px auto 6px;display:flex;align-items:center;}
 .ws-vinyl-disc{position:absolute;right:0;width:154px;height:154px;border-radius:50%;background:conic-gradient(from 15deg,#0d0d0d 0,#222 18deg,#0d0d0d 38deg,#202020 62deg,#0d0d0d 95deg,#242424 140deg,#0d0d0d 180deg,#222 210deg,#0d0d0d 250deg,#242424 300deg,#0d0d0d 360deg);border:1.5px solid rgba(232,213,176,.28);box-shadow:0 12px 30px rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;transform:translateX(-28px);overflow:hidden;}
 .ws-vinyl-disc.translucido{opacity:.72;}
+.ws-vinyl-disc.has-disc-img .ws-vinyl-label,.ws-poster-disc.has-disc-img .ws-vinyl-label,.ws-poster-mini-disc.has-disc-img .ws-vinyl-label{display:none;}
 .ws-vinyl-sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -25deg,rgba(255,255,255,.18) 0 18deg,transparent 55deg 175deg,rgba(255,255,255,.12) 195deg 220deg,transparent 265deg 360deg);mix-blend-mode:screen;pointer-events:none;z-index:2;}
 @media (prefers-reduced-motion:no-preference){
   .ws-vinyl-disc{animation:wsDiscSlide 1.15s var(--ws-spring) .22s forwards,spin 7.5s linear 1.3s infinite;}
@@ -3147,6 +3150,13 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
     <label class="color-check"><input type="checkbox" id="inTranslucido"> Translúcido</label>
   </div>
   <div class="field">
+    <label for="inDiscImage">Imagen del vinilo <span style="color:var(--dim)">(picture disc, opcional)</span></label>
+    <div class="cover-row">
+      <input type="url" id="inDiscImage" name="discImage" class="finput" placeholder="https://… o URL de Wikipedia" autocomplete="off" oninput="updateDiscImagePreview('in')">
+      <div id="inDiscImagePreview" class="disc-prev" style="display:none" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="field">
     <label>Duración del álbum <span style="color:var(--dim)">(opcional)</span></label>
     <div class="dur-row">
       <input type="number" id="inDurH" class="finput dur-in" placeholder="h" min="0" inputmode="numeric">
@@ -3205,6 +3215,13 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
       <div class="color-quick" id="edColorQuick"></div>
     </div>
     <label class="color-check"><input type="checkbox" id="edTranslucido"> Translúcido</label>
+  </div>
+  <div class="field">
+    <label for="edDiscImage">Imagen del vinilo <span style="color:var(--dim)">(picture disc, opcional)</span></label>
+    <div class="cover-row">
+      <input type="url" id="edDiscImage" name="discImage" class="finput" placeholder="https://… o URL de Wikipedia" autocomplete="off" oninput="updateDiscImagePreview('ed')">
+      <div id="edDiscImagePreview" class="disc-prev" style="display:none" aria-hidden="true"></div>
+    </div>
   </div>
   <div class="field">
     <label>Duración del álbum <span style="color:var(--dim)">(opcional)</span></label>
@@ -4675,20 +4692,34 @@ function _shade(hex,factor){
   r=Math.round(r*(1-factor));g=Math.round(g*(1-factor));b=Math.round(b*(1-factor));
   return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
 }
-// Gradiente del disco a partir del color del vinilo. '' → usa el negro por defecto del CSS.
-function discBackground(color){
+function _safeCssImgUrl(url){
+  const s=String(url||'').trim();
+  if(!s || !/^https?:\/\//i.test(s)) return '';
+  return s.replace(/[\s"'()\\<>]/g, c => encodeURIComponent(c));
+}
+// Gradiente o picture disc del disco redondo. '' → usa el negro por defecto del CSS.
+function discBackground(color, discImage){
+  const safeImg=_safeCssImgUrl(discImage);
+  if(safeImg){
+    const base=(color && /^#[0-9a-fA-F]{6}$/.test(color)) ? color : '#141414';
+    return `radial-gradient(circle,#0a0a0a 0 4.5%,rgba(255,255,255,.22) 4.5% 5.6%,transparent 6%),`+
+           `repeating-radial-gradient(circle,rgba(0,0,0,.13) 0 1.2px,transparent 1.2px 3.2px),`+
+           `url('${safeImg}') center/cover no-repeat ${base}`;
+  }
   if(!color || !/^#[0-9a-fA-F]{6}$/.test(color)) return '';
   const groove=_shade(color,.45);
   return `radial-gradient(circle,#3a3024 0 13%,${color} 13.5% 100%),`+
          `repeating-radial-gradient(circle,${groove} 0 1.5px,${color} 1.5px 3px)`;
 }
-// Aplica color + translucidez al disco del tocadiscos según el vinilo que suena (o null).
+// Aplica color, picture disc + translucidez al disco del tocadiscos según el vinilo que suena (o null).
 function _colorPlatter(vinylId){
   const spin=document.querySelector('#shelfPdisc .spin');
   if(!spin) return;
   const v=vinylId!=null?DB.vinyls.find(x=>String(x.id)===String(vinylId)):null;
-  spin.style.background=v&&v.color?discBackground(v.color):'';
+  const hasImg=!!(v&&_safeCssImgUrl(v.discImage));
+  spin.style.background=v&&(v.color||hasImg)?discBackground(v.color,v.discImage):'';
   spin.classList.toggle('translucido',!!(v&&v.translucido));
+  spin.classList.toggle('has-disc-img',hasImg);
 }
 const SHELF_BALDA=`<svg class="balda" viewBox="0 0 100 8" preserveAspectRatio="none">
   <path d="M2,7 Q2,4 8,4 L92,4 Q98,4 98,7" stroke="rgba(0,0,0,.52)" stroke-width="3.6" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
@@ -4697,8 +4728,8 @@ const SHELF_BALDA=`<svg class="balda" viewBox="0 0 100 8" preserveAspectRatio="n
 function _shelfUnitHTML(v,i){
   const initials=String(v.album||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
   const cov=v.cover?`<img src="${h(v.cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:'';
-  const dbg=discBackground(v.color);
-  const sdiscStyle=dbg?` style="background:${dbg}"`:'';
+  const dbg=discBackground(v.color,v.discImage);
+  const sdiscStyle=dbg?` style="background:${h(dbg)}"`:'';
   const sdiscCls=v.translucido?'sdisc translucido':'sdisc';
   return `<div class="unit" data-id="${v.id}" onclick="selectV(${v.id})" style="animation-delay:${(0.05+i*0.022).toFixed(3)}s">
     <div class="stack"><div class="${sdiscCls}"${sdiscStyle}></div><div class="scover"><div class="sfall">${h(initials)}</div>${cov}</div></div>
@@ -4715,7 +4746,7 @@ function renderShelf(instant){
   applyShelfWall();
   const vinyls=sortedVinyls();
   const grid=document.getElementById('shelfGrid');
-  const key=colSortMode()+'|'+vinyls.map(v=>v.id+':'+v.album+':'+(v.cover||'')+':'+(v.color||'')+':'+(v.translucido?1:0)).join('|');
+  const key=colSortMode()+'|'+vinyls.map(v=>v.id+':'+v.album+':'+(v.cover||'')+':'+(v.color||'')+':'+(v.discImage||'')+':'+(v.translucido?1:0)).join('|');
   // durante la coreografía no se reconstruye la cuadrícula (desancla los nodos del
   // vuelo); al no actualizar _shelfRenderKey, el rebuild queda aplazado al siguiente render
   if((key!==_shelfRenderKey||grid.children.length!==vinyls.length)&&!_shelfAnimating){
@@ -4842,7 +4873,15 @@ function _shelfDiscToDeck(unit,tt,pdisc,slide){
   const clone=document.createElement('div');
   clone.className='flyDisc';
   const cs=getComputedStyle(disc);
-  clone.style.background=cs.background;
+  if(disc.style.background){
+    clone.style.background=disc.style.background;
+  } else {
+    clone.style.backgroundImage=cs.backgroundImage;
+    clone.style.backgroundSize=cs.backgroundSize;
+    clone.style.backgroundPosition=cs.backgroundPosition;
+    clone.style.backgroundRepeat=cs.backgroundRepeat;
+    clone.style.backgroundColor=cs.backgroundColor;
+  }
   clone.style.opacity=cs.opacity;
   clone.style.left=d.left+'px';clone.style.top=d.top+'px';
   clone.style.width=d.width+'px';clone.style.height=d.height+'px';
@@ -5559,7 +5598,7 @@ function updateBbar(){
 function openAddVinyl(){
   if(typeof stopColPreview==='function') stopColPreview(true);
   addGenres=[];
-  ['inArtist','inAlbum','inEdition','inPressing','inCover','inYoutube','inGenreInput','inCountryNew'].forEach(id=>document.getElementById(id).value='');
+  ['inArtist','inAlbum','inEdition','inPressing','inCover','inDiscImage','inYoutube','inGenreInput','inCountryNew'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('inYear').value='';
   document.getElementById('inCountrySelect').value='';
   document.getElementById('inCountryNew').style.display='none';
@@ -5569,6 +5608,7 @@ function openAddVinyl(){
   document.getElementById('inColorPicker').value='#c0392b';
   updateColorSwatch('in');
   renderColorQuick('in');
+  updateDiscImagePreview('in');
   fillDuration('in',null);
   // Populate country dropdown from existing vinyls
   const countries=[...new Set(DB.vinyls.map(v=>v.country).filter(Boolean))].sort();
@@ -5953,23 +5993,45 @@ const RAINBOW_SWATCH='conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)';
 function vinylColorState(prefix){ return prefix==='in'?addColor:editColor; }
 function setVinylColorState(prefix,hex){ if(prefix==='in') addColor=hex; else editColor=hex; }
 function updateColorSwatch(prefix){ const sw=document.getElementById(prefix+'ColorSwatch'); const c=vinylColorState(prefix); if(c){ sw.style.background=c; sw.textContent=''; } else { sw.style.background=RAINBOW_SWATCH; sw.textContent='+'; } }
-function pickVinylColor(prefix,hex){ setVinylColorState(prefix,hex); document.getElementById(prefix+'ColorPicker').value=hex; updateColorSwatch(prefix); }
+function pickVinylColor(prefix,hex){ setVinylColorState(prefix,hex); document.getElementById(prefix+'ColorPicker').value=hex; updateColorSwatch(prefix); updateDiscImagePreview(prefix); }
 function renderColorQuick(prefix){ document.getElementById(prefix+'ColorQuick').innerHTML=COLOR_PRESETS.map(c=>`<button type="button" class="color-q" style="background:${c}" onclick="pickVinylColor('${prefix}','${c}')"></button>`).join(''); }
 function durationToSeconds(prefix){ const hh=parseInt(document.getElementById(prefix+'DurH').value)||0; const mm=parseInt(document.getElementById(prefix+'DurM').value)||0; const ss=parseInt(document.getElementById(prefix+'DurS').value)||0; const total=hh*3600+mm*60+ss; return total>0?total:null; }
 function fillDuration(prefix,seconds){ const s=seconds||0; document.getElementById(prefix+'DurH').value=s?Math.floor(s/3600):''; document.getElementById(prefix+'DurM').value=s?Math.floor((s%3600)/60):''; document.getElementById(prefix+'DurS').value=s?s%60:''; }
+function _normalizeWikiMediaUrl(v){
+  const s=String(v||'').trim();
+  if(!s) return '';
+  const m=s.match(/wikipedia\.org\/wiki\/[^#]*#\/media\/File[:%3A]+(.+)/i);
+  if(m){
+    const filename=decodeURIComponent(m[1]);
+    return `https://en.wikipedia.org/w/index.php?title=Special:FilePath/${encodeURIComponent(filename)}&width=300`;
+  }
+  return s;
+}
+function updateDiscImagePreview(prefix){
+  const el=document.getElementById(prefix+'DiscImage');
+  const prev=document.getElementById(prefix+'DiscImagePreview');
+  if(!el||!prev) return;
+  const raw=el.value.trim();
+  const dbg=discBackground(vinylColorState(prefix), raw);
+  if(_safeCssImgUrl(raw)&&dbg){
+    prev.style.background=dbg;
+    prev.style.display='block';
+  } else {
+    prev.style.background='';
+    prev.style.display='none';
+  }
+}
 
 // Auto-convert Wikipedia media URLs to Special:FilePath on blur
 document.getElementById('inCover').addEventListener('blur', function() {
-  const v = this.value.trim();
-  if (!v) return;
-  // Match: https://en.wikipedia.org/wiki/...#/media/File:FileName.ext
-  // or the encoded version with File%3A
-  const m = v.match(/wikipedia\.org\/wiki\/[^#]*#\/media\/File[:%3A]+(.+)/i);
-  if (m) {
-    const filename = decodeURIComponent(m[1]);
-    this.value = `https://en.wikipedia.org/w/index.php?title=Special:FilePath/${encodeURIComponent(filename)}&width=300`;
-  }
+  const v = _normalizeWikiMediaUrl(this.value);
+  if (v) this.value = v;
   updateCoverPreview();
+});
+document.getElementById('inDiscImage').addEventListener('blur', function() {
+  const v = _normalizeWikiMediaUrl(this.value);
+  if (v) this.value = v;
+  updateDiscImagePreview('in');
 });
 
 function saveVinyl(){
@@ -5980,10 +6042,11 @@ function saveVinyl(){
   const pr=document.getElementById('inPressing').value.trim();
   const yr=parseInt(document.getElementById('inYear').value)||null;
   const cov=document.getElementById('inCover').value.trim();
+  const discImg=document.getElementById('inDiscImage').value.trim()||null;
   const yt=document.getElementById('inYoutube').value.trim();
   const csel=document.getElementById('inCountrySelect').value;
   const country=csel==='__new__'?document.getElementById('inCountryNew').value.trim():csel;
-  DB.addVinyl({artist:ar,album:al,edition:ed,pressing:pr,year:yr,genres:[...addGenres],country,cover:cov,youtube:yt,color:addColor||null,translucido:document.getElementById('inTranslucido').checked,duration:durationToSeconds('in')});
+  DB.addVinyl({artist:ar,album:al,edition:ed,pressing:pr,year:yr,genres:[...addGenres],country,cover:cov,youtube:yt,color:addColor||null,discImage:discImg,translucido:document.getElementById('inTranslucido').checked,duration:durationToSeconds('in')});
   closeModal('addModal');
   renderAll();
   showToast('Vinilo añadido ✓');
@@ -6006,6 +6069,7 @@ function openEditVinyl(){
   document.getElementById('edPressing').value = v.pressing||'';
   document.getElementById('edYear').value = v.year||'';
   document.getElementById('edCover').value = v.cover||'';
+  document.getElementById('edDiscImage').value = v.discImage||'';
   document.getElementById('edYoutube').value = v.youtube||'';
   editGenres = [...(v.genres||[])];
   renderGenreTagsEdit();
@@ -6014,6 +6078,7 @@ function openEditVinyl(){
   document.getElementById('edColorPicker').value=v.color||'#c0392b';
   updateColorSwatch('ed');
   renderColorQuick('ed');
+  updateDiscImagePreview('ed');
   fillDuration('ed',v.duration);
   // Populate country dropdown
   const countries=[...new Set(DB.vinyls.map(x=>x.country).filter(Boolean))].sort();
@@ -6044,13 +6109,13 @@ document.getElementById('edGenreInput')?.addEventListener('keydown',e=>{if(e.key
 
 // Wikipedia URL converter for edit modal too
 document.getElementById('edCover').addEventListener('blur', function() {
-  const v = this.value.trim();
-  if (!v) return;
-  const m = v.match(/wikipedia\.org\/wiki\/[^#]*#\/media\/File[:%3A]+(.+)/i);
-  if (m) {
-    const filename = decodeURIComponent(m[1]);
-    this.value = `https://en.wikipedia.org/w/index.php?title=Special:FilePath/${encodeURIComponent(filename)}&width=300`;
-  }
+  const v = _normalizeWikiMediaUrl(this.value);
+  if (v) this.value = v;
+});
+document.getElementById('edDiscImage').addEventListener('blur', function() {
+  const v = _normalizeWikiMediaUrl(this.value);
+  if (v) this.value = v;
+  updateDiscImagePreview('ed');
 });
 
 function saveEdit(){
@@ -6062,10 +6127,11 @@ function saveEdit(){
   const pr=document.getElementById('edPressing').value.trim();
   const yr=parseInt(document.getElementById('edYear').value)||null;
   const cov=document.getElementById('edCover').value.trim();
+  const discImg=document.getElementById('edDiscImage').value.trim()||null;
   const yt=document.getElementById('edYoutube').value.trim();
   const csel=document.getElementById('edCountrySelect').value;
   const country=csel==='__new__'?document.getElementById('edCountryNew').value.trim():csel;
-  DB.editVinyl(selV.id,{artist:ar,album:al,edition:ed,pressing:pr,year:yr,genres:[...editGenres],country,cover:cov,youtube:yt,color:editColor||null,translucido:document.getElementById('edTranslucido').checked,duration:durationToSeconds('ed')});
+  DB.editVinyl(selV.id,{artist:ar,album:al,edition:ed,pressing:pr,year:yr,genres:[...editGenres],country,cover:cov,youtube:yt,color:editColor||null,discImage:discImg,translucido:document.getElementById('edTranslucido').checked,duration:durationToSeconds('ed')});
   selV=DB.vinyls.find(x=>x.id===selV.id)||null;
   closeModal('editModal');
   renderAll();
@@ -8166,6 +8232,7 @@ function computeWrappedYearData(year) {
         edition: v.edition || '',
         cover: v.cover || '',
         color: v.color || null,
+        discImage: v.discImage || null,
         translucido: !!v.translucido,
         year: v.year || null,
         duration: dur,
@@ -12888,9 +12955,10 @@ async function toggleWrappedTopAlbumTracks(triggerEl) {
 
 // ── SLIDE 5: TU DISCO NÚMERO UNO ──────────────────────────────
 function buildWrappedSlide5TopAlbum(top1) {
-  const discBg = top1?.color ? discBackground(top1.color) : '';
-  const discStyle = discBg ? `style="background:${discBg}"` : '';
-  const discCls = top1?.translucido ? 'ws-vinyl-disc translucido' : 'ws-vinyl-disc';
+  const hasDiscImg = !!(top1 && _safeCssImgUrl(top1.discImage));
+  const discBg = (top1?.color || hasDiscImg) ? discBackground(top1.color, top1.discImage) : '';
+  const discStyle = discBg ? `style="background:${h(discBg)}"` : '';
+  const discCls = 'ws-vinyl-disc' + (top1?.translucido ? ' translucido' : '') + (hasDiscImg ? ' has-disc-img' : '');
   const initials = _wsInitials(top1?.album || '?');
   const hasAlbum = !!(top1 && top1.album);
   const triggerAttrs = hasAlbum
@@ -13866,9 +13934,37 @@ async function _loadWrappedCoverForCanvas(top1) {
   return null;
 }
 
-function _drawVectorVinylOnCanvas(ctx, cx, cy, r, colorHex, translucido) {
+async function _loadWrappedDiscImageForCanvas(discUrl) {
+  if (!discUrl) return null;
+  const img1 = await _loadImageCors(discUrl);
+  if (_probeCleanImage(img1)) return img1;
+
+  const wikiMatch = String(discUrl).match(/Special:FilePath\/([^&?#]+)/i);
+  if (wikiMatch) {
+    try {
+      const fname = decodeURIComponent(wikiMatch[1]).replace(/ /g, '_');
+      const ac = new AbortController();
+      const tid = setTimeout(() => ac.abort(), 4000);
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + fname)}&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`, { signal: ac.signal });
+      clearTimeout(tid);
+      if (res.ok) {
+        const data = await res.json();
+        const page = Object.values(data?.query?.pages || {})[0];
+        const directUrl = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url;
+        if (directUrl) {
+          const img2 = await _loadImageCors(directUrl);
+          if (_probeCleanImage(img2)) return img2;
+        }
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+function _drawVectorVinylOnCanvas(ctx, cx, cy, r, colorHex, translucido, discImg) {
   const hasColor = !!(colorHex && /^#[0-9a-fA-F]{6}$/.test(colorHex));
-  const grooveColor = hasColor ? _shade(colorHex, 0.45) : 'rgba(255,255,255,0.07)';
+  const hasDiscImg = !!(discImg && (discImg.naturalWidth || discImg.width) > 0 && (discImg.naturalHeight || discImg.height) > 0);
+  const grooveColor = hasDiscImg ? 'rgba(0,0,0,0.16)' : (hasColor ? _shade(colorHex, 0.45) : 'rgba(255,255,255,0.07)');
 
   // Sombra proyectada del vinilo
   ctx.save();
@@ -13882,14 +13978,24 @@ function _drawVectorVinylOnCanvas(ctx, cx, cy, r, colorHex, translucido) {
   ctx.fill();
   ctx.restore();
 
-  // Cuerpo, surcos y brillo especular
+  // Cuerpo, imagen picture disc (si existe), surcos y brillo especular
   ctx.save();
   ctx.globalAlpha = translucido ? 0.78 : 1;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.clip();
 
-  for (let rr = r * 0.36; rr < r * 0.95; rr += 8) {
+  if (hasDiscImg) {
+    const iw = discImg.naturalWidth || discImg.width;
+    const ih = discImg.naturalHeight || discImg.height;
+    const side = Math.min(iw, ih);
+    const sx = (iw - side) / 2;
+    const sy = (ih - side) / 2;
+    ctx.drawImage(discImg, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
+  }
+
+  const startGroove = hasDiscImg ? r * 0.16 : r * 0.36;
+  for (let rr = startGroove; rr < r * 0.95; rr += 8) {
     ctx.beginPath();
     ctx.arc(cx, cy, rr, 0, Math.PI * 2);
     ctx.strokeStyle = grooveColor;
@@ -13923,25 +14029,35 @@ function _drawVectorVinylOnCanvas(ctx, cx, cy, r, colorHex, translucido) {
   ctx.stroke();
   ctx.restore();
 
-  // Galleta central autentica (dos anillos dorados + agujero)
+  // Galleta central autentica (o solo agujero central en picture disc)
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.32, 0, Math.PI * 2);
-  ctx.fillStyle = '#c9a96e';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(10,10,10,0.6)';
-  ctx.stroke();
+  if (hasDiscImg) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.065, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, r * 0.015);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = '#c9a96e';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(10,10,10,0.6)';
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.21, 0, Math.PI * 2);
-  ctx.fillStyle = '#e8d5b0';
-  ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.21, 0, Math.PI * 2);
+    ctx.fillStyle = '#e8d5b0';
+    ctx.fill();
 
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.065, 0, Math.PI * 2);
-  ctx.fillStyle = '#0a0a0a';
-  ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.065, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -14440,10 +14556,11 @@ function _renderPosterHeaderHtml(d, subTitle) {
 }
 
 function _renderPosterCardAlbum(d, top1) {
-  const discBg = top1?.color ? discBackground(top1.color) : '';
-  const discStyle = discBg ? `style="background:${discBg}"` : '';
+  const hasDiscImg = !!(top1 && _safeCssImgUrl(top1.discImage));
+  const discBg = (top1?.color || hasDiscImg) ? discBackground(top1.color, top1.discImage) : '';
+  const discStyle = discBg ? `style="background:${h(discBg)}"` : '';
   const initials = _wsInitials(top1?.album || '?');
-  const posterDiscCls = top1?.translucido ? 'ws-poster-disc translucido' : 'ws-poster-disc';
+  const posterDiscCls = 'ws-poster-disc' + (top1?.translucido ? ' translucido' : '') + (hasDiscImg ? ' has-disc-img' : '');
   const posterTop5 = d.topAlbums.slice(0, 5).map((al, i) =>
     `<div class="ws-poster-list-row">
       <span class="ws-poster-list-l"><strong style="color:var(--accent2)">0${i + 1}</strong> ${h(al.album)} · <span style="color:var(--muted)">${h(al.artist)}</span></span>
@@ -14554,9 +14671,10 @@ function _renderPosterCardJourney(d) {
 function _renderPosterCardTrilogy(d, top1) {
   const ad = _wsGetPosterArtistData(d);
   const jData = _wsGetPosterJourneyData(d);
-  const discBg = top1?.color ? discBackground(top1.color) : '';
-  const discStyle = discBg ? `style="background:${discBg}"` : '';
-  const discCls = top1?.translucido ? 'ws-poster-mini-disc translucido' : 'ws-poster-mini-disc';
+  const hasDiscImg = !!(top1 && _safeCssImgUrl(top1.discImage));
+  const discBg = (top1?.color || hasDiscImg) ? discBackground(top1.color, top1.discImage) : '';
+  const discStyle = discBg ? `style="background:${h(discBg)}"` : '';
+  const discCls = 'ws-poster-mini-disc' + (top1?.translucido ? ' translucido' : '') + (hasDiscImg ? ' has-disc-img' : '');
   const initials = _wsInitials(top1?.album || '?');
   const top3Html = d.topAlbums.slice(0, 3).map((al, i) =>
     `<div class="ws-poster-list-row">
@@ -15460,10 +15578,13 @@ async function _drawPosterVariantAlbum(ctx, W, H, d) {
   _drawPosterHeaderCanvas(ctx, W, d, d.archetype.title);
 
   const top1 = d.topAlbums[0];
-  const img = await _loadWrappedCoverForCanvas(top1);
+  const [img, discImg] = await Promise.all([
+    _loadWrappedCoverForCanvas(top1),
+    _loadWrappedDiscImageForCanvas(top1?.discImage),
+  ]);
   const boxSz = 380, boxX = 248, boxY = 305;
 
-  _drawVectorVinylOnCanvas(ctx, boxX + boxSz * 0.96, boxY + boxSz * 0.5, boxSz * 0.46, top1?.color, !!top1?.translucido);
+  _drawVectorVinylOnCanvas(ctx, boxX + boxSz * 0.96, boxY + boxSz * 0.5, boxSz * 0.46, top1?.color, !!top1?.translucido, discImg);
   const ini = _wsInitials(top1?.album || '?');
   _drawCanvasSquareArtwork(ctx, img, boxX, boxY, boxSz, 18, ini);
 
@@ -15666,8 +15787,9 @@ async function _drawPosterVariantTrilogy(ctx, W, H, d) {
   const top1 = d.topAlbums[0];
   const ad = _wsGetPosterArtistData(d);
 
-  const [coverImg, artistLoaded, jData] = await Promise.all([
+  const [coverImg, discImg, artistLoaded, jData] = await Promise.all([
     _loadWrappedCoverForCanvas(top1),
+    _loadWrappedDiscImageForCanvas(top1?.discImage),
     _loadWrappedArtistPhotoForCanvas(ad.name, ad.fallbackAlbum?.cover),
     _resolvePosterJourneyDataAsync(d),
   ]);
@@ -15697,7 +15819,7 @@ async function _drawPosterVariantTrilogy(ctx, W, H, d) {
     ctx.fillStyle = '#c9a96e';
     ctx.font = '500 20px "DM Mono", monospace';
     ctx.fillText('DISCO #1', leftCx, paneY + 42);
-    _drawVectorVinylOnCanvas(ctx, leftCx + 52, paneY + 158, 78, top1?.color, !!top1?.translucido);
+    _drawVectorVinylOnCanvas(ctx, leftCx + 52, paneY + 158, 78, top1?.color, !!top1?.translucido, discImg);
     _drawCanvasSquareArtwork(ctx, coverImg, leftCx - 110, paneY + 72, 172, 12, _wsInitials(top1?.album || '?'));
     ctx.fillStyle = '#e8d5b0';
     ctx.font = '400 30px "DM Serif Display", serif';
