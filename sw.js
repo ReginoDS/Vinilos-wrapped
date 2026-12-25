@@ -1,5 +1,5 @@
 // Service Worker — Vinilos PWA
-const APP_VERSION = '15.8';
+const APP_VERSION = '15.9';
 const CACHE = 'vinilos-v' + APP_VERSION;
 const MEDIA_CACHE = 'vinilos-media-v1';
 const MEDIA_MAX_ENTRIES = 90;
@@ -101,6 +101,16 @@ self.addEventListener('fetch', e => {
           return res;
         })
         .catch(() => caches.match(e.request) || caches.match('./index.html'))
+    );
+  } else if (url.pathname.includes('/IMG/shelf/')) {
+    e.respondWith(
+      caches.open(CACHE).then(async cache => {
+        const cached = await cache.match(e.request);
+        if (cached) return cached;
+        const res = await fetch(e.request);
+        if (res && res.ok) cache.put(e.request, res.clone()).catch(() => {});
+        return res;
+      })
     );
   } else {
     e.respondWith(
