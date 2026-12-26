@@ -816,9 +816,10 @@ select.finput option{background:var(--s2);}
 #shelfView .desk-decor *{pointer-events:none;}
 #shelfView .sdeco-slot{position:absolute;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;}
 #shelfView .sdeco-slot.slot-single{left:82.8%;bottom:calc(16px + var(--vtop-h,96px) * .14);z-index:2;--slot-base:88px;}
-#shelfView .sdeco-slot.slot-back{left:79.5%;bottom:calc(16px + var(--vtop-h,96px) * .72);z-index:1;--slot-base:56px;}
-#shelfView .sdeco-slot.slot-front{left:85.0%;bottom:calc(16px + var(--vtop-h,96px) * .02);z-index:2;--slot-base:78px;}
-#shelfView .sdeco-slot.molly-roaming{z-index:4;}
+#shelfView .sdeco-slot.slot-back-left{left:75.5%;bottom:calc(16px + var(--vtop-h,96px) * .72);z-index:1;--slot-base:56px;}
+#shelfView .sdeco-slot.slot-back-right{left:89.5%;bottom:calc(16px + var(--vtop-h,96px) * .72);z-index:1;--slot-base:56px;}
+#shelfView .sdeco-slot.slot-front{left:83.2%;bottom:calc(16px + var(--vtop-h,96px) * .02);z-index:2;--slot-base:78px;}
+#shelfView .sdeco-slot.molly-roaming{z-index:4;--slot-base:78px;}
 #shelfView .sdeco-figure{position:relative;height:calc(var(--slot-base) * var(--decor-scale,1) * var(--item-h,1));
   max-width:calc(118px * var(--decor-scale,1));display:flex;align-items:flex-end;justify-content:center;}
 #shelfView .sdeco-figure[data-item="fitonia"]{--item-h:1.0;--ao-w:44%;--sh-w:62%;}
@@ -827,7 +828,7 @@ select.finput option{background:var(--s2);}
 #shelfView .sdeco-figure[data-item="molly"][data-molly="rise"],
 #shelfView .sdeco-figure[data-item="molly"][data-molly="curl"]{--ao-w:70%;--sh-w:86%;}
 #shelfView .sdeco-figure[data-item="molly"][data-molly="sit"]{--ao-w:58%;--sh-w:74%;}
-#shelfView .sdeco-figure[data-item="molly"][data-molly="walk"]{--ao-w:68%;--sh-w:84%;}
+#shelfView .sdeco-figure[data-item="molly"][data-molly="walk"]{--ao-w:88%;--sh-w:108%;}
 #shelfView .sdeco-figure[data-item="molly"][data-molly="bat"]{--ao-w:62%;--sh-w:78%;}
 #shelfView .sdeco-figure[data-item="lampara"]{--item-h:1.15;--ao-w:48%;--sh-w:66%;}
 #shelfView .sdeco-figure[data-item="taza"]{--item-h:0.72;--ao-w:56%;--sh-w:72%;--ao-x:41%;--sh-x:45%;}
@@ -835,10 +836,13 @@ select.finput option{background:var(--s2);}
 #shelfView .sdeco-figure[data-item="vela"]{--item-h:0.78;--ao-w:70%;--sh-w:86%;}
 #shelfView .sdeco-media{position:relative;z-index:1;height:100%;max-width:100%;display:flex;align-items:flex-end;justify-content:center;
   transform-origin:50% 92%;}
-#shelfView .sdeco-figure[data-item="molly"] .sdeco-media{width:100%;pointer-events:auto;cursor:pointer;}
+#shelfView .sdeco-figure[data-item="molly"] .sdeco-media{width:100%;pointer-events:auto;cursor:pointer;transform-origin:50% 100%;}
 #shelfView .sdeco-img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom center;
   margin-bottom:-2px;display:block;user-select:none;-webkit-user-select:none;pointer-events:none;}
-#shelfView .sdeco-slot.slot-back:not(.molly-roaming) .sdeco-img{filter:brightness(.88);}
+#shelfView .sdeco-slot.slot-back-left:not(.molly-roaming) .sdeco-img,
+#shelfView .sdeco-slot.slot-back-right:not(.molly-roaming) .sdeco-img{filter:brightness(.88);}
+#shelfView .sdeco-slot.slot-back-left:not(.molly-roaming) .sdeco-img.molly-sleep,
+#shelfView .sdeco-slot.slot-back-right:not(.molly-roaming) .sdeco-img.molly-sleep{filter:brightness(.88) drop-shadow(0 2px 1.5px rgba(8,4,0,.72));}
 /* doble sombra realista: sombra proyectada suave + oclusión de contacto */
 #shelfView .sdeco-shadow{position:absolute;left:var(--sh-x,54%);bottom:calc(-3px * var(--decor-scale,1));
   transform:translateX(-50%);width:var(--sh-w,72%);height:calc(13px * var(--decor-scale,1));
@@ -848,6 +852,8 @@ select.finput option{background:var(--s2);}
   transform:translateX(-50%);width:var(--ao-w,54%);height:calc(6px * var(--decor-scale,1));
   border-radius:50%;z-index:0;transition:width .35s ease;
   background:radial-gradient(ellipse at 50% 50%,rgba(8,4,0,.88) 0%,rgba(8,4,0,.52) 52%,transparent 80%);}
+#shelfView .sdeco-figure[data-item="molly"][data-molly="sleep"] .sdeco-shadow{left:55%;bottom:calc(1px * var(--decor-scale,1));width:88%;height:calc(16px * var(--decor-scale,1));transform:translateX(-50%) rotate(4deg);background:radial-gradient(ellipse at 48% 50%,rgba(16,9,2,.76) 0%,rgba(16,9,2,.44) 48%,rgba(16,9,2,.14) 72%,transparent 88%);}
+#shelfView .sdeco-figure[data-item="molly"][data-molly="sleep"] .sdeco-ao{left:56%;bottom:calc(3px * var(--decor-scale,1));width:74%;height:calc(10px * var(--decor-scale,1));transform:translateX(-50%) rotate(5deg);background:radial-gradient(ellipse at 50% 50%,rgba(6,3,0,.92) 0%,rgba(6,3,0,.62) 55%,transparent 86%);}
 #shelfView .sdeco-figure[data-item="altavoz"] .sdeco-shadow,
 #shelfView .sdeco-figure[data-item="altavoz"] .sdeco-ao{bottom:calc(-1px * var(--decor-scale,1));}
 #shelfView .sdeco-figure[data-item="altavoz"] .sdeco-ao{height:calc(7px * var(--decor-scale,1));
@@ -862,7 +868,7 @@ select.finput option{background:var(--s2);}
 #shelfView .sdeco-walk-win,
 #shelfView .sdeco-bat-win{position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0;
   transition:none;pointer-events:none;}
-#shelfView .sdeco-img.molly-sleep{width:auto;height:auto;max-width:100%;max-height:70%;}
+#shelfView .sdeco-img.molly-sleep{bottom:-1px;margin-bottom:0;width:auto;height:auto;max-width:100%;max-height:72%;filter:drop-shadow(0 2px 1.5px rgba(8,4,0,.72));}
 #shelfView .sdeco-img.molly-sit{width:auto;height:auto;max-width:100%;max-height:100%;}
 #shelfView .sdeco-rise-win,
 #shelfView .sdeco-bat-win{height:100%;aspect-ratio:1/1;overflow:hidden;margin-bottom:-2px;}
@@ -870,7 +876,7 @@ select.finput option{background:var(--s2);}
   display:block;pointer-events:none;user-select:none;-webkit-user-select:none;}
 #shelfView .sdeco-bat-strip{position:absolute;left:0;top:0;width:400%;height:100%;max-width:none;margin-bottom:0;
   display:block;pointer-events:none;user-select:none;-webkit-user-select:none;}
-#shelfView .sdeco-walk-win{height:78%;aspect-ratio:4/3;overflow:hidden;margin-bottom:-2px;}
+#shelfView .sdeco-walk-win{height:108%;aspect-ratio:4/3;overflow:hidden;margin-bottom:-2px;}
 #shelfView .sdeco-walk-strip{position:absolute;left:0;top:0;height:100%;width:400%;max-width:none;display:block;
   pointer-events:none;user-select:none;-webkit-user-select:none;}
 #shelfView .sdeco-figure[data-item="molly"][data-molly="sleep"] .molly-sleep{opacity:1;}
@@ -1051,17 +1057,20 @@ body.has-modal-open #shelfDecor *{animation-play-state:paused !important;}
 .sdeco-mixed-note{font-size:9.5px;color:var(--accent2);margin-top:5px;letter-spacing:.3px;}
 .sdeco-pill{width:100%;}
 .sdeco-pill button{flex:1;padding:6px 6px;text-align:center;font-size:9.5px;letter-spacing:.6px;}
-.sdeco-slotbar{display:flex;align-items:stretch;gap:6px;margin:6px 0 10px;}
+.sdeco-slotbar{display:flex;align-items:stretch;gap:5px;margin:6px 0 6px;}
 .sdeco-slotbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
-  padding:7px 9px;border-radius:var(--radius);background:var(--s2);border:1px solid var(--border);
+  padding:6px 7px;border-radius:var(--radius);background:var(--s2);border:1px solid var(--border);
   color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;text-align:left;transition:border-color .15s,background .15s;}
-.sdeco-slotbtn .slot-k{font-size:8.5px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);}
-.sdeco-slotbtn .slot-v{font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;}
+.sdeco-slotbtn .slot-k{font-size:7.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);white-space:nowrap;}
+.sdeco-slotbtn .slot-v{font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;}
+.sdeco-slotbtn .slot-v.is-empty{color:var(--muted);font-style:italic;}
 .sdeco-slotbtn.active{border-color:var(--accent2);background:rgba(201,169,110,.10);}
 .sdeco-slotbtn.active .slot-k{color:var(--accent2);}
-.sdeco-swap{flex-shrink:0;width:36px;border-radius:var(--radius);background:var(--s2);border:1px solid var(--border);
-  color:var(--accent);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s;}
-.sdeco-swap:active{border-color:var(--accent2);color:var(--accent2);}
+.sdeco-clear-slot{width:100%;margin:0 0 10px;padding:6px 10px;border-radius:var(--radius);background:transparent;
+  border:1px dashed var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:9.5px;
+  letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:border-color .15s,color .15s,opacity .15s;}
+.sdeco-clear-slot:hover:not(:disabled),.sdeco-clear-slot:active:not(:disabled){border-color:var(--accent2);color:var(--accent);}
+.sdeco-clear-slot:disabled{opacity:.38;cursor:default;}
 .sdeco-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px;}
 .sdeco-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;
   padding:6px;border-radius:6px;background:var(--s2);border:1px solid var(--border);
@@ -3399,14 +3408,19 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
         <div class="sdeco-mixed-note" id="sdecoMixedNote" style="display:none">Estilos mezclados</div>
       </div>
       <div class="field"><label>Objetos</label>
-        <div class="sdeco-slotbar" id="shelfDecorSlotBar">
-          <button type="button" class="sdeco-slotbtn" data-slot="back" onclick="selectShelfDecorSlot('back')">
-            <span class="slot-k">Fondo</span><span class="slot-v" id="sdecoSlotBackName">Fitonia</span>
-          </button>
-          <button type="button" class="sdeco-slotbtn" data-slot="front" onclick="selectShelfDecorSlot('front')">
-            <span class="slot-k">Delante</span><span class="slot-v" id="sdecoSlotFrontName">Molly</span>
-          </button>
-          <button type="button" class="sdeco-swap" onclick="swapShelfDecorSlots()" title="Intercambiar fondo y delante" aria-label="Intercambiar fondo y delante">⇄</button>
+        <div id="shelfDecorSlotWrap">
+          <div class="sdeco-slotbar" id="shelfDecorSlotBar">
+            <button type="button" class="sdeco-slotbtn" data-slot="backLeft" onclick="selectShelfDecorSlot('backLeft')">
+              <span class="slot-k">Fondo izq.</span><span class="slot-v" id="sdecoSlotBackLeftName">Fitonia</span>
+            </button>
+            <button type="button" class="sdeco-slotbtn" data-slot="backRight" onclick="selectShelfDecorSlot('backRight')">
+              <span class="slot-k">Fondo dcha.</span><span class="slot-v" id="sdecoSlotBackRightName">Vacío</span>
+            </button>
+            <button type="button" class="sdeco-slotbtn" data-slot="front" onclick="selectShelfDecorSlot('front')">
+              <span class="slot-k">Delante</span><span class="slot-v" id="sdecoSlotFrontName">Molly</span>
+            </button>
+          </div>
+          <button type="button" class="sdeco-clear-slot" id="sdecoClearSlotBtn" onclick="clearSelectedShelfDecorSlot()">Vaciar este hueco</button>
         </div>
         <div class="sdeco-grid" id="shelfDecorGrid"></div>
       </div>
@@ -4793,10 +4807,12 @@ const SHELF_DECOR_ITEMS=[
   {id:'vela',label:'Vela'}
 ];
 const SHELF_DECOR_ITEM_IDS=new Set(SHELF_DECOR_ITEMS.map(x=>x.id));
+const SHELF_DECOR_SLOT_KEYS=['backLeft','backRight','front'];
 const SHELF_DECOR_DEFAULT={
   mode:'duo',
   single:'molly',
-  back:'fitonia',
+  backLeft:'fitonia',
+  backRight:null,
   front:'molly',
   anim:true,
   speakerGrille:false,
@@ -4804,8 +4820,9 @@ const SHELF_DECOR_DEFAULT={
 };
 const _SHELF_SLOT_HOME={
   single:{left:82.8,bottomFactor:0.14},
-  back:{left:79.5,bottomFactor:0.72},
-  front:{left:85.0,bottomFactor:0.02}
+  backLeft:{left:75.5,bottomFactor:0.72},
+  backRight:{left:89.5,bottomFactor:0.72},
+  front:{left:83.2,bottomFactor:0.02}
 };
 let _shelfDecorSlot='front';
 let _shelfDecorRenderKey=null;
@@ -4833,6 +4850,25 @@ function _normalizeItemStyles(rawStyles,fallbackStyle){
   });
   return out;
 }
+function _normalizeDecorSlots(rawObj){
+  const p=(rawObj&&typeof rawObj==='object')?rawObj:{};
+  const hasNew=Object.prototype.hasOwnProperty.call(p,'backLeft')||Object.prototype.hasOwnProperty.call(p,'backRight');
+  const norm=v=>SHELF_DECOR_ITEM_IDS.has(v)?v:null;
+  let backLeft=hasNew?norm(p.backLeft):(SHELF_DECOR_ITEM_IDS.has(p.back)?p.back:SHELF_DECOR_DEFAULT.backLeft);
+  let backRight=hasNew?norm(p.backRight):null;
+  let front=p.front===null?null:(SHELF_DECOR_ITEM_IDS.has(p.front)?p.front:(hasNew?null:SHELF_DECOR_DEFAULT.front));
+  if(!hasNew&&p.front===undefined) front=SHELF_DECOR_DEFAULT.front;
+  const seen=new Set();
+  const dedup=v=>{if(!v||seen.has(v)) return null; seen.add(v); return v;};
+  front=dedup(front);
+  backLeft=dedup(backLeft);
+  backRight=dedup(backRight);
+  if(!backLeft&&!backRight&&!front){
+    backLeft=SHELF_DECOR_DEFAULT.backLeft;
+    front=SHELF_DECOR_DEFAULT.front;
+  }
+  return {backLeft,backRight,front};
+}
 function shelfDecorCfg(){
   let raw=null;
   try{raw=JSON.parse(localStorage.getItem(SHELF_DECOR_KEY)||'null');}catch(_){raw=null;}
@@ -4841,30 +4877,32 @@ function shelfDecorCfg(){
   const itemStyles=_normalizeItemStyles(p.itemStyles,legacyStyle);
   const mode=SHELF_DECOR_MODES.includes(p.mode)?p.mode:SHELF_DECOR_DEFAULT.mode;
   const single=SHELF_DECOR_ITEM_IDS.has(p.single)?p.single:SHELF_DECOR_DEFAULT.single;
-  let back=SHELF_DECOR_ITEM_IDS.has(p.back)?p.back:SHELF_DECOR_DEFAULT.back;
-  let front=SHELF_DECOR_ITEM_IDS.has(p.front)?p.front:SHELF_DECOR_DEFAULT.front;
-  if(back===front) back=front==='fitonia'?'molly':'fitonia';
+  const slots=_normalizeDecorSlots(p);
   const anim=typeof p.anim==='boolean'?p.anim:SHELF_DECOR_DEFAULT.anim;
   const speakerGrille=typeof p.speakerGrille==='boolean'?p.speakerGrille:false;
-  return {mode,single,back,front,anim,speakerGrille,itemStyles};
+  return {mode,single,backLeft:slots.backLeft,backRight:slots.backRight,front:slots.front,anim,speakerGrille,itemStyles};
 }
 function saveShelfDecorCfg(patch){
   const cur=shelfDecorCfg();
   const pt=(patch&&typeof patch==='object')?patch:{};
+  const rawSlots={
+    backLeft:Object.prototype.hasOwnProperty.call(pt,'backLeft')?pt.backLeft:cur.backLeft,
+    backRight:Object.prototype.hasOwnProperty.call(pt,'backRight')?pt.backRight:cur.backRight,
+    front:Object.prototype.hasOwnProperty.call(pt,'front')?pt.front:cur.front
+  };
+  const slots=_normalizeDecorSlots(rawSlots);
   const next={
     mode:pt.mode!==undefined?pt.mode:cur.mode,
     single:pt.single!==undefined?pt.single:cur.single,
-    back:pt.back!==undefined?pt.back:cur.back,
-    front:pt.front!==undefined?pt.front:cur.front,
+    backLeft:slots.backLeft,
+    backRight:slots.backRight,
+    front:slots.front,
     anim:pt.anim!==undefined?!!pt.anim:cur.anim,
     speakerGrille:pt.speakerGrille!==undefined?!!pt.speakerGrille:cur.speakerGrille,
     itemStyles:_normalizeItemStyles(pt.itemStyles||cur.itemStyles,'ghibli')
   };
   if(!SHELF_DECOR_MODES.includes(next.mode)) next.mode=SHELF_DECOR_DEFAULT.mode;
   if(!SHELF_DECOR_ITEM_IDS.has(next.single)) next.single=SHELF_DECOR_DEFAULT.single;
-  if(!SHELF_DECOR_ITEM_IDS.has(next.back)) next.back=SHELF_DECOR_DEFAULT.back;
-  if(!SHELF_DECOR_ITEM_IDS.has(next.front)) next.front=SHELF_DECOR_DEFAULT.front;
-  if(next.back===next.front) next.back=next.front==='fitonia'?'molly':'fitonia';
   localStorage.setItem(SHELF_DECOR_KEY,JSON.stringify(next));
   return next;
 }
@@ -4942,22 +4980,30 @@ function _shelfDecorFigureHTML(style,itemId,speakerGrille){
   }
   return `<div class="sdeco-figure${extraCls}" data-item="${itemId}" data-style="${style}"${extraAttrs}>${shadows}${inner}</div>`;
 }
-function _hasSpeakerOnDesk(cfg){
+function _speakerSlot(cfg){
   const c=cfg||shelfDecorCfg();
-  if(c.mode!=='duo') return false;
-  return (c.back==='altavoz'&&c.front==='molly')||(c.back==='molly'&&c.front==='altavoz');
-}
-function _mollySpeakerDir(cfg){
-  const c=cfg||shelfDecorCfg();
-  if(c.mode==='duo'&&c.front==='altavoz'&&c.back==='molly') return 'right';
-  return 'left';
+  if(c.mode!=='duo') return null;
+  for(const k of SHELF_DECOR_SLOT_KEYS){if(c[k]==='altavoz') return k;}
+  return null;
 }
 function _mollyHomeSlot(cfg){
   const c=cfg||shelfDecorCfg();
   if(c.mode==='single'&&c.single==='molly') return 'single';
-  if(c.mode==='duo'&&c.front==='molly') return 'front';
-  if(c.mode==='duo'&&c.back==='molly') return 'back';
+  if(c.mode==='duo'){
+    for(const k of ['front','backLeft','backRight']){if(c[k]==='molly') return k;}
+  }
   return null;
+}
+function _hasSpeakerOnDesk(cfg){
+  const c=cfg||shelfDecorCfg();
+  return !!(_mollyHomeSlot(c)&&_speakerSlot(c));
+}
+function _mollySpeakerDir(cfg){
+  const c=cfg||shelfDecorCfg();
+  const spk=_speakerSlot(c);
+  const mol=_mollyHomeSlot(c);
+  if(!spk||!mol||!_SHELF_SLOT_HOME[spk]||!_SHELF_SLOT_HOME[mol]) return 'left';
+  return _SHELF_SLOT_HOME[spk].left>_SHELF_SLOT_HOME[mol].left?'right':'left';
 }
 function _mollyEls(){
   const host=document.getElementById('shelfDecor');
@@ -5256,7 +5302,7 @@ function renderShelfDecor(){
   host.classList.toggle('no-anim',!cfg.anim);
   host.classList.toggle('playing',_shelfDecorPlaying);
   const styleSig=SHELF_DECOR_ITEMS.map(x=>shelfDecorItemStyle(cfg,x.id)).join(',');
-  const key=[cfg.mode,cfg.single,cfg.back,cfg.front,cfg.speakerGrille?1:0,styleSig].join('|');
+  const key=[cfg.mode,cfg.single,cfg.backLeft||'',cfg.backRight||'',cfg.front||'',cfg.speakerGrille?1:0,styleSig].join('|');
   if(key!==_shelfDecorRenderKey){
     _shelfDecorRenderKey=key;
     _mollyCancel();
@@ -5265,9 +5311,11 @@ function renderShelfDecor(){
     else if(cfg.mode==='single'){
       host.innerHTML=`<div class="sdeco-slot slot-single">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.single),cfg.single,cfg.speakerGrille)}</div>`;
     }else{
-      host.innerHTML=
-        `<div class="sdeco-slot slot-back">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.back),cfg.back,cfg.speakerGrille)}</div>`+
-        `<div class="sdeco-slot slot-front">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.front),cfg.front,cfg.speakerGrille)}</div>`;
+      const parts=[];
+      if(cfg.backLeft) parts.push(`<div class="sdeco-slot slot-back-left">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.backLeft),cfg.backLeft,cfg.speakerGrille)}</div>`);
+      if(cfg.backRight) parts.push(`<div class="sdeco-slot slot-back-right">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.backRight),cfg.backRight,cfg.speakerGrille)}</div>`);
+      if(cfg.front) parts.push(`<div class="sdeco-slot slot-front">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.front),cfg.front,cfg.speakerGrille)}</div>`);
+      host.innerHTML=parts.join('');
     }
   }
   _mollySyncLifecycle();
@@ -5330,7 +5378,19 @@ function setShelfDecorAnim(on){
   syncShelfDecorCfgUI();
 }
 function selectShelfDecorSlot(slot){
-  _shelfDecorSlot=(slot==='back')?'back':'front';
+  _shelfDecorSlot=SHELF_DECOR_SLOT_KEYS.includes(slot)?slot:'front';
+  syncShelfDecorCfgUI();
+}
+function _decorFilledCount(cfg){
+  return SHELF_DECOR_SLOT_KEYS.reduce((n,k)=>n+(cfg[k]?1:0),0);
+}
+function clearSelectedShelfDecorSlot(){
+  const cfg=shelfDecorCfg();
+  if(cfg.mode!=='duo') return;
+  const slot=SHELF_DECOR_SLOT_KEYS.includes(_shelfDecorSlot)?_shelfDecorSlot:'front';
+  if(!cfg[slot]||_decorFilledCount(cfg)<=1) return;
+  saveShelfDecorCfg({[slot]:null});
+  renderShelfDecor();
   syncShelfDecorCfgUI();
 }
 function pickShelfDecorItem(itemId){
@@ -5339,12 +5399,16 @@ function pickShelfDecorItem(itemId){
   if(cfg.mode==='single'){
     saveShelfDecorCfg({single:itemId});
   }else if(cfg.mode==='duo'){
-    const slot=_shelfDecorSlot==='back'?'back':'front';
-    const other=slot==='back'?'front':'back';
-    if(cfg[other]===itemId){
-      saveShelfDecorCfg({back:cfg.front,front:cfg.back});
-    }else if(cfg[slot]!==itemId){
-      saveShelfDecorCfg({[slot]:itemId});
+    const slot=SHELF_DECOR_SLOT_KEYS.includes(_shelfDecorSlot)?_shelfDecorSlot:'front';
+    if(cfg[slot]===itemId){
+      if(_decorFilledCount(cfg)>1) saveShelfDecorCfg({[slot]:null});
+    }else{
+      const other=SHELF_DECOR_SLOT_KEYS.find(k=>k!==slot&&cfg[k]===itemId);
+      if(other){
+        saveShelfDecorCfg({[slot]:itemId,[other]:cfg[slot]||null});
+      }else{
+        saveShelfDecorCfg({[slot]:itemId});
+      }
     }
   }
   renderShelfDecor();
@@ -5352,12 +5416,21 @@ function pickShelfDecorItem(itemId){
 }
 function swapShelfDecorSlots(){
   const cfg=shelfDecorCfg();
-  saveShelfDecorCfg({back:cfg.front,front:cfg.back});
+  saveShelfDecorCfg({backLeft:cfg.front,front:cfg.backLeft});
   renderShelfDecor();
   syncShelfDecorCfgUI();
 }
+function _syncDecorSlotLabel(elId,cfg,slotKey){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  const item=cfg[slotKey];
+  if(!item){el.textContent='Vacío';el.classList.add('is-empty');return;}
+  el.textContent=`${_shelfDecorLabel(item)} · ${SHELF_DECOR_STYLE_SHORT[shelfDecorItemStyle(cfg,item)]}`;
+  el.classList.remove('is-empty');
+}
 function syncShelfDecorCfgUI(){
   const cfg=shelfDecorCfg();
+  if(!SHELF_DECOR_SLOT_KEYS.includes(_shelfDecorSlot)) _shelfDecorSlot='front';
   document.querySelectorAll('#shelfDecorModePill button').forEach(b=>b.classList.toggle('active',b.dataset.mode===cfg.mode));
   const firstStyle=shelfDecorItemStyle(cfg,SHELF_DECOR_ITEMS[0].id);
   const allSame=SHELF_DECOR_ITEMS.every(it=>shelfDecorItemStyle(cfg,it.id)===firstStyle);
@@ -5368,12 +5441,13 @@ function syncShelfDecorCfgUI(){
   document.querySelectorAll('#shelfDecorAnimPill button').forEach(b=>b.classList.toggle('active',(b.dataset.anim==='1')===cfg.anim));
   const controls=document.getElementById('shelfDecorControls');
   if(controls) controls.style.display=cfg.mode==='none'?'none':'';
-  const slotBar=document.getElementById('shelfDecorSlotBar');
-  if(slotBar) slotBar.style.display=cfg.mode==='duo'?'':'none';
-  const bn=document.getElementById('sdecoSlotBackName');
-  const fn=document.getElementById('sdecoSlotFrontName');
-  if(bn) bn.textContent=`${_shelfDecorLabel(cfg.back)} · ${SHELF_DECOR_STYLE_SHORT[shelfDecorItemStyle(cfg,cfg.back)]}`;
-  if(fn) fn.textContent=`${_shelfDecorLabel(cfg.front)} · ${SHELF_DECOR_STYLE_SHORT[shelfDecorItemStyle(cfg,cfg.front)]}`;
+  const slotWrap=document.getElementById('shelfDecorSlotWrap');
+  if(slotWrap) slotWrap.style.display=cfg.mode==='duo'?'':'none';
+  _syncDecorSlotLabel('sdecoSlotBackLeftName',cfg,'backLeft');
+  _syncDecorSlotLabel('sdecoSlotBackRightName',cfg,'backRight');
+  _syncDecorSlotLabel('sdecoSlotFrontName',cfg,'front');
+  const clrBtn=document.getElementById('sdecoClearSlotBtn');
+  if(clrBtn) clrBtn.disabled=cfg.mode!=='duo'||!cfg[_shelfDecorSlot]||_decorFilledCount(cfg)<=1;
   document.querySelectorAll('#shelfDecorSlotBar .sdeco-slotbtn').forEach(b=>b.classList.toggle('active',b.dataset.slot===_shelfDecorSlot));
   const grid=document.getElementById('shelfDecorGrid');
   if(!grid) return;
@@ -5400,13 +5474,15 @@ function syncShelfDecorCfgUI(){
     if(img&&img.getAttribute('src')!==nextSrc) img.src=nextSrc;
     card.querySelectorAll('.sdeco-card-styles button').forEach(b=>b.classList.toggle('active',b.dataset.style===st));
     const isSingle=cfg.mode==='single'&&cfg.single===id;
-    const isBack=cfg.mode==='duo'&&cfg.back===id;
+    const isBackLeft=cfg.mode==='duo'&&cfg.backLeft===id;
+    const isBackRight=cfg.mode==='duo'&&cfg.backRight===id;
     const isFront=cfg.mode==='duo'&&cfg.front===id;
     card.classList.toggle('active',isSingle||isFront);
-    card.classList.toggle('in-back',isBack);
+    card.classList.toggle('in-back',isBackLeft||isBackRight);
     const badge=card.querySelector('.sdeco-badge');
     if(!badge) return;
-    if(isBack){badge.className='sdeco-badge back';badge.textContent='FONDO';badge.style.display='';}
+    if(isBackLeft){badge.className='sdeco-badge back';badge.textContent='FONDO IZQ';badge.style.display='';}
+    else if(isBackRight){badge.className='sdeco-badge back';badge.textContent='FONDO DCHA';badge.style.display='';}
     else if(isFront){badge.className='sdeco-badge front';badge.textContent='DELANTE';badge.style.display='';}
     else{badge.style.display='none';}
   });
