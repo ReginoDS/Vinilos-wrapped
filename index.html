@@ -816,8 +816,8 @@ select.finput option{background:var(--s2);}
 #shelfView .desk-decor *{pointer-events:none;}
 #shelfView .sdeco-slot{position:absolute;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;}
 #shelfView .sdeco-slot.slot-single{left:82.8%;bottom:calc(16px + var(--vtop-h,96px) * .15);z-index:2;--slot-base:88px;}
-#shelfView .sdeco-slot.slot-back{left:78.8%;bottom:calc(16px + var(--vtop-h,96px) * .35);z-index:1;--slot-base:56px;}
-#shelfView .sdeco-slot.slot-front{left:86.0%;bottom:calc(16px + var(--vtop-h,96px) * .09);z-index:2;--slot-base:74px;}
+#shelfView .sdeco-slot.slot-back{left:74.6%;bottom:calc(16px + var(--vtop-h,96px) * .54);z-index:1;--slot-base:56px;}
+#shelfView .sdeco-slot.slot-front{left:89.4%;bottom:calc(16px + var(--vtop-h,96px) * .06);z-index:2;--slot-base:74px;}
 #shelfView .sdeco-slot.molly-roaming{z-index:4;}
 #shelfView .sdeco-figure{position:relative;height:calc(var(--slot-base) * var(--decor-scale,1) * var(--item-h,1));
   max-width:calc(118px * var(--decor-scale,1));display:flex;align-items:flex-end;justify-content:center;}
@@ -4796,8 +4796,8 @@ const SHELF_DECOR_DEFAULT={
 };
 const _SHELF_SLOT_HOME={
   single:{left:82.8,bottomFactor:0.15},
-  back:{left:78.8,bottomFactor:0.35},
-  front:{left:86.0,bottomFactor:0.09}
+  back:{left:74.6,bottomFactor:0.54},
+  front:{left:89.4,bottomFactor:0.06}
 };
 let _shelfDecorSlot='front';
 let _shelfDecorRenderKey=null;
