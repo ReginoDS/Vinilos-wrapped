@@ -815,9 +815,9 @@ select.finput option{background:var(--s2);}
 #shelfView .desk-decor{position:absolute;inset:0;pointer-events:none;}
 #shelfView .desk-decor *{pointer-events:none;}
 #shelfView .sdeco-slot{position:absolute;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;}
-#shelfView .sdeco-slot.slot-single{left:82.8%;bottom:calc(16px + var(--vtop-h,96px) * .15);z-index:2;--slot-base:88px;}
-#shelfView .sdeco-slot.slot-back{left:74.6%;bottom:calc(16px + var(--vtop-h,96px) * .54);z-index:1;--slot-base:56px;}
-#shelfView .sdeco-slot.slot-front{left:89.4%;bottom:calc(16px + var(--vtop-h,96px) * .06);z-index:2;--slot-base:74px;}
+#shelfView .sdeco-slot.slot-single{left:82.8%;bottom:calc(16px + var(--vtop-h,96px) * .14);z-index:2;--slot-base:88px;}
+#shelfView .sdeco-slot.slot-back{left:79.5%;bottom:calc(16px + var(--vtop-h,96px) * .72);z-index:1;--slot-base:56px;}
+#shelfView .sdeco-slot.slot-front{left:85.0%;bottom:calc(16px + var(--vtop-h,96px) * .02);z-index:2;--slot-base:78px;}
 #shelfView .sdeco-slot.molly-roaming{z-index:4;}
 #shelfView .sdeco-figure{position:relative;height:calc(var(--slot-base) * var(--decor-scale,1) * var(--item-h,1));
   max-width:calc(118px * var(--decor-scale,1));display:flex;align-items:flex-end;justify-content:center;}
@@ -831,14 +831,14 @@ select.finput option{background:var(--s2);}
 #shelfView .sdeco-figure[data-item="molly"][data-molly="bat"]{--ao-w:62%;--sh-w:78%;}
 #shelfView .sdeco-figure[data-item="lampara"]{--item-h:1.15;--ao-w:48%;--sh-w:66%;}
 #shelfView .sdeco-figure[data-item="taza"]{--item-h:0.72;--ao-w:56%;--sh-w:72%;--ao-x:41%;--sh-x:45%;}
-#shelfView .sdeco-figure[data-item="altavoz"]{--item-h:1.02;--ao-x:44%;--sh-x:46%;--ao-w:84%;--sh-w:98%;}
+#shelfView .sdeco-figure[data-item="altavoz"]{--item-h:1.36;--ao-x:44%;--sh-x:46%;--ao-w:84%;--sh-w:98%;}
 #shelfView .sdeco-figure[data-item="vela"]{--item-h:0.78;--ao-w:70%;--sh-w:86%;}
 #shelfView .sdeco-media{position:relative;z-index:1;height:100%;max-width:100%;display:flex;align-items:flex-end;justify-content:center;
   transform-origin:50% 92%;}
 #shelfView .sdeco-figure[data-item="molly"] .sdeco-media{width:100%;pointer-events:auto;cursor:pointer;}
 #shelfView .sdeco-img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom center;
   margin-bottom:-2px;display:block;user-select:none;-webkit-user-select:none;pointer-events:none;}
-#shelfView .sdeco-slot.slot-back:not(.molly-roaming) .sdeco-img{filter:brightness(.92);}
+#shelfView .sdeco-slot.slot-back:not(.molly-roaming) .sdeco-img{filter:brightness(.88);}
 /* doble sombra realista: sombra proyectada suave + oclusión de contacto */
 #shelfView .sdeco-shadow{position:absolute;left:var(--sh-x,54%);bottom:calc(-3px * var(--decor-scale,1));
   transform:translateX(-50%);width:var(--sh-w,72%);height:calc(13px * var(--decor-scale,1));
@@ -936,6 +936,7 @@ select.finput option{background:var(--s2);}
   transform:translate(-50%,50%);border-radius:50%;
   background:#4ade80;opacity:.22;box-shadow:0 0 4px 1px rgba(74,222,128,.65);transition:opacity .35s ease;}
 #shelfView .desk-decor.playing .sdeco-spk-led{opacity:1;}
+#shelfView .sdeco-figure[data-item="altavoz"].has-grille .sdeco-woofer-pulse{display:none;}
 #shelfView .sdeco-woofer-pulse{position:absolute;left:var(--woof-x,36%);bottom:calc(var(--woof-y,32%) - 2px);width:36%;aspect-ratio:1/1;
   transform:translate(-50%,50%) scale(.92);border-radius:50%;border:1.5px solid rgba(232,213,176,.55);
   box-shadow:inset 0 0 8px rgba(232,213,176,.22);opacity:0;pointer-events:none;transition:opacity .3s ease;}
@@ -3409,6 +3410,12 @@ body.ws-modal-open #app * { animation-play-state: paused !important; }
         </div>
         <div class="sdeco-grid" id="shelfDecorGrid"></div>
       </div>
+      <div class="field"><label>Tapa del altavoz</label>
+        <div class="seg-pill sdeco-pill" id="shelfDecorGrillePill" style="margin-top:6px;">
+          <button type="button" data-grille="0" onclick="setShelfDecorGrille(false)">Sin tapa</button>
+          <button type="button" data-grille="1" onclick="setShelfDecorGrille(true)">Con tapa</button>
+        </div>
+      </div>
       <div class="field"><label>Animaciones en mesa</label>
         <div class="seg-pill sdeco-pill" id="shelfDecorAnimPill" style="margin-top:6px;">
           <button type="button" data-anim="1" onclick="setShelfDecorAnim(true)">Activadas</button>
@@ -4792,12 +4799,13 @@ const SHELF_DECOR_DEFAULT={
   back:'fitonia',
   front:'molly',
   anim:true,
+  speakerGrille:false,
   itemStyles:{fitonia:'ghibli',molly:'ghibli',lampara:'ghibli',taza:'ghibli',altavoz:'ghibli',vela:'ghibli'}
 };
 const _SHELF_SLOT_HOME={
-  single:{left:82.8,bottomFactor:0.15},
-  back:{left:74.6,bottomFactor:0.54},
-  front:{left:89.4,bottomFactor:0.06}
+  single:{left:82.8,bottomFactor:0.14},
+  back:{left:79.5,bottomFactor:0.72},
+  front:{left:85.0,bottomFactor:0.02}
 };
 let _shelfDecorSlot='front';
 let _shelfDecorRenderKey=null;
@@ -4837,7 +4845,8 @@ function shelfDecorCfg(){
   let front=SHELF_DECOR_ITEM_IDS.has(p.front)?p.front:SHELF_DECOR_DEFAULT.front;
   if(back===front) back=front==='fitonia'?'molly':'fitonia';
   const anim=typeof p.anim==='boolean'?p.anim:SHELF_DECOR_DEFAULT.anim;
-  return {mode,single,back,front,anim,itemStyles};
+  const speakerGrille=typeof p.speakerGrille==='boolean'?p.speakerGrille:false;
+  return {mode,single,back,front,anim,speakerGrille,itemStyles};
 }
 function saveShelfDecorCfg(patch){
   const cur=shelfDecorCfg();
@@ -4848,6 +4857,7 @@ function saveShelfDecorCfg(patch){
     back:pt.back!==undefined?pt.back:cur.back,
     front:pt.front!==undefined?pt.front:cur.front,
     anim:pt.anim!==undefined?!!pt.anim:cur.anim,
+    speakerGrille:pt.speakerGrille!==undefined?!!pt.speakerGrille:cur.speakerGrille,
     itemStyles:_normalizeItemStyles(pt.itemStyles||cur.itemStyles,'ghibli')
   };
   if(!SHELF_DECOR_MODES.includes(next.mode)) next.mode=SHELF_DECOR_DEFAULT.mode;
@@ -4867,14 +4877,17 @@ function _shelfDecorLabel(id){
   const found=SHELF_DECOR_ITEMS.find(x=>x.id===id);
   return found?found.label:id;
 }
-function _shelfDecorThumbSrc(style,itemId){
-  return `IMG/shelf/${style}/${itemId==='molly'?'molly-play':itemId}.webp`;
+function _shelfDecorThumbSrc(style,itemId,speakerGrille){
+  if(itemId==='molly') return `IMG/shelf/${style}/molly-play.webp`;
+  if(itemId==='altavoz'&&speakerGrille) return `IMG/shelf/${style}/altavoz-tapa.webp`;
+  return `IMG/shelf/${style}/${itemId}.webp`;
 }
-function _shelfDecorFigureHTML(style,itemId){
+function _shelfDecorFigureHTML(style,itemId,speakerGrille){
   const base=`IMG/shelf/${style}/`;
   const shadows=`<div class="sdeco-shadow"></div><div class="sdeco-ao"></div>`;
   let inner='';
   let extraAttrs='';
+  let extraCls='';
   if(itemId==='molly'){
     const initPose=_shelfDecorPlaying?'sit':'sleep';
     extraAttrs=` data-molly="${initPose}" data-dir="left"`;
@@ -4906,8 +4919,10 @@ function _shelfDecorFigureHTML(style,itemId){
       `</svg>`+
       `</div>`;
   }else if(itemId==='altavoz'){
+    const spkFile=speakerGrille?'altavoz-tapa.webp':'altavoz.webp';
+    if(speakerGrille) extraCls=' has-grille';
     inner=`<div class="sdeco-media">`+
-      `<img class="sdeco-img" src="${base}altavoz.webp" alt="" decoding="async">`+
+      `<img class="sdeco-img" src="${base}${spkFile}" alt="" decoding="async">`+
       `<span class="sdeco-spk-led"></span>`+
       `<span class="sdeco-woofer-pulse"></span>`+
       `<svg class="sdeco-waves" viewBox="0 0 42 42" aria-hidden="true">`+
@@ -4925,7 +4940,7 @@ function _shelfDecorFigureHTML(style,itemId){
   }else{
     inner=`<div class="sdeco-media"><img class="sdeco-img" src="${base}${itemId}.webp" alt="" decoding="async"></div>`;
   }
-  return `<div class="sdeco-figure" data-item="${itemId}" data-style="${style}"${extraAttrs}>${shadows}${inner}</div>`;
+  return `<div class="sdeco-figure${extraCls}" data-item="${itemId}" data-style="${style}"${extraAttrs}>${shadows}${inner}</div>`;
 }
 function _hasSpeakerOnDesk(cfg){
   const c=cfg||shelfDecorCfg();
@@ -5018,7 +5033,7 @@ function _mollyCurrentPos(els,home){
   const {vtop}=_mollyViewDims();
   if(!vr.width||!vtop) return {left:home.left,bf:home.bottomFactor};
   const left=Math.max(5,Math.min(95,((sr.left+sr.width/2)-vr.left)/vr.width*100));
-  const bf=Math.max(0,Math.min(0.6,((vr.bottom-sr.bottom)-16)/vtop));
+  const bf=Math.max(0,Math.min(0.85,((vr.bottom-sr.bottom)-16)/vtop));
   return {left,bf};
 }
 function _mollyMoveTo(targetLeftPct,targetBottomFactor,speedPxPerSec,onDone){
@@ -5241,18 +5256,18 @@ function renderShelfDecor(){
   host.classList.toggle('no-anim',!cfg.anim);
   host.classList.toggle('playing',_shelfDecorPlaying);
   const styleSig=SHELF_DECOR_ITEMS.map(x=>shelfDecorItemStyle(cfg,x.id)).join(',');
-  const key=[cfg.mode,cfg.single,cfg.back,cfg.front,styleSig].join('|');
+  const key=[cfg.mode,cfg.single,cfg.back,cfg.front,cfg.speakerGrille?1:0,styleSig].join('|');
   if(key!==_shelfDecorRenderKey){
     _shelfDecorRenderKey=key;
     _mollyCancel();
     _mollyAI.roaming=false;_mollyAI.leftPct=null;_mollyAI.bottomFactor=null;
     if(cfg.mode==='none'){host.innerHTML='';}
     else if(cfg.mode==='single'){
-      host.innerHTML=`<div class="sdeco-slot slot-single">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.single),cfg.single)}</div>`;
+      host.innerHTML=`<div class="sdeco-slot slot-single">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.single),cfg.single,cfg.speakerGrille)}</div>`;
     }else{
       host.innerHTML=
-        `<div class="sdeco-slot slot-back">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.back),cfg.back)}</div>`+
-        `<div class="sdeco-slot slot-front">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.front),cfg.front)}</div>`;
+        `<div class="sdeco-slot slot-back">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.back),cfg.back,cfg.speakerGrille)}</div>`+
+        `<div class="sdeco-slot slot-front">${_shelfDecorFigureHTML(shelfDecorItemStyle(cfg,cfg.front),cfg.front,cfg.speakerGrille)}</div>`;
     }
   }
   _mollySyncLifecycle();
@@ -5304,6 +5319,11 @@ function setShelfDecorItemStyle(itemId,style,ev){
   renderShelfDecor();
   syncShelfDecorCfgUI();
 }
+function setShelfDecorGrille(on){
+  saveShelfDecorCfg({speakerGrille:!!on});
+  renderShelfDecor();
+  syncShelfDecorCfgUI();
+}
 function setShelfDecorAnim(on){
   saveShelfDecorCfg({anim:!!on});
   renderShelfDecor();
@@ -5344,6 +5364,7 @@ function syncShelfDecorCfgUI(){
   document.querySelectorAll('#shelfDecorStylePill button').forEach(b=>b.classList.toggle('active',allSame&&b.dataset.style===firstStyle));
   const mixedNote=document.getElementById('sdecoMixedNote');
   if(mixedNote) mixedNote.style.display=allSame?'none':'';
+  document.querySelectorAll('#shelfDecorGrillePill button').forEach(b=>b.classList.toggle('active',(b.dataset.grille==='1')===cfg.speakerGrille));
   document.querySelectorAll('#shelfDecorAnimPill button').forEach(b=>b.classList.toggle('active',(b.dataset.anim==='1')===cfg.anim));
   const controls=document.getElementById('shelfDecorControls');
   if(controls) controls.style.display=cfg.mode==='none'?'none':'';
@@ -5365,7 +5386,7 @@ function syncShelfDecorCfgUI(){
       return `<div class="sdeco-card" data-item="${item.id}" data-style="${st}">`+
         `<button type="button" class="sdeco-card-main" onclick="pickShelfDecorItem('${item.id}')">`+
         `<span class="sdeco-badge" style="display:none"></span>`+
-        `<img src="${_shelfDecorThumbSrc(st,item.id)}" alt="" decoding="async">`+
+        `<img src="${_shelfDecorThumbSrc(st,item.id,cfg.speakerGrille)}" alt="" decoding="async">`+
         `<span class="sdeco-name">${item.label}</span></button>`+
         `<div class="sdeco-card-styles">${styleBtns}</div></div>`;
     }).join('');
@@ -5373,11 +5394,10 @@ function syncShelfDecorCfgUI(){
   grid.querySelectorAll('.sdeco-card').forEach(card=>{
     const id=card.dataset.item;
     const st=shelfDecorItemStyle(cfg,id);
-    if(card.dataset.style!==st){
-      card.dataset.style=st;
-      const img=card.querySelector('img');
-      if(img) img.src=_shelfDecorThumbSrc(st,id);
-    }
+    if(card.dataset.style!==st) card.dataset.style=st;
+    const nextSrc=_shelfDecorThumbSrc(st,id,cfg.speakerGrille);
+    const img=card.querySelector('img');
+    if(img&&img.getAttribute('src')!==nextSrc) img.src=nextSrc;
     card.querySelectorAll('.sdeco-card-styles button').forEach(b=>b.classList.toggle('active',b.dataset.style===st));
     const isSingle=cfg.mode==='single'&&cfg.single===id;
     const isBack=cfg.mode==='duo'&&cfg.back===id;
